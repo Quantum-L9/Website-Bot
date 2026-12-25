@@ -120,6 +120,17 @@ function recordableReason(message: string): string {
     .slice(0, 500);
 }
 
+/** Runs a budget decision; a refusal fails the build. */
+function withinBudget(decide: () => void): void {
+  try {
+    decide();
+  } catch (error) {
+    if (error instanceof ImageBudgetExceededError)
+      throw new BuildError("VALIDATION_FAILED", error.message);
+    throw error;
+  }
+}
+
 type PlannedAsset = NonNullable<BuildContext["imageAssetPlan"]>["assets"][number];
 type PromptCompilerName = NonNullable<Parameters<typeof compileImagePrompt>[1]>["compiler"];
 
@@ -145,11 +156,14 @@ function slotRequest(
     ...(specSlot?.altText ? { altText: specSlot.altText } : {}),
   };
   const compiled = compileImagePrompt(brief, { compiler, designTokens: ctx.designTokens });
+  // Only what the provider is asked. How wide the picture is drawn and what it is called change the
+  // rendition and the page, never the picture, so they never buy it again.
+  const { spansScreen: _wide, altText: _alt, ...asked } = brief;
   const fingerprint = createHash("sha256")
     .update(
       canonicalJson({
         slotId: brief.slotId,
-        brief,
+        brief: asked,
         prompt: compiled.prompt,
         compiler: compiled.compiler,
         compilerVersion: compiled.compilerVersion,
@@ -239,7 +253,7 @@ async function priorImageManifest(ctx: BuildContext): Promise<ImageAssetManifest
 
 export class ImageGenerationStage implements Stage {
   name = "image-generation";
-  version = "2.3.1";
+  version = "2.5.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     // Overwrite image_assets with the complete (provided + source-site + generated)
@@ -372,6 +386,7 @@ export class ImageGenerationStage implements Stage {
       id: slot.id,
       placement: slot.placement,
       aspectRatio: params.brief.aspectRatio,
+      ...(params.brief.spansScreen ? { spansScreen: true } : {}),
     };
     const optimizedSet = await optimizeOrFail(bytes, { ...slot, ...optimizableSlot });
     const optimized = optimizedSet.image;
@@ -409,6 +424,7 @@ export class ImageGenerationStage implements Stage {
       estimatedCostUsd: cost,
       disposition: "approved-client-owned",
       provenanceWarnings: [],
+      ...(params.brief.spansScreen ? { spansScreen: true } : {}),
       ...(variants.length ? { variants } : {}),
     };
   }
@@ -420,6 +436,7 @@ export class ImageGenerationStage implements Stage {
     const metaPath = resolve(cacheRoot, `${fingerprint}.json`);
     if (!generator)
       throw new ImageProviderUnavailable("IMAGE_PROVIDER_UNCONFIGURED", params.unconfiguredReason);
+    withinBudget(() => budget.reserve(generator.costPerImageUsd ?? 0));
     let result: Awaited<ReturnType<ImageGenerator["generate"]>>;
     try {
       result = await generator.generate({
@@ -434,13 +451,6 @@ export class ImageGenerationStage implements Stage {
       );
     }
     const cost = result.estimatedCostUsd ?? 0;
-    try {
-      budget.charge(cost);
-    } catch (error) {
-      if (error instanceof ImageBudgetExceededError)
-        throw new BuildError("VALIDATION_FAILED", error.message);
-      throw error;
-    }
     const bytes = result.bytes;
     const mimeType = result.mimeType;
     const usedModel = result.model;
@@ -455,6 +465,8 @@ export class ImageGenerationStage implements Stage {
       ...(result.adjustments?.length ? { adjustments: result.adjustments } : {}),
     };
     writeFileSync(metaPath, `${JSON.stringify(metadata, null, 2)}\n`, "utf-8");
+    // Kept first: a picture that was paid for and then exceeds the budget is never bought again.
+    withinBudget(() => budget.charge(cost));
     return { ...metadata, bytes };
   }
 

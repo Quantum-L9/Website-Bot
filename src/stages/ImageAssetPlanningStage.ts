@@ -36,6 +36,7 @@ import {
   presentationImagePlacements,
   presentationPictures,
 } from "../realization/presentationPlacements.js";
+import { directedBrief, spansScreen, variedBrief } from "../services/images/ArtDirection.js";
 import { MissingAltTextError, resolveAltText } from "../services/images/ImageAltText.js";
 import {
   basePlacement,
@@ -370,6 +371,83 @@ export interface ImageAssetPlanningOptions {
   placedPictures?: (ctx: BuildContext) => readonly PlacedPicture[] | undefined;
 }
 
+/** What a directed picture may be told about the business and the section it stands in. */
+export interface PictureContext extends VisualSubjectContext {
+  /** Accepted heading of a content section, by "<route>#<section_id>". */
+  headings?: ReadonlyMap<string, string>;
+}
+
+/** The accepted headings of the content package, by "<route>#<section_id>". */
+export function acceptedHeadings(
+  contentPackage: BuildContext["structuredContentPackage"],
+): ReadonlyMap<string, string> {
+  return new Map(
+    (contentPackage?.payload.routes ?? []).flatMap((route) =>
+      route.sections.flatMap((section) =>
+        section.heading?.trim()
+          ? [[`${route.route_id}#${section.section_id}`, section.heading.trim()] as const]
+          : [],
+      ),
+    ),
+  );
+}
+
+/**
+ * A slot as the presentation directs it. The direction replaces what a blueprint derived for the
+ * picture. It never replaces a brief an operator wrote (`authored`), and a factual role has none.
+ */
+export function directedSlot(
+  slot: ImageSlotSpec,
+  picture: PlacedPicture,
+  context: PictureContext,
+  authored: boolean,
+): ImageSlotSpec {
+  const { direction } = picture;
+  if (!direction) return slot;
+  const wide = spansScreen(direction.place) ? { spansScreen: true } : {};
+  if (authored || isFactualSlot(slot)) return { ...slot, ...wide };
+  const trade = context.vertical?.trim().replace(/[-_]+/g, " ");
+  const route = routeSlugFromPlacement(picture.placement);
+  const idea = picture.sectionIds
+    .map((id) => context.headings?.get(`${route}#${id}`))
+    .find((heading) => heading !== undefined);
+  return {
+    ...slot,
+    ...wide,
+    suits: slot.generation?.subject ?? "",
+    generation: directedBrief(
+      direction,
+      picture.role,
+      trade || undefined,
+      idea,
+      slot.altText?.trim() || undefined,
+    ),
+  };
+}
+
+/** The declared slot that serves each picture: its section's own, else the route's plain one. */
+export function slotsByPicture(
+  pictures: readonly PlacedPicture[],
+  declared: readonly ImageSlotSpec[],
+): ReadonlyMap<PlacedPicture, ImageSlotSpec> {
+  const served = new Map<PlacedPicture, ImageSlotSpec>();
+  const used = new Set<ImageSlotSpec>();
+  for (const picture of pictures) {
+    const serves = (slot: ImageSlotSpec) => {
+      if (used.has(slot) || basePlacement(slot.placement) !== picture.placement) return false;
+      const section = placementSectionId(slot.placement);
+      return section === undefined || picture.sectionIds.includes(section);
+    };
+    const slot =
+      declared.find((entry) => placementSectionId(entry.placement) && serves(entry)) ??
+      declared.find(serves);
+    if (!slot) continue;
+    used.add(slot);
+    served.set(picture, slot);
+  }
+  return served;
+}
+
 /**
  * The slots a presentation's pictures need. A slot the inputs already declare for a picture serves
  * it; a picture without one gets an optional slot under the key the shell looks it up by, so a
@@ -381,22 +459,11 @@ export function slotsForPlacedPictures(
   declared: readonly ImageSlotSpec[],
   context: VisualSubjectContext = {},
 ): { served: ImageSlotSpec[]; added: ImageSlotSpec[] } {
-  const served = new Set<ImageSlotSpec>();
+  const served = slotsByPicture(pictures, declared);
   const added: ImageSlotSpec[] = [];
   const taken = new Set(declared.map((slot) => slot.placement));
   for (const picture of pictures) {
-    const serves = (slot: ImageSlotSpec) => {
-      if (served.has(slot) || basePlacement(slot.placement) !== picture.placement) return false;
-      const section = placementSectionId(slot.placement);
-      return section === undefined || picture.sectionIds.includes(section);
-    };
-    const slot =
-      declared.find((entry) => placementSectionId(entry.placement) && serves(entry)) ??
-      declared.find(serves);
-    if (slot) {
-      served.add(slot);
-      continue;
-    }
+    if (served.has(picture)) continue;
     const qualified = picture.sectionIds
       .map((id) => sectionQualifiedPlacement(picture.placement, id))
       .find((placement) => !taken.has(placement));
@@ -414,7 +481,7 @@ export function slotsForPlacedPictures(
       ...(subject ? { generation: { intent: `Image for ${placement}`, subject } } : {}),
     });
   }
-  return { served: [...served], added };
+  return { served: [...served.values()], added };
 }
 
 /**
@@ -456,7 +523,7 @@ export function imagePlanningFor(realization?: { requestPath: string }): ImageAs
 
 export class ImageAssetPlanningStage implements Stage {
   name = "image-asset-planning";
-  version = "2.11.0";
+  version = "2.13.0";
 
   constructor(private readonly options: ImageAssetPlanningOptions = {}) {}
   evidence = {
@@ -615,8 +682,31 @@ export class ImageAssetPlanningStage implements Stage {
     redesign: boolean,
   ): ImageSlotSpec[] {
     const pictures = this.options.placedPictures?.(ctx);
-    const slots = this.declaredSlots(ctx, assets, providedSpecs, redesign, pictures);
-    return pictures ? withOwnPlacements(slots, pictures) : slots;
+    const declared = this.declaredSlots(ctx, assets, providedSpecs, redesign, pictures);
+    if (!pictures) return declared;
+    const slots = withOwnPlacements(declared, pictures);
+    const placed = new Map([...slotsByPicture(pictures, slots)].map(([key, slot]) => [slot, key]));
+    // Merging keeps an operator's brief by reference, so it is recognized wherever it ended up.
+    const written = new Set((assets?.imageSlots ?? []).map((slot) => slot.generation));
+    const context: PictureContext = {
+      vertical: ctx.domainSpec.vertical,
+      headings: acceptedHeadings(ctx.structuredContentPackage),
+    };
+    // Two pictures asked for in the same words would be one picture, bought twice.
+    const asked = new Map<string, number>();
+    return slots.map((slot) => {
+      const picture = placed.get(slot);
+      if (!picture) return slot;
+      const authored = slot.generation !== undefined && written.has(slot.generation);
+      const directed = directedSlot(slot, picture, context, authored);
+      if (directed.suits === undefined || !directed.generation) return directed;
+      const words = JSON.stringify(directed.generation);
+      const nth = asked.get(words) ?? 0;
+      asked.set(words, nth + 1);
+      return nth === 0
+        ? directed
+        : { ...directed, generation: variedBrief(directed.generation, nth) };
+    });
   }
 
   private declaredSlots(
@@ -1017,6 +1107,7 @@ export class ImageAssetPlanningStage implements Stage {
       originalPath: extra.originalPath,
       disposition: dispositionForSource(source),
       provenanceWarnings: extra.provenanceWarnings ?? [],
+      ...(slot.spansScreen ? { spansScreen: true } : {}),
       ...(variants.length ? { variants } : {}),
     };
     ctx.resolvedImages?.set(slot.placement, asset);

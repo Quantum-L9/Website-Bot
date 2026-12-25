@@ -54,9 +54,13 @@ export interface ImageGenerationBrief {
   subject?: string;
   composition?: string;
   style?: string;
+  /** The colours the picture keeps to; absent, the build's design tokens are used. */
+  palette?: string;
   exclusions?: string[];
   aspectRatio?: string;
   imageSize?: "1K" | "2K" | "4K";
+  /** Drawn as wide as the screen, whatever its role: it keeps the widest rendition. */
+  spansScreen?: boolean;
   /** The slot's alt guidance, carried so the generated image ships real alt text. */
   altText?: string;
 }

@@ -25,13 +25,20 @@ export class ImageBudget {
     return this.spentUsd + costUsd > this.limitUsd + 1e-9;
   }
 
+  /** Refuse a generation before it is bought when its known price does not fit what is left. */
+  reserve(costUsd: number): void {
+    if (this.wouldExceed(costUsd)) this.refuse(costUsd);
+  }
+
   /** Charge a generation to the budget; throws if it would exceed the limit. */
   charge(costUsd: number): void {
-    if (this.wouldExceed(costUsd)) {
-      throw new ImageBudgetExceededError(
-        `Image generation budget exceeded: ${(this.spentUsd + costUsd).toFixed(2)} USD would exceed limit ${this.limitUsd?.toFixed(2)} USD`,
-      );
-    }
+    if (this.wouldExceed(costUsd)) this.refuse(costUsd);
     this.spentUsd += costUsd;
+  }
+
+  private refuse(costUsd: number): never {
+    throw new ImageBudgetExceededError(
+      `Image generation budget exceeded: ${(this.spentUsd + costUsd).toFixed(2)} USD would exceed limit ${this.limitUsd?.toFixed(2)} USD`,
+    );
   }
 }

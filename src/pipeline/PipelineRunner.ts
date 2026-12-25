@@ -1010,6 +1010,7 @@ export class PipelineRunner {
         disposition: asset.disposition,
         provenanceWarnings: asset.provenanceWarnings,
         // Variants are reused only when every staged rendition is still beside the file.
+        ...(asset.spansScreen ? { spansScreen: true } : {}),
         ...(asset.variants?.length &&
         asset.variants.every((variant) =>
           existsSync(variantStagedPath(absolutePath, variant.width, variantExtension(variant))),

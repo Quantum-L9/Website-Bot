@@ -12,6 +12,11 @@ import { resolve } from "node:path";
 import { parse } from "yaml";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
+import type {
+  PictureDirection,
+  PicturePlace,
+  SiteImagery,
+} from "../services/images/ArtDirection.js";
 import { authoredPresentationOf } from "../stages/DesignIntelligenceStage.js";
 
 const PRESENTATION_REF_PREFIX = "website-bot.presentation-spec/";
@@ -21,11 +26,17 @@ interface RequestShape {
 }
 
 interface PresentationShape {
+  visual_system?: {
+    palette?: { scheme?: string; roles?: Record<string, string> };
+    imagery?: { medium?: string; light?: string; grade?: string };
+  };
   routes?: {
     route?: string;
     sections?: {
       content?: string[];
-      image?: { role?: string };
+      tone?: string;
+      arrangement?: { align?: string };
+      image?: { role?: string } & Partial<PicturePlace>;
       scene?: { layers?: { source?: string; role?: string }[] };
     }[];
   }[];
@@ -42,11 +53,21 @@ export interface PlacedPicture {
   readonly role: string;
   /** In declared order; the shell looks a section-qualified picture up by these. */
   readonly sectionIds: readonly string[];
+  /** What the presentation asks of a picture generated for this place; absent, it asks nothing. */
+  readonly direction?: PictureDirection;
+}
+
+/** The imagery direction of the whole site; undefined for a presentation that declares no palette. */
+function siteImagery(presentation: PresentationShape | undefined): SiteImagery | undefined {
+  const system = presentation?.visual_system;
+  if (!system?.palette?.roles) return undefined;
+  return { ...system.imagery, scheme: system.palette.scheme, colours: system.palette.roles };
 }
 
 /** Every picture the presentation shows, in reading order; one entry per section and role. */
 export function placedPicturesOf(presentation: PresentationShape | undefined): PlacedPicture[] {
   const pictures: PlacedPicture[] = [];
+  const site = siteImagery(presentation);
   for (const route of presentation?.routes ?? [])
     for (const section of route.sections ?? []) {
       // Campaign 14: an image plane of a scene is a placed picture too.
@@ -59,8 +80,26 @@ export function placedPicturesOf(presentation: PresentationShape | undefined): P
       // The shell looks a picture up by content section; the FAQ list ("faqs") is not one.
       const sectionIds = (section.content ?? []).filter((id) => id !== "faqs");
       for (const role of roles)
-        if (route.route && role)
-          pictures.push({ placement: `${route.route}:${role}`, role, sectionIds });
+        if (route.route && role) {
+          // An image plane of a scene lies behind everything else, so it is composed as a backdrop.
+          const own = section.image?.role === role ? section.image : undefined;
+          const inScene = section.scene?.layers?.some(
+            (layer) => layer.source === "image" && layer.role === role,
+          );
+          const place = {
+            ...own,
+            treatment: own?.treatment ?? "backdrop",
+            tone: section.tone,
+            align: section.arrangement?.align,
+            ...(inScene ? { behind_scene: true } : {}),
+          };
+          pictures.push({
+            placement: `${route.route}:${role}`,
+            role,
+            sectionIds,
+            ...(site ? { direction: { site, place } } : {}),
+          });
+        }
     }
   return pictures;
 }
