@@ -1,0 +1,16 @@
+{
+  "campaign_id": "c16-scrap-g",
+  "rules_version": "website-bot.campaign-rules/v3",
+  "terminal": "REVIEWABLE",
+  "champion": "C1",
+  "candidates": 1,
+  "last_error": null,
+  "compiled": [],
+  "reused": [
+    "C0",
+    "C1"
+  ],
+  "spent_usd": 0.142343,
+  "budget_usd": 0.23,
+  "wall_seconds": 156
+}

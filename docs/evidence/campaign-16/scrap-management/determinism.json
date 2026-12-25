@@ -1,0 +1,31 @@
+{
+  "note": "One presentation, compiled twice from clean at the final templates and once at the judged revision. Digest: sha256 over each file's relative path and bytes, in order.",
+  "final_templates_revision": "762a424c",
+  "judged_revision": "ccb35a08",
+  "compiles": {
+    "judged": {
+      "realized": "sha256:e93875d0e3cba3d830f2b139ed66d3f4e1616e72b6b6dc7b8306444c15dd8b1b",
+      "dist": "sha256:9d1a935f0cf73f09913af3319ab7b0d84f6222cb45e04acf10b19169120bbb60"
+    },
+    "final_first": {
+      "realized": "sha256:736473fc39cecf5f52ab18ca2497ca940a989a02f8bc60f0c74cd6d33cd55a46",
+      "dist": "sha256:a3635d6e9551f3f66e3f2205b8a66611e4a5f35ba01864aacc4ec6a3b7f6117f"
+    },
+    "final_second": {
+      "realized": "sha256:736473fc39cecf5f52ab18ca2497ca940a989a02f8bc60f0c74cd6d33cd55a46",
+      "dist": "sha256:a3635d6e9551f3f66e3f2205b8a66611e4a5f35ba01864aacc4ec6a3b7f6117f"
+    }
+  },
+  "screenshots_identical_to_judged": {
+    "contact-desktop.png": true,
+    "contact-mobile.png": true,
+    "home-desktop.png": true,
+    "home-mobile.png": true,
+    "industrial-plastic-recycling-desktop.png": true,
+    "industrial-plastic-recycling-mobile.png": true,
+    "our-advantage-desktop.png": true,
+    "our-advantage-mobile.png": true,
+    "sell-scrap-plastic-desktop.png": true,
+    "sell-scrap-plastic-mobile.png": true
+  }
+}

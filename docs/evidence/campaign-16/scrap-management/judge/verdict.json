@@ -1,0 +1,12 @@
+{
+  "schema": "website-bot.benchmark-verdict/v1",
+  "candidate_id": "C1",
+  "output_digest": "sha256:e28e57139d9c028a81ebc61dba49aa1fa071575a236318152a9c0129d8f26d0a",
+  "qualified": true,
+  "complete": true,
+  "reasons": [],
+  "benchmark": {
+    "version": "v1",
+    "digest": "536fae0d0b436220ee0bd48398e9aaee35686f70788aae3a47f6d464fcde0ed5"
+  }
+}

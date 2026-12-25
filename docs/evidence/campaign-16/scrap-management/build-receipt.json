@@ -1,0 +1,14 @@
+{
+  "schema": "website-bot.campaign-candidate-build/v1",
+  "candidate_id": "C1",
+  "input_digest": "sha256:790c9a6b65fc3320fec61ce383805b53f693b25da2cde7d90a1b2ead193b1e1d",
+  "spec_sha256": "sha256:39d6ee6c956e0ca924bd36cc4e788c927468d053b9d144714b94777bca9b5f25",
+  "request_sha256": "sha256:030389ae06b65784cad6506b5f5fc00c48f807763684cff2674cad31441a9460",
+  "status": "built",
+  "output_digest": "sha256:e28e57139d9c028a81ebc61dba49aa1fa071575a236318152a9c0129d8f26d0a",
+  "receipt_digest": "sha256:fa84339715a54ee40d5815855b2034935cd06d3cb4c696db9728711e15c26046",
+  "files": 51,
+  "dist": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/work/dist",
+  "detail": null,
+  "observation_sha256": "sha256:982a84c84c26daedfb9add2bc4ac866124d0bbdc789205f96c92a0c71a8517aa"
+}

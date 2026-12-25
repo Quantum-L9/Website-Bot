@@ -1,0 +1,897 @@
+schema: website-bot.presentation-spec/v1
+spec_id: quantumaipartners_com.v3
+client_id: quantumaipartners_com
+domain_spec:
+  ref: website-bot.domain-spec/quantumaipartners_com
+  revision: sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5
+visual_system:
+  palette:
+    scheme: dark
+    roles:
+      ground: "#08060D"
+      surface: "#140D22"
+      text: "#F4F0FA"
+      accent: "#D0B0FF"
+      accent_strong: "#A56BFA"
+      accent_soft: "#2A1746"
+    text_emphasis: three_level
+    rule_tone: accent_soft
+    focus_tone: accent_strong
+  type:
+    roles:
+      display: Space Grotesk
+      body: Source Serif 4
+    scale:
+      base: medium
+      contrast: dramatic
+    tracking:
+      display: tight
+      eyebrow: wide
+    eyebrow_case: uppercase
+    balanced_headings: true
+    weight:
+      display: bold
+  space:
+    gutter: generous
+    content_width: wide
+    default_rhythm: normal
+  surfaces:
+    separator: hairline
+    radius: square
+  brand_mark:
+    asset: global:logo
+    ground: ink
+  motifs:
+    glyph: sphere_node
+    field: atmospheric
+    horizon: none
+  imagery:
+    medium: line_drawing
+    light: studio
+    grade: mono
+  motion:
+    policy: subtle
+    page_transition: none
+navigation:
+  placement: over_hero
+  material: glass
+  active_state: underline
+  progress_indicator: true
+  narrow:
+    pattern: disclosure
+    show_current_route: true
+    label: Menu
+footer:
+  composition: sign_off
+  align: start
+  tone: surface
+actions:
+  primary: filled
+  secondary: text_link
+  persistent: none
+exclusions:
+  - card_grid
+  - ui_screenshot
+  - logo_wall
+  - chat_chip
+  - repeated_cta_band
+  - top_left_badge_logo
+  - sticky_top_bar
+routes:
+  - route: /
+    fold:
+      - mark
+      - heading
+      - lede
+      - primary_action
+    sections:
+      - content:
+          - spec-component-1
+        intent: introduce
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: mark
+          heading_scale: display
+          heading_role: display
+          heading_treatment: plain
+          measure: wide
+          eyebrow: false
+          lede: large
+        ground:
+          field: atmospheric
+          light_x: start
+          light_y: middle
+          intensity: medium
+          horizon: false
+        mark:
+          placement: beside_end
+          prominence: monumental
+          narrow_placement: corner_start
+        actions: primary_and_secondary
+        responsive:
+          narrow: stack
+          align: start
+        tone: ground
+      - content:
+          - spec-component-2
+        intent: problem
+        arrangement:
+          layout: split
+          align: start
+          ratio: narrow_wide
+          copy_side: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        list_style: bullet
+        responsive:
+          narrow: stack
+        tone: surface
+      - content:
+          - spec-component-3
+        intent: explain
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: monumental
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        tone: ground
+      - content:
+          - spec-component-4
+        intent: process
+        arrangement:
+          layout: split
+          align: start
+          ratio: narrow_wide
+          copy_side: start
+        hierarchy:
+          focal: figure
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        figure:
+          kind: diagram
+          form: flow
+          states:
+            - connect
+            - enrich_transform
+            - activate
+            - close
+          steps:
+            - section: spec-component-4
+              item: 0
+            - section: spec-component-4
+              item: 1
+            - section: spec-component-4
+              item: 2
+            - section: spec-component-4
+              item: 3
+          current: connect
+          highlight: none
+          annotations: per_state
+          fictional: false
+          caption: Conceptual illustration
+          skip_label: Skip illustration
+          stage_indicator: false
+          scroll_linked: false
+          copy_relation: beside
+          pacing: normal
+          active_step_emphasis: true
+          framed: false
+          narrow:
+            layout: figure_below_copy
+            density: full
+        tone: surface
+      - content:
+          - spec-component-5
+        intent: explain
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: large
+        ground:
+          field: atmospheric
+          light_x: end
+          light_y: middle
+          intensity: low
+          horizon: false
+        actions: none
+        tone: ground
+      - content:
+          - spec-component-6
+        intent: explain
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: h3
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: large
+        ground:
+          field: none
+        actions: none
+        tone: surface
+      - content:
+          - spec-component-7
+          - faqs
+        intent: answer
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h3
+          heading_role: display
+          heading_treatment: plain
+          measure: narrow
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        faq_presentation: disclosure
+        tone: ground
+      - content:
+          - spec-component-8
+        intent: invite
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: primary
+        tone: surface
+  - route: /crm-transformation
+    fold:
+      - heading
+      - lede
+      - primary_action
+    sections:
+      - content:
+          - spec-component-1
+        intent: introduce
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: monumental
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: large
+        ground:
+          field: atmospheric
+          light_x: center
+          light_y: top
+          intensity: medium
+          horizon: false
+        actions: primary_and_secondary
+        responsive:
+          narrow: stack
+          align: center
+        tone: ground
+      - content:
+          - spec-component-2
+        intent: explain
+        arrangement:
+          layout: split
+          align: start
+          ratio: wide_narrow
+          copy_side: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        tone: surface
+      - content:
+          - spec-component-3
+        intent: explain
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        tone: ground
+      - content:
+          - spec-component-4
+        intent: explain
+        arrangement:
+          layout: split
+          align: start
+          ratio: narrow_wide
+          copy_side: start
+        hierarchy:
+          focal: figure
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        figure:
+          kind: illustration
+          capability: website-bot.capability/relationship-graph-illustration@1
+          states:
+            - account_nodes
+            - relationship_edges
+            - dimensional_view
+          steps:
+            - section: spec-component-4
+            - section: spec-component-4
+            - section: spec-component-4
+          current: dimensional_view
+          highlight: none
+          annotations: per_state
+          fictional: true
+          caption: Conceptual illustration
+          caption_detail: About the illustration
+          skip_label: Skip illustration
+          stage_indicator: false
+          scroll_linked: false
+          copy_relation: beside
+          pacing: normal
+          active_step_emphasis: true
+          framed: false
+          narrow:
+            layout: figure_below_copy
+            density: full
+        tone: surface
+      - content:
+          - spec-component-5
+        intent: process
+        arrangement:
+          layout: split
+          align: start
+          ratio: narrow_wide
+          copy_side: start
+        hierarchy:
+          focal: figure
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        figure:
+          kind: diagram
+          form: flow
+          states:
+            - connect
+            - enrich
+            - handoff
+          steps:
+            - section: spec-component-5
+              item: 0
+            - section: spec-component-5
+              item: 1
+            - section: spec-component-5
+              item: 2
+          current: connect
+          highlight: none
+          annotations: per_state
+          fictional: false
+          caption: Conceptual illustration
+          skip_label: Skip illustration
+          stage_indicator: false
+          scroll_linked: false
+          copy_relation: beside
+          pacing: normal
+          active_step_emphasis: true
+          framed: false
+          narrow:
+            layout: figure_below_copy
+            density: full
+        tone: ground
+      - content:
+          - spec-component-6
+          - faqs
+        intent: answer
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h3
+          heading_role: display
+          heading_treatment: plain
+          measure: narrow
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        faq_presentation: disclosure
+        tone: surface
+      - content:
+          - spec-component-7
+        intent: invite
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: primary
+        tone: ground
+  - route: /revops
+    fold:
+      - heading
+      - lede
+      - primary_action
+    sections:
+      - content:
+          - spec-component-1
+        intent: introduce
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: monumental
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: large
+        ground:
+          field: none
+        actions: primary_and_secondary
+        scene:
+          capability: website-bot.capability/kinetic-heading@1
+          motion:
+            kind: kinetic
+            intensity: low
+          fallback: static
+        tone: ground
+      - content:
+          - spec-component-2
+        intent: explain
+        arrangement:
+          layout: split
+          align: start
+          ratio: wide_narrow
+          copy_side: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        tone: surface
+      - content:
+          - spec-component-3
+        intent: explain
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        tone: ground
+      - content:
+          - spec-component-4
+        intent: explain
+        arrangement:
+          layout: split
+          align: start
+          ratio: narrow_wide
+          copy_side: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        tone: surface
+      - content:
+          - spec-component-5
+        intent: explain
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: atmospheric
+          light_x: end
+          light_y: middle
+          intensity: low
+          horizon: false
+        actions: none
+        tone: ground
+      - content:
+          - spec-component-6
+          - faqs
+        intent: answer
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h3
+          heading_role: display
+          heading_treatment: plain
+          measure: narrow
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        faq_presentation: disclosure
+        tone: surface
+      - content:
+          - spec-component-7
+        intent: invite
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: primary
+        tone: ground
+  - route: /how-it-works
+    fold:
+      - heading
+      - lede
+      - primary_action
+    sections:
+      - content:
+          - spec-component-1
+        intent: introduce
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: large
+        ground:
+          field: none
+        actions: primary_and_secondary
+        tone: ground
+      - content:
+          - spec-component-2
+        intent: process
+        arrangement:
+          layout: split
+          align: start
+          ratio: narrow_wide
+          copy_side: start
+        hierarchy:
+          focal: figure
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        figure:
+          kind: diagram
+          form: flow
+          states:
+            - connect
+            - enrich_transform
+            - activate
+            - close
+          steps:
+            - section: spec-component-2
+              item: 0
+            - section: spec-component-2
+              item: 1
+            - section: spec-component-2
+              item: 2
+            - section: spec-component-2
+              item: 3
+          current: connect
+          highlight: none
+          annotations: per_state
+          fictional: false
+          caption: Conceptual illustration
+          skip_label: Skip illustration
+          stage_indicator: false
+          scroll_linked: false
+          copy_relation: beside
+          pacing: normal
+          active_step_emphasis: true
+          framed: false
+          narrow:
+            layout: figure_below_copy
+            density: full
+        tone: surface
+      - content:
+          - spec-component-3
+        intent: explain
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: figure
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        figure:
+          kind: illustration
+          capability: website-bot.capability/relationship-graph-illustration@1
+          states:
+            - account_contact_nodes
+            - relationship_edges
+            - opportunity_signal
+          steps:
+            - section: spec-component-3
+            - section: spec-component-3
+            - section: spec-component-3
+          current: opportunity_signal
+          highlight: none
+          annotations: per_state
+          fictional: true
+          caption: Conceptual illustration
+          caption_detail: About the illustration
+          skip_label: Skip illustration
+          stage_indicator: false
+          scroll_linked: false
+          copy_relation: beside
+          pacing: normal
+          active_step_emphasis: true
+          framed: false
+          narrow:
+            layout: figure_below_copy
+            density: full
+        tone: ground
+      - content:
+          - spec-component-4
+        intent: explain
+        arrangement:
+          layout: split
+          align: start
+          ratio: wide_narrow
+          copy_side: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        tone: surface
+      - content:
+          - spec-component-5
+        intent: explain
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: h3
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: large
+        ground:
+          field: none
+        actions: none
+        tone: ground
+      - content:
+          - spec-component-6
+          - faqs
+        intent: answer
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h3
+          heading_role: display
+          heading_treatment: plain
+          measure: narrow
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        faq_presentation: disclosure
+        tone: surface
+      - content:
+          - spec-component-7
+        intent: invite
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: primary
+        tone: ground
+  - route: /contact
+    fold:
+      - heading
+      - lede
+      - primary_action
+    sections:
+      - content:
+          - spec-component-1
+        intent: introduce
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: large
+        ground:
+          field: none
+        actions: primary_and_secondary
+        tone: ground
+      - content:
+          - spec-component-2
+        intent: explain
+        arrangement:
+          layout: split
+          align: start
+          ratio: wide_narrow
+          copy_side: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: none
+        tone: surface
+      - content:
+          - spec-component-3
+        intent: contact
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          heading_treatment: plain
+          measure: normal
+          eyebrow: false
+          lede: normal
+        ground:
+          field: none
+        actions: primary
+        tone: ground

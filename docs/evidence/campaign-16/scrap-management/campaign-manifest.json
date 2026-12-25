@@ -1,0 +1,66 @@
+{
+  "schema": "website-bot.campaign-manifest/v1",
+  "schema_version": "1.0.0",
+  "rules_version": "website-bot.campaign-rules/v3",
+  "campaign_id": "c16-scrap-g",
+  "source_url": "compiler:semantic/c16/scrapmanagement_com.compile-request.yaml",
+  "site_slug": "scrapmanagement_com",
+  "status": "REVIEWABLE",
+  "convergence_target": "REVIEWABLE",
+  "context_signature": {
+    "vertical": "industrial-recycling",
+    "market_model": "b2b",
+    "conversion_model": "lead_generation",
+    "consideration_level": "medium",
+    "service_complexity": "high",
+    "location_strategy": "single_location",
+    "trust_dependency": "high",
+    "page_archetypes": [
+      "homepage",
+      "service",
+      "process",
+      "contact"
+    ],
+    "brand_maturity": "medium",
+    "baseline_quality": "low"
+  },
+  "baseline_ref": null,
+  "champion": {
+    "candidate_id": "C1",
+    "build_ref": {
+      "artifact_type": "CandidateBuild",
+      "artifact_id": "CandidateBuild:C1",
+      "payload_digest": "17ba8dc0a747837ea2e9bba3ae82c99108c02e57d62eaa4c837ee5e1bfd9b9ab"
+    },
+    "evaluation_ref": {
+      "artifact_type": "CandidateEvaluation",
+      "artifact_id": "CandidateEvaluation:C1",
+      "payload_digest": "17ba8dc0a747837ea2e9bba3ae82c99108c02e57d62eaa4c837ee5e1bfd9b9ab"
+    }
+  },
+  "attempts": {
+    "total_candidates": 1,
+    "no_progress_rounds": 0,
+    "blueprint_replans": 0,
+    "content_regenerations": 0,
+    "repairs_by_candidate": {}
+  },
+  "budget": {
+    "max_candidate_builds": 4,
+    "max_targeted_repairs_per_candidate": 1,
+    "max_blueprint_replans": 1,
+    "max_content_regenerations": 1,
+    "stop_after_no_improvement_rounds": 2,
+    "require_reviewable": true
+  },
+  "reviewable": true,
+  "persistent_blocking_dimension": null,
+  "persistent_responsible_layer": null,
+  "last_error": null,
+  "created_at": "2026-12-24T23:37:46.721Z",
+  "updated_at": "2026-12-25T01:47:40.302Z",
+  "integrity": {
+    "algorithm": "sha256",
+    "payload_digest": "845859e3af8c28634d09950f1509f77533219f50c7a45d2173a55c565cf7af3d"
+  }
+}
