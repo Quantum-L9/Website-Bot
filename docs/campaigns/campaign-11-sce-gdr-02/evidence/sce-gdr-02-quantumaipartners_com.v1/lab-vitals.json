@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:56172ad64f1a36f8fba33e88787d9f99dcf6a4239c1ae2a997127d7567816500",
+      "sha256": "sha256:2b0ed5ca5c467e40dd3ce2aca28f2fe6415aaca8927e1d2562c47a3a8c06461e",
       "files": 44
     },
     "expectation": {
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:695c7a29fa8d7267e9173378572f50227d47a4f5df8c92dd11a999725514227f"
+      "sha256": "sha256:72e3d0e17d290a434b2e67098e760f53402fe889536598d860e1925960b53cf5"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -29,7 +29,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:eb56c71199ca0bfac96612c5e3b8d66b48507746d261ee7dfa1e6accca4110af",
+    "sha256": "sha256:39434c86cae026c24056e9bcf46fdfad69d5da218dac225d7f0cf9d8b5ac956a",
     "files": 21
   },
   "kind": "lab",
@@ -62,7 +62,7 @@
       "lcp_size": 215859,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 250448,
+      "transfer_bytes": 250950,
       "status": "RECORDED"
     },
     {
@@ -72,7 +72,7 @@
       "lcp_size": 215192,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 220461,
+      "transfer_bytes": 220963,
       "status": "RECORDED"
     },
     {
@@ -82,7 +82,7 @@
       "lcp_size": 85800,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 204514,
+      "transfer_bytes": 205016,
       "status": "RECORDED"
     },
     {
@@ -92,7 +92,7 @@
       "lcp_size": 50648,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 221229,
+      "transfer_bytes": 221731,
       "status": "RECORDED"
     },
     {
@@ -102,7 +102,7 @@
       "lcp_size": 55648,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 215347,
+      "transfer_bytes": 215849,
       "status": "RECORDED"
     },
     {
@@ -112,7 +112,7 @@
       "lcp_size": 87360,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 223564,
+      "transfer_bytes": 224066,
       "status": "RECORDED"
     },
     {
@@ -122,7 +122,7 @@
       "lcp_size": 93345,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 204381,
+      "transfer_bytes": 204883,
       "status": "RECORDED"
     },
     {
@@ -132,7 +132,7 @@
       "lcp_size": 79692,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 204514,
+      "transfer_bytes": 205016,
       "status": "RECORDED"
     },
     {
@@ -142,7 +142,7 @@
       "lcp_size": 47600,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 205149,
+      "transfer_bytes": 205651,
       "status": "RECORDED"
     },
     {
@@ -152,7 +152,7 @@
       "lcp_size": 48504,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 199267,
+      "transfer_bytes": 199769,
       "status": "RECORDED"
     }
   ]
