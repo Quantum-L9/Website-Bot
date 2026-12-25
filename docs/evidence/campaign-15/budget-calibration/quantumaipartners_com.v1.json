@@ -1,0 +1,510 @@
+{
+  "schema": "website-bot.performance-report/v1",
+  "status": "PASS",
+  "enforcement": "advisory",
+  "refuses_release": false,
+  "conditions": {
+    "name": "lighthouse-devtools-mobile-slow4g",
+    "source": "Lighthouse DevTools throttling preset for mobile (docs/throttling.md): live CDP Slow 4G and a 4x CPU slowdown",
+    "viewport": {
+      "width": 412,
+      "height": 823,
+      "device_scale_factor": 1.75
+    },
+    "request_latency_ms": 562.5,
+    "download_kbps": 1474.56,
+    "upload_kbps": 675,
+    "cpu_slowdown": 4,
+    "settle_ms_after_load": 1500
+  },
+  "budgets": {
+    "lcp_ms": 1800,
+    "cls": 0.05,
+    "total_blocking_time_ms": 150,
+    "initial_js_bytes": 51200,
+    "page_bytes": 512000,
+    "content_without_js_ratio": 1
+  },
+  "note": "Lab measurement in headless Chromium under the named mobile conditions against a loopback server that gzips text. Not field data. Byte figures are the gzip size of each requested built file and inline script, plus what other hosts sent.",
+  "rows": [
+    {
+      "route": "/",
+      "metric": "lcp_ms",
+      "value": 1516,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "total_blocking_time_ms",
+      "value": 0,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "page_bytes",
+      "value": 180204,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "lcp_ms",
+      "value": 1456,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "total_blocking_time_ms",
+      "value": 0,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "page_bytes",
+      "value": 135744,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "lcp_ms",
+      "value": 1496,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "total_blocking_time_ms",
+      "value": 0,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "page_bytes",
+      "value": 152728,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "lcp_ms",
+      "value": 1452,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "total_blocking_time_ms",
+      "value": 0,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "page_bytes",
+      "value": 137081,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "lcp_ms",
+      "value": 1452,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "total_blocking_time_ms",
+      "value": 0,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "page_bytes",
+      "value": 136763,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    }
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "metrics": {
+        "lcp_ms": 1516,
+        "cls": 0,
+        "total_blocking_time_ms": 0,
+        "initial_js_bytes": 0,
+        "page_bytes": 180204,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "h1",
+      "files": [
+        {
+          "file": "fonts/source-serif-4-latin-wght.woff2",
+          "bytes": 50936,
+          "runs": 3
+        },
+        {
+          "file": "fonts/inter-latin-wght.woff2",
+          "bytes": 48256,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-640w.webp",
+          "bytes": 42664,
+          "runs": 3
+        },
+        {
+          "file": "fonts/space-grotesk-latin-wght.woff2",
+          "bytes": 22288,
+          "runs": 3
+        },
+        {
+          "file": "_astro/BaseLayout.CYyJ7YCj.css",
+          "bytes": 5787,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-160w.webp",
+          "bytes": 5630,
+          "runs": 3
+        },
+        {
+          "file": "index.html",
+          "bytes": 4203,
+          "runs": 3
+        },
+        {
+          "file": "theme.css",
+          "bytes": 440,
+          "runs": 3
+        }
+      ]
+    },
+    {
+      "route": "/contact",
+      "metrics": {
+        "lcp_ms": 1456,
+        "cls": 0,
+        "total_blocking_time_ms": 0,
+        "initial_js_bytes": 0,
+        "page_bytes": 135744,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "p",
+      "files": [
+        {
+          "file": "fonts/source-serif-4-latin-wght.woff2",
+          "bytes": 50936,
+          "runs": 3
+        },
+        {
+          "file": "fonts/inter-latin-wght.woff2",
+          "bytes": 48256,
+          "runs": 3
+        },
+        {
+          "file": "fonts/space-grotesk-latin-wght.woff2",
+          "bytes": 22288,
+          "runs": 3
+        },
+        {
+          "file": "_astro/BaseLayout.CYyJ7YCj.css",
+          "bytes": 5787,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-160w.webp",
+          "bytes": 5630,
+          "runs": 3
+        },
+        {
+          "file": "contact/index.html",
+          "bytes": 2407,
+          "runs": 3
+        },
+        {
+          "file": "theme.css",
+          "bytes": 440,
+          "runs": 3
+        }
+      ]
+    },
+    {
+      "route": "/crm-transformation",
+      "metrics": {
+        "lcp_ms": 1496,
+        "cls": 0,
+        "total_blocking_time_ms": 0,
+        "initial_js_bytes": 0,
+        "page_bytes": 152728,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "h1",
+      "files": [
+        {
+          "file": "fonts/source-serif-4-latin-wght.woff2",
+          "bytes": 50936,
+          "runs": 3
+        },
+        {
+          "file": "fonts/inter-latin-wght.woff2",
+          "bytes": 48256,
+          "runs": 3
+        },
+        {
+          "file": "fonts/space-grotesk-latin-wght.woff2",
+          "bytes": 22288,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-320w.webp",
+          "bytes": 15780,
+          "runs": 3
+        },
+        {
+          "file": "_astro/BaseLayout.CYyJ7YCj.css",
+          "bytes": 5787,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-160w.webp",
+          "bytes": 5630,
+          "runs": 3
+        },
+        {
+          "file": "crm-transformation/index.html",
+          "bytes": 3611,
+          "runs": 3
+        },
+        {
+          "file": "theme.css",
+          "bytes": 440,
+          "runs": 3
+        }
+      ]
+    },
+    {
+      "route": "/how-it-works",
+      "metrics": {
+        "lcp_ms": 1452,
+        "cls": 0,
+        "total_blocking_time_ms": 0,
+        "initial_js_bytes": 0,
+        "page_bytes": 137081,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "p",
+      "files": [
+        {
+          "file": "fonts/source-serif-4-latin-wght.woff2",
+          "bytes": 50936,
+          "runs": 3
+        },
+        {
+          "file": "fonts/inter-latin-wght.woff2",
+          "bytes": 48256,
+          "runs": 3
+        },
+        {
+          "file": "fonts/space-grotesk-latin-wght.woff2",
+          "bytes": 22288,
+          "runs": 3
+        },
+        {
+          "file": "_astro/BaseLayout.CYyJ7YCj.css",
+          "bytes": 5787,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-160w.webp",
+          "bytes": 5630,
+          "runs": 3
+        },
+        {
+          "file": "how-it-works/index.html",
+          "bytes": 3744,
+          "runs": 3
+        },
+        {
+          "file": "theme.css",
+          "bytes": 440,
+          "runs": 3
+        }
+      ]
+    },
+    {
+      "route": "/revops",
+      "metrics": {
+        "lcp_ms": 1452,
+        "cls": 0,
+        "total_blocking_time_ms": 0,
+        "initial_js_bytes": 0,
+        "page_bytes": 136763,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "p",
+      "files": [
+        {
+          "file": "fonts/source-serif-4-latin-wght.woff2",
+          "bytes": 50936,
+          "runs": 3
+        },
+        {
+          "file": "fonts/inter-latin-wght.woff2",
+          "bytes": 48256,
+          "runs": 3
+        },
+        {
+          "file": "fonts/space-grotesk-latin-wght.woff2",
+          "bytes": 22288,
+          "runs": 3
+        },
+        {
+          "file": "_astro/BaseLayout.CYyJ7YCj.css",
+          "bytes": 5787,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-160w.webp",
+          "bytes": 5630,
+          "runs": 3
+        },
+        {
+          "file": "revops/index.html",
+          "bytes": 3426,
+          "runs": 3
+        },
+        {
+          "file": "theme.css",
+          "bytes": 440,
+          "runs": 3
+        }
+      ]
+    }
+  ],
+  "source": "realized/sce-gdr-02/quantumaipartners_com.v1",
+  "measure_version": "1.1.0",
+  "runs": 3,
+  "environment": {
+    "browser": "chromium 160.0.8195.19",
+    "playwright": "1.66.0",
+    "cpus": 4,
+    "load_average": {
+      "before": [1.04, 0.45, 0.21],
+      "after": [1.17, 0.6, 0.27]
+    }
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "schema": "website-bot.performance-report/v1",
+  "status": "PASS",
+  "enforcement": "advisory",
+  "refuses_release": false,
+  "conditions": {
+    "name": "lighthouse-devtools-mobile-slow4g",
+    "source": "Lighthouse DevTools throttling preset for mobile (docs/throttling.md): live CDP Slow 4G and a 4x CPU slowdown",
+    "viewport": {
+      "width": 412,
+      "height": 823,
+      "device_scale_factor": 1.75
+    },
+    "request_latency_ms": 562.5,
+    "download_kbps": 1474.56,
+    "upload_kbps": 675,
+    "cpu_slowdown": 4,
+    "settle_ms_after_load": 1500
+  },
+  "budgets": {
+    "lcp_ms": 1800,
+    "cls": 0.05,
+    "total_blocking_time_ms": 150,
+    "initial_js_bytes": 51200,
+    "page_bytes": 512000,
+    "content_without_js_ratio": 1
+  },
+  "note": "Lab measurement in headless Chromium under the named mobile conditions against a loopback server that gzips text. Not field data. Byte figures are the gzip size of each requested built file and inline script, plus what other hosts sent.",
+  "rows": [
+    {
+      "route": "/",
+      "metric": "lcp_ms",
+      "value": 1396,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "total_blocking_time_ms",
+      "value": 0,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "page_bytes",
+      "value": 66230,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "lcp_ms",
+      "value": 1392,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "total_blocking_time_ms",
+      "value": 0,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "page_bytes",
+      "value": 64983,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "lcp_ms",
+      "value": 1392,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "total_blocking_time_ms",
+      "value": 0,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "page_bytes",
+      "value": 66170,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/crm-transformation",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "lcp_ms",
+      "value": 1388,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "total_blocking_time_ms",
+      "value": 0,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "page_bytes",
+      "value": 66251,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/how-it-works",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "lcp_ms",
+      "value": 1392,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "total_blocking_time_ms",
+      "value": 0,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "page_bytes",
+      "value": 65752,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/revops",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    }
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "metrics": {
+        "lcp_ms": 1396,
+        "cls": 0,
+        "total_blocking_time_ms": 0,
+        "initial_js_bytes": 0,
+        "page_bytes": 66230,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "p",
+      "files": [
+        {
+          "file": "fonts/source-serif-4-latin-wght.woff2",
+          "bytes": 50936,
+          "runs": 3
+        },
+        {
+          "file": "_astro/BaseLayout.CYyJ7YCj.css",
+          "bytes": 5787,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-160w.webp",
+          "bytes": 5630,
+          "runs": 3
+        },
+        {
+          "file": "index.html",
+          "bytes": 3504,
+          "runs": 3
+        },
+        {
+          "file": "theme.css",
+          "bytes": 373,
+          "runs": 3
+        }
+      ]
+    },
+    {
+      "route": "/contact",
+      "metrics": {
+        "lcp_ms": 1392,
+        "cls": 0,
+        "total_blocking_time_ms": 0,
+        "initial_js_bytes": 0,
+        "page_bytes": 64983,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "p",
+      "files": [
+        {
+          "file": "fonts/source-serif-4-latin-wght.woff2",
+          "bytes": 50936,
+          "runs": 3
+        },
+        {
+          "file": "_astro/BaseLayout.CYyJ7YCj.css",
+          "bytes": 5787,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-160w.webp",
+          "bytes": 5630,
+          "runs": 3
+        },
+        {
+          "file": "contact/index.html",
+          "bytes": 2257,
+          "runs": 3
+        },
+        {
+          "file": "theme.css",
+          "bytes": 373,
+          "runs": 3
+        }
+      ]
+    },
+    {
+      "route": "/crm-transformation",
+      "metrics": {
+        "lcp_ms": 1392,
+        "cls": 0,
+        "total_blocking_time_ms": 0,
+        "initial_js_bytes": 0,
+        "page_bytes": 66170,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "p",
+      "files": [
+        {
+          "file": "fonts/source-serif-4-latin-wght.woff2",
+          "bytes": 50936,
+          "runs": 3
+        },
+        {
+          "file": "_astro/BaseLayout.CYyJ7YCj.css",
+          "bytes": 5787,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-160w.webp",
+          "bytes": 5630,
+          "runs": 3
+        },
+        {
+          "file": "crm-transformation/index.html",
+          "bytes": 3444,
+          "runs": 3
+        },
+        {
+          "file": "theme.css",
+          "bytes": 373,
+          "runs": 3
+        }
+      ]
+    },
+    {
+      "route": "/how-it-works",
+      "metrics": {
+        "lcp_ms": 1388,
+        "cls": 0,
+        "total_blocking_time_ms": 0,
+        "initial_js_bytes": 0,
+        "page_bytes": 66251,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "p",
+      "files": [
+        {
+          "file": "fonts/source-serif-4-latin-wght.woff2",
+          "bytes": 50936,
+          "runs": 3
+        },
+        {
+          "file": "_astro/BaseLayout.CYyJ7YCj.css",
+          "bytes": 5787,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-160w.webp",
+          "bytes": 5630,
+          "runs": 3
+        },
+        {
+          "file": "how-it-works/index.html",
+          "bytes": 3525,
+          "runs": 3
+        },
+        {
+          "file": "theme.css",
+          "bytes": 373,
+          "runs": 3
+        }
+      ]
+    },
+    {
+      "route": "/revops",
+      "metrics": {
+        "lcp_ms": 1392,
+        "cls": 0,
+        "total_blocking_time_ms": 0,
+        "initial_js_bytes": 0,
+        "page_bytes": 65752,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "p",
+      "files": [
+        {
+          "file": "fonts/source-serif-4-latin-wght.woff2",
+          "bytes": 50936,
+          "runs": 3
+        },
+        {
+          "file": "_astro/BaseLayout.CYyJ7YCj.css",
+          "bytes": 5787,
+          "runs": 3
+        },
+        {
+          "file": "images/locked-quantum-logo-160w.webp",
+          "bytes": 5630,
+          "runs": 3
+        },
+        {
+          "file": "revops/index.html",
+          "bytes": 3026,
+          "runs": 3
+        },
+        {
+          "file": "theme.css",
+          "bytes": 373,
+          "runs": 3
+        }
+      ]
+    }
+  ],
+  "source": "realized/sce-gdr-02/quantumaipartners_com.v3",
+  "measure_version": "1.1.0",
+  "runs": 3,
+  "environment": {
+    "browser": "chromium 160.0.8195.19",
+    "playwright": "1.66.0",
+    "cpus": 4,
+    "load_average": {
+      "before": [1.22, 0.63, 0.29],
+      "after": [1.47, 0.77, 0.35]
+    }
+  }
+}

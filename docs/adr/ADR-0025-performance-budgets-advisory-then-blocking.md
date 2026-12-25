@@ -90,5 +90,16 @@ build or the machine's load. The calibration that moves `enforcement` to `blocki
 the runner that enforces the budgets, with the repository's pinned Playwright Chromium, by
 `.github/workflows/calibrate-performance-budgets.yml`.
 
+## Enforcement: blocking (2026-12-23, by the operator-approved pull request that carries this section)
+The calibration Decision 5 requires was taken on the runner that enforces the budgets
+(`ubuntu-latest`, with the repository's pinned Playwright Chromium 160.0.8195.19). Five
+representative compiled sites were measured three times each, and every one met every budget.
+QAP-v1's worst route was at 1,516 ms LCP and its heaviest page at 180,204 bytes. The record is
+`docs/evidence/campaign-15/budget-calibration/` (run 51413388326), and it supersedes the
+container record in `l6-calibration/`. `config/performance-budgets.json` therefore moves
+`enforcement` to `blocking`: a build whose performance report is not `PASS`, including a route that
+could not be measured, refuses its release. That happens only when the operator approves and merges
+this change. No budget was changed.
+
 ## Supersedes
 None.

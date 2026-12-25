@@ -2,7 +2,8 @@
 //
 // Campaign 15 L4: budgets are judged per route and metric. A metric that was not measured is
 // not_run, never pass. A breach refuses a release only once enforcement is "blocking" (ADR-0025),
-// and the committed configuration is advisory under Lighthouse's DevTools mobile preset.
+// and the committed configuration blocks, under Lighthouse's DevTools mobile preset, since the runner
+// calibration of 2026-12-23.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -48,9 +49,11 @@ const route = (metrics: Partial<RouteMeasurement["metrics"]> = {}): RouteMeasure
   },
 });
 
-test("the committed budgets are advisory, under Lighthouse's DevTools mobile preset", () => {
+test("the committed budgets block, under Lighthouse's DevTools mobile preset", () => {
   const committed = config();
-  assert.equal(committed.enforcement, "advisory");
+  // ADR-0025 Decision 5: blocking since the runner calibration of 2026-12-23
+  // (docs/evidence/campaign-15/budget-calibration/), by an operator-approved pull request.
+  assert.equal(committed.enforcement, "blocking");
   assert.equal(
     committed.decision,
     "docs/adr/ADR-0025-performance-budgets-advisory-then-blocking.md",
@@ -118,7 +121,9 @@ test("every budget passes, breaches, or is not_run; not_run never counts as a pa
 });
 
 test("a breach refuses a release only under blocking enforcement", () => {
-  const advisory = evaluateBudgets(config(), [route({ page_bytes: 900_000 })]);
+  const advisory = evaluateBudgets({ ...config(), enforcement: "advisory" }, [
+    route({ page_bytes: 900_000 }),
+  ]);
   assert.equal(advisory.refuses_release, false);
   const blocking = evaluateBudgets({ ...config(), enforcement: "blocking" }, [
     route({ page_bytes: 900_000 }),
@@ -317,8 +322,11 @@ test("a route that cannot be measured is not_run with its reason; the others are
     async (dist) => {
       const out = join(dist, "report", "report.json");
       const script = "scripts/c15/performance-budgets.ts";
+      // Advisory, so the script exits 0 on a NOT_RUN report; blocking would exit 1.
+      const budgets = join(dist, "advisory-budgets.json");
+      writeFileSync(budgets, JSON.stringify({ ...config(), enforcement: "advisory" }));
       await promisify(execFile)(process.execPath, [
-        ...["--import", "tsx", script, "--dist", dist, "--out", out],
+        ...["--import", "tsx", script, "--dist", dist, "--out", out, "--budgets", budgets],
         ...["--navigation-timeout-ms", "6000"],
       ]); // rejects on a non-zero exit
       const report = JSON.parse(readFileSync(out, "utf8")) as PerformanceReport & {

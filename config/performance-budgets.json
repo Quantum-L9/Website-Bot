@@ -1,7 +1,7 @@
 {
   "schema": "website-bot.performance-budgets/v1",
   "decision": "docs/adr/ADR-0025-performance-budgets-advisory-then-blocking.md",
-  "enforcement": "advisory",
+  "enforcement": "blocking",
   "conditions": {
     "name": "lighthouse-devtools-mobile-slow4g",
     "source": "Lighthouse DevTools throttling preset for mobile (docs/throttling.md): live CDP Slow 4G and a 4x CPU slowdown",
