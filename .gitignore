@@ -41,6 +41,8 @@ coverage/
 # Repository Execution V2 contract (l9.repo-execution/v2) that org-ci.yml's
 # repository verification admits; it must be tracked too.
 !.l9/repo-workflow.json
+# The release declaration that the organization's release runner reads.
+!.l9/release.json
 
 # Local secrets and Claude Code machine overrides — never commit
 .env

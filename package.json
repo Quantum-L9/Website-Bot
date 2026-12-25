@@ -3,6 +3,21 @@
   "version": "3.1.0",
   "description": "L9 Website Factory: DomainSpec to proven Astro source, client GitHub commit, Vercel deployment, and release receipt",
   "type": "module",
+  "files": [
+    "astro_template",
+    "build-sandbox",
+    "capabilities",
+    "config",
+    "contracts",
+    "packages",
+    "schemas",
+    "scripts",
+    "semantic",
+    "src",
+    "templates",
+    "tsconfig.json",
+    "tsconfig.provisioning.json"
+  ],
   "scripts": {
     "pipeline": "npx tsx scripts/run-pipeline.ts",
     "pipeline:plan": "npx tsx scripts/run-pipeline.ts --mode=plan --spec=fixtures/ci-test-spec.yaml --compile-request=semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
