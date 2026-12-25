@@ -313,7 +313,9 @@ void test("R-05 parity (JSON-LD placement, retain): compiler output emits the si
     "per-route schemas are a pinned compile input",
   );
   // The retired placement: a FAQPage on each route that shows questions, describing those, and
-  // on no other; every other document on every page (built page: c11-structured-data.test.ts).
+  // on no other. A page's breadcrumb trail is its own too, where the retired placement put one list
+  // of every route on every page (SCH-03). Every other document is on every page (built page:
+  // c11-structured-data.test.ts).
   const { content, structuredData } = await recordedModule<{
     content: Array<{ path: string; faqs: Array<{ question: string }> }>;
     structuredData: {
@@ -323,10 +325,12 @@ void test("R-05 parity (JSON-LD placement, retain): compiler output emits the si
   }>("src/data/site.ts");
   assert.deepEqual(
     Object.fromEntries(
-      Object.entries(structuredData.per_route).map(([route, documents]) => [
-        route,
-        documents.map((entry) => [entry["@type"], ...entry.mainEntity.map((item) => item.name)]),
-      ]),
+      Object.entries(structuredData.per_route).flatMap(([route, documents]) => {
+        const faqs = documents.filter((entry) => entry["@type"] === "FAQPage");
+        return faqs.length > 0
+          ? [[route, faqs.map((entry) => ["FAQPage", ...entry.mainEntity.map((q) => q.name)])]]
+          : [];
+      }),
     ),
     Object.fromEntries(
       content
@@ -336,7 +340,17 @@ void test("R-05 parity (JSON-LD placement, retain): compiler output emits the si
   );
   assert.deepEqual(
     structuredData.site_wide.map((entry) => entry["@type"]),
-    ["Service", "BreadcrumbList"],
+    ["Service"],
+  );
+  assert.deepEqual(
+    Object.entries(structuredData.per_route)
+      .filter(([, documents]) => documents.some((entry) => entry["@type"] === "BreadcrumbList"))
+      .map(([route]) => route)
+      .sort(),
+    content
+      .map((route) => route.path)
+      .filter((path) => path !== "/")
+      .sort(),
   );
 });
 

@@ -3,11 +3,17 @@ import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import {
+  declaredSiteUrl,
+  localBusinessDocuments,
+  serviceDocument,
+  siteIdentityDocuments,
+} from "../realization/businessEntities.js";
+import { routeBreadcrumbs } from "../realization/structuredDataInput.js";
 import { getSection } from "../services/content/sectionContent.js";
 import {
   normalizeComponentName,
   normalizeRouteSlug,
-  normalizeSiteUrl,
 } from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:schema-generator");
@@ -41,7 +47,7 @@ export function acceptedFaqPairs(ctx: BuildContext): Array<{ question: string; a
 
 export class SchemaGeneratorStage implements Stage {
   name = "schema-generator";
-  version = "3.0.1";
+  version = "3.1.0";
 
   async run(ctx: BuildContext): Promise<void> {
     // Campaign 7 R10 tripwire: the LLM-backed schema generator must never
@@ -57,55 +63,14 @@ export class SchemaGeneratorStage implements Stage {
       logger.info("[dry-run] Would generate JSON-LD schemas");
       return;
     }
-    const { business_name, vertical, geography } = ctx.domainSpec;
-    const seo = ctx.domainSpec.seo_contract ?? {};
-    const siteUrl =
-      typeof seo.site_url === "string" && seo.site_url.trim().length > 0
-        ? normalizeSiteUrl(seo.site_url)
-        : "";
-    const phone = typeof seo.phone === "string" ? seo.phone : "";
-    ctx.generatedSchemas.set("Organization", {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: business_name,
-      url: siteUrl,
-      contactPoint: {
-        "@type": "ContactPoint",
-        telephone: phone,
-        contactType: "customer service",
-        areaServed: geography.states,
-      },
-    });
-    // Campaign 10: the discoverability contract requires a WebSite node, and
-    // it may state only facts the site spec declares (name and URL).
-    ctx.generatedSchemas.set("WebSite", {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: business_name,
-      url: siteUrl,
-    });
-    ctx.generatedSchemas.set("LocalBusiness", {
-      "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      name: business_name,
-      description: `${vertical} services in ${geography.states.join(", ")}`,
-      url: siteUrl,
-      telephone: phone,
-      address: {
-        "@type": "PostalAddress",
-        addressRegion: geography.primary_state,
-        addressCountry: "US",
-      },
-      areaServed: geography.states.map((state) => ({ "@type": "State", name: state })),
-    });
-    ctx.generatedSchemas.set("ServiceArea", {
-      "@context": "https://schema.org",
-      "@type": "Service",
-      name: `${business_name} — ${vertical}`,
-      provider: { "@type": "Organization", name: business_name },
-      serviceType: vertical,
-      areaServed: geography.states.map((state) => ({ "@type": "AdministrativeArea", name: state })),
-    });
+    const { domainSpec, structuredContentPackage } = ctx;
+    const documents: [string, object][] = [
+      ...siteIdentityDocuments(domainSpec),
+      ...localBusinessDocuments(domainSpec, structuredContentPackage?.payload.routes),
+      ["ServiceArea", serviceDocument(domainSpec)],
+      ...routeBreadcrumbs(domainSpec.routes, declaredSiteUrl(domainSpec)),
+    ];
+    for (const [key, document] of documents) ctx.generatedSchemas.set(key, document);
     // P-6: FAQ content comes from the content authority only, never from a
     // separate LLM call or crawled pairs the accepted content does not render.
     const faqs = acceptedFaqPairs(ctx);
@@ -120,16 +85,6 @@ export class SchemaGeneratorStage implements Stage {
         })),
       });
     }
-    ctx.generatedSchemas.set("BreadcrumbList", {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: ctx.domainSpec.routes.map((route, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: route.title,
-        item: `${siteUrl}${route.slug}`,
-      })),
-    });
     logger.info({ schemas: [...ctx.generatedSchemas.keys()] }, "Schema generation complete");
   }
 }

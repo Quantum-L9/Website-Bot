@@ -361,6 +361,13 @@ test("unverifiable response-time questions are dropped; fact-answerable question
   // "How quickly can you respond?" demands a response-time commitment no
   // verified fact asserts — it can never be answered honestly.
   assert.ok(!services.content_requirements.questions.includes("How quickly can you respond?"));
+  // Left out, and said so: only the unanswered question is reported.
+  assert.deepEqual(
+    contract.compiler.warnings.filter((warning) => warning.startsWith("Question ")),
+    [
+      'Question "How quickly can you respond?" is not asked on route home: no business fact answers it.',
+    ],
+  );
   assert.ok(services.content_requirements.questions.includes("How can I contact you?"));
   // Corpus-backed ("free inspection" is a verified fact) — kept.
   assert.ok(services.content_requirements.questions.includes("Do you offer free inspections?"));

@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:2b0ed5ca5c467e40dd3ce2aca28f2fe6415aaca8927e1d2562c47a3a8c06461e",
+      "sha256": "sha256:424d1b8729857b26a9cade8130462b91f5a38cf8b16d959b042bc9ddca56f77b",
       "files": 44
     },
     "expectation": {
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:72e3d0e17d290a434b2e67098e760f53402fe889536598d860e1925960b53cf5"
+      "sha256": "sha256:a473405211e796555097ddf2a378af23449c99681a9e28ca728d54ce556f694a"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -35,7 +35,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:39434c86cae026c24056e9bcf46fdfad69d5da218dac225d7f0cf9d8b5ac956a",
+    "sha256": "sha256:18afeabb66d61e95f36650a14ddd30e7f972822b384d0dace6c24240178b7524",
     "files": 21
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
@@ -124,7 +124,7 @@
         "check_id": "jsonld.valid",
         "subject": "/",
         "status": "PASS",
-        "detail": "4 block(s) parse"
+        "detail": "3 block(s) parse"
       },
       {
         "check_id": "jsonld.required_types",

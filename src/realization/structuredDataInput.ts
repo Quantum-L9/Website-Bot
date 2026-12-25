@@ -21,6 +21,9 @@ export const STRUCTURED_DATA_REF_PREFIX = "website-bot.structured-data/";
 /** The site identity the shell layout renders itself, from the DomainSpec, on every page. */
 const SHELL_OWNED = new Set(["Organization", "WebSite"]);
 const ROUTE_FAQ = "FAQPage:";
+const ROUTE_BREADCRUMB = "BreadcrumbList:";
+/** Types that describe one page, so their key names its route: `<type>:<route>`. */
+const ROUTE_SCOPED = ["FAQPage", "BreadcrumbList", "WebPage"];
 
 export interface StructuredDataDocument {
   schema: typeof STRUCTURED_DATA_SCHEMA;
@@ -39,6 +42,43 @@ type Run = Pick<
   BuildContext,
   "buildIntent" | "clientId" | "domainSpec" | "generatedSchemas" | "structuredContentPackage"
 >;
+
+/**
+ * Each indexable page's own trail, keyed `BreadcrumbList:<route>`: the home page, the declared
+ * indexable pages above it in its path, then the page. An ancestor the site does not have is left
+ * out, never invented. The home page has no trail, and a site without a URL has none at all: an item
+ * needs the absolute address the page is canonical at.
+ */
+export function routeBreadcrumbs(
+  routes: BuildContext["domainSpec"]["routes"],
+  siteUrl: string,
+): [string, object][] {
+  if (!siteUrl) return [];
+  const titles = new Map(
+    routes
+      .filter((route) => route.noindex !== true)
+      .map((route) => [normalizeRouteSlug(route.slug), route.title]),
+  );
+  return [...titles.keys()].flatMap((path): [string, object][] => {
+    const segments = path.split("/").filter(Boolean);
+    const trail = [
+      "/",
+      ...segments.map((_, index) => `/${segments.slice(0, index + 1).join("/")}`),
+    ].filter((step) => titles.has(step));
+    if (trail.length < 2) return [];
+    const document = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: trail.map((step, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: titles.get(step),
+        item: `${siteUrl}${step === "/" ? "/" : `${step}/`}`,
+      })),
+    };
+    return [[`${ROUTE_BREADCRUMB}${path}`, document]];
+  });
+}
 
 /**
  * A COPY build's FAQPage documents, by route. SchemaGeneratorStage produces one FAQPage for the whole
@@ -73,11 +113,11 @@ function copyFaqPages(ctx: Run): [string, object][] {
 }
 
 /**
- * The run's structured data. A FAQPage describes the questions one page shows, so it is placed only
- * on the route its key names (`FAQPage:<route>`): one that names a route the DomainSpec does not
- * declare, or a route that already has one, is refused, never guessed or dropped. One that names no
- * route is refused in a redesign build and replaced per route in a COPY build (copyFaqPages). Every
- * other document is site-wide.
+ * The run's structured data. A FAQPage describes the questions one page shows, a BreadcrumbList one
+ * page's place and a WebPage the offices one page names, so each is placed only on the route
+ * its key names (`FAQPage:<route>`): one that names a route the DomainSpec does not declare, or a route that already has one of its type, is
+ * refused, never guessed or dropped. One that names no route is refused, except a COPY build's
+ * FAQPage, which is replaced per route (copyFaqPages). Every other document is site-wide.
  */
 export function structuredDataDocument(ctx: Run): StructuredDataDocument {
   const slugs = new Map(
@@ -85,21 +125,27 @@ export function structuredDataDocument(ctx: Run): StructuredDataDocument {
   );
   const siteWide: object[] = [];
   const perRoute: Record<string, object[]> = {};
-  if (ctx.generatedSchemas.has("FAQPage") && ctx.buildIntent === "REDESIGN_IMPROVE")
-    fail("the run produced a FAQPage that names no route, so no page can be shown to match it");
+  for (const type of ROUTE_SCOPED) {
+    if (type === "FAQPage" && ctx.buildIntent !== "REDESIGN_IMPROVE") continue;
+    if (ctx.generatedSchemas.has(type))
+      fail(`the run produced a ${type} that names no route, so no page can be shown to match it`);
+  }
+  const placed = new Set<string>();
   const documents = [...ctx.generatedSchemas].flatMap(([key, document]): [string, object][] =>
     key === "FAQPage" ? copyFaqPages(ctx) : [[key, document]],
   );
   for (const [key, document] of documents) {
     if (SHELL_OWNED.has(key)) continue;
-    if (!key.startsWith(ROUTE_FAQ)) {
+    const type = ROUTE_SCOPED.find((name) => key.startsWith(`${name}:`));
+    if (!type) {
       siteWide.push(document);
       continue;
     }
-    const route = normalizeRouteSlug(key.slice(ROUTE_FAQ.length));
-    const slug = slugs.get(route) ?? fail(`FAQPage names unknown route ${route}`);
-    if (Object.hasOwn(perRoute, slug)) fail(`route ${route} has more than one FAQPage`);
-    perRoute[slug] = [document];
+    const route = normalizeRouteSlug(key.slice(type.length + 1));
+    const slug = slugs.get(route) ?? fail(`${type} names unknown route ${route}`);
+    if (placed.has(`${type}:${route}`)) fail(`route ${route} has more than one ${type}`);
+    placed.add(`${type}:${route}`);
+    perRoute[slug] = [...(perRoute[slug] ?? []), document];
   }
   return {
     schema: STRUCTURED_DATA_SCHEMA,

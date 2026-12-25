@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
+import { committedContext } from "../../scripts/generate-lead-capture.js";
 import {
   committedStructuredData,
   structuredDataText,
@@ -19,6 +20,9 @@ import {
 import { inlineCodeFindings } from "../../src/build-sandbox/postvalidate.js";
 import { compilerPipeline } from "../../src/campaigns/compiler-pipeline.js";
 import { extractPage } from "../../src/discoverability/html.js";
+import { siteSpecFromDomainSpec } from "../../src/discoverability/site-spec.js";
+import { directorySource } from "../../src/discoverability/source.js";
+import { validateDiscoverability } from "../../src/discoverability/validate.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import {
@@ -26,6 +30,7 @@ import {
   type RunRequestTemplate,
 } from "../../src/realization/runCompileRequest.js";
 import {
+  routeBreadcrumbs,
   STRUCTURED_DATA_REF_PREFIX,
   structuredDataDocument,
 } from "../../src/realization/structuredDataInput.js";
@@ -37,6 +42,7 @@ import { cleanupContext } from "../helpers/siteFactoryFixture.js";
 
 const ROOT = process.cwd();
 const REQUESTS = "semantic/sce-gdr-02";
+const QAP_SEMANTIC_SPEC = "semantic/quantumaipartners_com.semantic-spec.yaml";
 const QAP_REQUEST = `${REQUESTS}/quantumaipartners_com.v1.compile-request.yaml`;
 const FAQ_ROUTES = ["/", "/crm-transformation", "/revops", "/how-it-works"];
 const HOSTILE = '</script><script>document.title="owned"</script><!-- <SCRIPT';
@@ -73,24 +79,62 @@ const refused = (message: RegExp) => (error: unknown) =>
   error.code === "COMPILER_REALIZATION_FAILED" &&
   message.test(error.message);
 
-test("a route's FAQPage goes on its route only, everything else is site-wide, and the shell's own identity is left out", () => {
+test("a route's FAQPage and trail go on its route only, everything else is site-wide, and the shell's own identity is left out", () => {
   const document = place({
     Organization: { "@type": "Organization" },
     WebSite: { "@type": "WebSite" },
-    LocalBusiness: { "@type": "LocalBusiness" },
-    BreadcrumbList: { "@type": "BreadcrumbList" },
+    ServiceArea: { "@type": "Service" },
+    "WebPage:/services/drains": { "@type": "WebPage" },
+    "BreadcrumbList:/services/drains": { "@type": "BreadcrumbList" },
     "FAQPage:/services/drains": faqPage("Drains?"),
   });
-  assert.deepEqual(document.site_wide, [
-    { "@type": "LocalBusiness" },
-    { "@type": "BreadcrumbList" },
-  ]);
+  assert.deepEqual(document.site_wide, [{ "@type": "Service" }]);
   // Keyed by the slug the DomainSpec declares: the page looks itself up by that slug.
-  assert.deepEqual(document.per_route, { "/services/drains/": [faqPage("Drains?")] });
+  assert.deepEqual(document.per_route, {
+    "/services/drains/": [
+      { "@type": "WebPage" },
+      { "@type": "BreadcrumbList" },
+      faqPage("Drains?"),
+    ],
+  });
+});
+
+test("a page's trail is home, the declared indexable pages above it, then itself", () => {
+  const routes = [
+    { slug: "/", title: "Home" },
+    { slug: "/services/", title: "Services" },
+    { slug: "/services/drains", title: "Drains" },
+    { slug: "/about/team/anna", title: "Anna" },
+    { slug: "/hidden", title: "Hidden", noindex: true },
+    { slug: "/hidden/child", title: "Child" },
+  ].map((route) => ({ ...route, components: [] }));
+  const trails = Object.fromEntries(
+    routeBreadcrumbs(routes, "https://site.example").map(([key, document]) => [
+      key,
+      (document as { itemListElement: Record<string, unknown>[] }).itemListElement.map(
+        ({ position, name, item }) => `${position} ${name} ${item}`,
+      ),
+    ]),
+  );
+  const home = "1 Home https://site.example/";
+  // No trail for the home page or a page kept out of search, and none through one.
+  assert.deepEqual(trails, {
+    "BreadcrumbList:/services": [home, "2 Services https://site.example/services/"],
+    "BreadcrumbList:/services/drains": [
+      home,
+      "2 Services https://site.example/services/",
+      "3 Drains https://site.example/services/drains/",
+    ],
+    "BreadcrumbList:/about/team/anna": [home, "2 Anna https://site.example/about/team/anna/"],
+    "BreadcrumbList:/hidden/child": [home, "2 Child https://site.example/hidden/child/"],
+  });
+  assert.deepEqual(routeBreadcrumbs(routes, ""), [], "an item needs an absolute address");
 });
 
 test("a FAQPage that names no route, an unknown route or a route that has one is refused", () => {
   assert.throws(() => place({ FAQPage: faqPage("Whose?") }), refused(/names no route/));
+  assert.throws(() => place({ BreadcrumbList: {} }), refused(/BreadcrumbList that names no route/));
+  assert.throws(() => place({ WebPage: {} }), refused(/WebPage that names no route/));
   assert.throws(
     () => place({ "FAQPage:/pricing": faqPage("Price?") }),
     refused(/unknown route \/pricing/),
@@ -156,6 +200,8 @@ test("a COPY build's unscoped FAQPage is replaced by one per route that describe
 async function qapRun(edit: (faqs: { question: string; answer: string }[]) => void = () => {}) {
   const ctx = withRunInputs(qapContext());
   ctx.buildIntent = "REDESIGN_IMPROVE";
+  // The spec the committed tree pins, so its shell and the run's documents name one business.
+  ctx.domainSpec = (await committedContext(QAP_SEMANTIC_SPEC)).domainSpec;
   ctx.websiteBlueprint = {
     payload: {
       routes: FAQ_ROUTES.map((route_id) => ({ route_id, sections: [{ component_class: "faq" }] })),
@@ -194,13 +240,17 @@ test("a run's request carries the run's own structured data, never the committed
 test("a document type every route's content opts out of is not produced", async () => {
   const ctx = await qapRun();
   try {
-    // The committed QAP package says local_business: false and service: true on every route.
-    assert.ok(!ctx.generatedSchemas.has("LocalBusiness"));
+    // The committed QAP package says service: true on every route.
+    const { routes } = ctx.structuredContentPackage?.payload ?? { routes: [] };
+    const serialized = async (inputs: { service?: boolean }) => {
+      ctx.generatedSchemas.clear();
+      for (const route of routes) route.schema_content_inputs = inputs;
+      await new RedesignSchemaSerializerStage().run(ctx);
+      return ctx.generatedSchemas.has("ServiceArea");
+    };
     assert.ok(ctx.generatedSchemas.has("ServiceArea"));
-    for (const route of ctx.structuredContentPackage?.payload.routes ?? [])
-      route.schema_content_inputs = {};
-    await new RedesignSchemaSerializerStage().run(ctx);
-    assert.ok(ctx.generatedSchemas.has("LocalBusiness"), "an absent input opts out of nothing");
+    assert.equal(await serialized({ service: false }), false);
+    assert.equal(await serialized({}), true, "an absent input opts out of nothing");
   } finally {
     cleanupContext(ctx);
   }
@@ -226,7 +276,12 @@ test("every committed request pins and binds the document the generator writes f
       body: { routes: { route: string; sections: { content: string[] }[] }[] };
     };
     assert.deepEqual(
-      Object.keys(expected.per_route).sort(),
+      Object.entries(expected.per_route)
+        .filter(([, documents]) =>
+          documents.some((entry) => (entry as { "@type": string })["@type"] === "FAQPage"),
+        )
+        .map(([route]) => route)
+        .sort(),
       presentation.body.routes
         .filter((route) => route.sections.some((section) => section.content.includes("faqs")))
         .map((route) => route.route)
@@ -236,12 +291,32 @@ test("every committed request pins and binds the document the generator writes f
   }
 });
 
-test("each built page carries the run's site-wide documents and its own FAQPage exactly once, and no value leaves its data block", {
+test("each built page carries the run's site-wide documents, its own trail, office and FAQPage exactly once, and no value leaves its data block", {
   timeout: 900_000,
 }, async () => {
   const ctx = await qapRun((faqs) => {
     faqs[0] = { question: `Is ${HOSTILE} a question?`, answer: `No: ${HOSTILE}` };
   });
+  // The committed client is remote-first. This run declares two offices and shows one of them.
+  const spec = ctx.domainSpec;
+  spec.geography = {
+    states: ["TN"],
+    primary_state: "TN",
+    physical_locations: [
+      { city: "Nashville", state: "TN" },
+      { city: "Memphis", state: "TN" },
+    ],
+  };
+  spec.business_facts = { ...spec.business_facts, service_area_model: "local" };
+  Object.assign(spec.seo_contract ?? {}, { schema_rules: ["Organization", "LocalBusiness"] });
+  const contact = ctx.structuredContentPackage?.payload.routes.find(
+    (route) => route.path === "/contact",
+  );
+  const block = contact?.sections[0]?.blocks.find((entry) => entry.kind === "paragraph");
+  assert.ok(contact && block?.kind === "paragraph");
+  block.text = `${block.text} Our office is in Nashville, TN.`;
+  contact.schema_content_inputs = { ...contact.schema_content_inputs, local_business: true };
+  await new RedesignSchemaSerializerStage().run(ctx);
   const work = mkdtempSync(join(tmpdir(), "c11-structured-data-"));
   try {
     const tree = join(work, "tree");
@@ -277,6 +352,28 @@ test("each built page carries the run's site-wide documents and its own FAQPage 
         (identity["@graph"] as { "@type": string }[]).map((node) => node["@type"]),
         ["Organization", "WebSite"],
       );
+      const organization = (identity["@graph"] as { "@id"?: string }[])[0];
+      const service = documents.find((entry) => entry["@type"] === "Service");
+      assert.equal(
+        (service?.provider as { "@id": string } | undefined)?.["@id"],
+        organization?.["@id"],
+        `${file}: the service's provider is the site's own organization`,
+      );
+      // The trail ends at the address the page itself is canonical at.
+      const canonical = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1];
+      assert.deepEqual(
+        documents
+          .filter((entry) => entry["@type"] === "BreadcrumbList")
+          .map((entry) => (entry.itemListElement as { item: string }[]).at(-1)?.item),
+        route.path === "/" ? [] : [canonical],
+        `${file}: one trail, or none on the home page`,
+      );
+      // An office is described on the page that shows it, and one no page shows is described nowhere.
+      const cities = documents
+        .flatMap((entry) => (entry.about ?? []) as { address: { addressLocality: string } }[])
+        .map(({ address }) => address.addressLocality);
+      assert.deepEqual(cities, route.path === "/contact" ? ["Nashville"] : [], file);
+      assert.equal(extractPage(html).bodyText.includes("Nashville, TN"), cities.length > 0, file);
       const own = document.per_route[route.path] ?? [];
       assert.deepEqual(documents, [...document.site_wide, ...own], file);
       assert.deepEqual(
@@ -291,6 +388,24 @@ test("each built page carries the run's site-wide documents and its own FAQPage 
         `${file}: one FAQPage with the run's questions, or none`,
       );
     }
+
+    // The discoverability gate: every identity fact on every page is the site spec's own.
+    const { checks } = await validateDiscoverability(
+      directorySource(dist),
+      siteSpecFromDomainSpec(spec),
+    );
+    const identityChecks = checks.filter(({ check_id }) => check_id.startsWith("jsonld."));
+    for (const { path } of routes)
+      assert.ok(
+        identityChecks.some(
+          (row) => row.check_id === "jsonld.facts" && row.subject.replace(/(.)\/$/, "$1") === path,
+        ),
+        path,
+      );
+    assert.deepEqual(
+      identityChecks.filter(({ status }) => status !== "PASS"),
+      [],
+    );
 
     // The gate a run applies: the FAQPage describes exactly what the browser shows.
     const report = await runSiteQuality({

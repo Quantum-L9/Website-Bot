@@ -35,23 +35,26 @@ const shared = socialImage(currentPath);
 const email = leadCapture.email_action;
 const menu = indexableRoutes();
 // Organization and WebSite structured data: every fact is the DomainSpec's own (business name, site
-// URL, telephone).
+// URL, telephone), and the contact email only when this run verified it, as the footer shows it.
+// The Organization's @id is what a Service and an office name as theirs.
 const identity = siteConfig.siteUrl
   ? {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "Organization",
+          "@id": `${siteConfig.siteUrl}/#organization`,
           name: siteConfig.businessName,
           url: siteConfig.siteUrl,
           ...(siteConfig.phone ? { telephone: siteConfig.phone } : {}),
+          ...(email ? { email: email.label } : {}),
         },
         { "@type": "WebSite", name: siteConfig.businessName, url: siteConfig.siteUrl },
       ],
     }
   : undefined;
 // Then the documents this run generated: the site-wide ones, and the ones of this route alone (its
-// FAQPage). Each is one data block, serialized with "<" escaped so no value can close the script
+// FAQPage, its breadcrumb trail and the offices it names). Each is one data block, serialized with "<" escaped so no value can close the script
 // element.
 const dataBlocks = [
   ...(identity ? [identity] : []),

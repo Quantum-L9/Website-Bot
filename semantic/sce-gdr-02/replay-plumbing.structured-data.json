@@ -4,59 +4,43 @@
   "site_wide": [
     {
       "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      "name": "Replay Plumbing Co",
-      "description": "plumbing services in NC",
-      "url": "https://replay-plumbing.example",
-      "telephone": "(919) 555-0100",
-      "address": {
-        "@type": "PostalAddress",
-        "addressRegion": "NC",
-        "addressCountry": "US"
-      },
-      "areaServed": [
-        {
-          "@type": "State",
-          "name": "NC"
-        }
-      ]
-    },
-    {
-      "@context": "https://schema.org",
       "@type": "Service",
       "name": "Replay Plumbing Co — plumbing",
       "provider": {
         "@type": "Organization",
+        "@id": "https://replay-plumbing.example/#organization",
         "name": "Replay Plumbing Co"
       },
       "serviceType": "plumbing",
       "areaServed": [
         {
-          "@type": "AdministrativeArea",
-          "name": "NC"
-        }
-      ]
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://replay-plumbing.example/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Contact",
-          "item": "https://replay-plumbing.example/contact"
+          "@type": "State",
+          "name": "North Carolina"
         }
       ]
     }
   ],
   "per_route": {
+    "/contact": [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://replay-plumbing.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Contact",
+            "item": "https://replay-plumbing.example/contact/"
+          }
+        ]
+      }
+    ],
     "/": [
       {
         "@context": "https://schema.org",

@@ -513,10 +513,17 @@ export function compilePageContentContract(
       const found = UNVERIFIABLE_TOPIC_MARKERS.filter((marker) => lower.includes(marker));
       return found.every((marker) => factCorpus.includes(marker));
     };
+    // A buyer question left out is reported, so the operator can supply the fact
+    // it needs. Dropped in silence, it reads as answered.
     const filterQuestions = (questions: string[]): string[] =>
-      uniq(questions).filter(
-        (question) => question.trim().length > 0 && isBackedQuestion(question),
-      );
+      uniq(questions).filter((question) => {
+        if (question.trim().length === 0) return false;
+        if (isBackedQuestion(question)) return true;
+        warnings.push(
+          `Question ${JSON.stringify(question)} is not asked on route ${websiteRoute.route_id}: no business fact answers it.`,
+        );
+        return false;
+      });
 
     const sections = websiteRoute.sections.map((section) => {
       const requirements = requirementPlacement.get(section.section_id) ?? [];

@@ -8,14 +8,15 @@
 //   LOOP_DATABASE_URL=postgres://user@127.0.0.1:<port>/postgres \
 //     npm run e2e:improvement-loop
 //
-// The geographic case also compiles a page, with the pinned compiler that L9_SEMANTIC_COMPILER_ROOT
-// names. Without it that case is skipped, and says so.
+// Cases 18 and 20 also compile a page, with the pinned compiler that L9_SEMANTIC_COMPILER_ROOT names
+// (scripts/c11/install-semantic-compiler.sh). Without it they are skipped, and say so.
 //
 // Without SEO_BOT_ROOT everything is skipped, and says so. A database of its own is created and dropped.
 // The evidence up to the handoff is a fixture; no provider is called. The numbers in the names are
 // the cases of the plan; 14 and 16 are partly SEO-Bot's, and its own suite covers that part.
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -24,23 +25,30 @@ import test, { after, before, describe } from "node:test";
 import { pathToFileURL } from "node:url";
 import type { ImprovementResult, WebsiteFactoryHandoffV3 } from "@quantum-l9/bot-interop";
 import pg from "pg";
+import { committedContext } from "../../scripts/generate-lead-capture.js";
+import { compilerPipeline } from "../../src/campaigns/compiler-pipeline.js";
+import { extractPage } from "../../src/discoverability/html.js";
 import {
   type ImprovementSnapshot,
   readImprovementSnapshot,
 } from "../../src/intelligence/improvement-snapshot.js";
 import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import type { ResolvedImageAsset } from "../../src/pipeline/evidence/ImageAssetManifest.js";
 import {
   describeImprovementOutcomes,
   readImprovementOutcomes,
 } from "../../src/pipeline/evidence/ImprovementOutcomes.js";
 import { PipelineRunner } from "../../src/pipeline/PipelineRunner.js";
 import { COMPILER_ROOT_ENV } from "../../src/realization/semanticCompiler.js";
+import { CompilerRealizationStage } from "../../src/stages/CompilerRealizationStage.js";
 import {
   HandoffEmitterStage,
   SEO_BOT_REGISTRATION_STATE_FILE,
   seoBotRegistrationOutstanding,
 } from "../../src/stages/HandoffEmitterStage.js";
+import { RedesignSchemaSerializerStage } from "../../src/stages/RedesignSchemaSerializerStage.js";
+import { qapContext } from "../fixtures/c11-enforcement/compiler.js";
 import { realizeCompilerPathFixture, realizedSiteData } from "../helpers/compilerPathFixture.js";
 import {
   prepareRelease,
@@ -905,5 +913,160 @@ describe("the improvement loop, both bots", { skip }, () => {
     await ask({ triage: owner.row });
     const { rows } = await db.query("SELECT id FROM action_log WHERE client_id = $1", [owner.row]);
     assert.deepEqual(rows, []);
+  });
+
+  test("20: a question an answer engine does not cite the site for: proposed, accepted, built into the page, released", {
+    skip: process.env.L9_SEMANTIC_COMPILER_ROOT
+      ? false
+      : "L9_SEMANTIC_COMPILER_ROOT is not set: install the pinned semantic compiler",
+  }, async () => {
+    const id = "quantumaipartners_com";
+    const site = "www.quantumaipartners.com";
+    const page = "/revops";
+    const { rows } = await db.query(
+      `INSERT INTO clients (name, domain, industry, config)
+       VALUES ($1, $1, 'consulting', $2) RETURNING id`,
+      // As registration stores a domain: without www.
+      [site.replace("www.", ""), { canonicalClientId: id }],
+    );
+    const owner = { id, site, row: rows[0].id as string };
+
+    // SEO-Bot's evidence: a recorded run, one question cited and one not.
+    const cited = "What is revenue operations?";
+    const uncited = "Who sets up revenue operations?";
+    await db.query(
+      `INSERT INTO job_executions (client_id, job_name, status, started_at)
+       VALUES ($1, 'aeo:check-citations:evidence', 'completed', now() - interval '3 days')`,
+      [owner.row],
+    );
+    for (const query of [cited, uncited])
+      await db.query(
+        `INSERT INTO aeo_citations (client_id, query, platform, cited, checked_at)
+         VALUES ($1, $2, 'perplexity', $3, now() - interval '2 days')`,
+        [owner.row, query, query === cited],
+      );
+    const draft = { question: uncited, answer: "Quantum AI Partners sets up revenue operations." };
+    const answer = nextMessage<{ id: string }>();
+    seoBot.send({
+      faq: {
+        clientId: owner.row,
+        routeId: "revops",
+        pageUrl: `https://${site}${page}`,
+        platform: "perplexity",
+        drafts: [draft],
+      },
+    });
+    const { id: proposalId } = await answer;
+
+    // Nothing leaves SEO-Bot before the operator accepts it.
+    const early = await importer(owner.id, [`--ids=${proposalId}`]);
+    assert.equal(early.code, 1, early.output);
+    assert.ok(early.nothing());
+    await press(`approve/${proposalId}`);
+    const snapshot = await imported(owner.id, [proposalId]);
+    const [accepted, ...others] = snapshot.proposals;
+    assert.ok(accepted);
+    assert.equal(others.length, 0);
+    assert.equal(accepted.action, "faq_content_add");
+    assert.equal(accepted.target.page, page);
+    assert.equal(
+      accepted.evidence_refs.filter((ref) => ref.kind === "answer_engine_observation").length,
+      1,
+      "the un-cited question is its evidence, the cited one is not",
+    );
+
+    // The person's edit: the accepted text, word for word, in the page's own content.
+    const [, question, reply] =
+      /^Q: (.+)\nA: (.+)$/.exec(accepted.untrusted_text.proposed_value ?? "") ?? [];
+    assert.deepEqual({ question, answer: reply }, draft);
+    const ctx = qapContext();
+    contexts.push(ctx);
+    ctx.buildIntent = "REDESIGN_IMPROVE";
+    // The client's own spec, and the lead evidence its committed request pins.
+    const committed = await committedContext("semantic/quantumaipartners_com.semantic-spec.yaml");
+    ctx.domainSpec = committed.domainSpec;
+    ctx.leadCaptureVerification = committed.leadCaptureVerification;
+    ctx.contactActionVerification = committed.contactActionVerification;
+    const routes = ctx.structuredContentPackage?.payload.routes ?? [];
+    const edited = routes.find((route) => route.path === page);
+    assert.ok(edited);
+    edited.faqs.push(draft);
+    ctx.websiteBlueprint = {
+      payload: {
+        routes: routes.map(({ route_id, faqs }) => ({
+          route_id,
+          sections: faqs.length > 0 ? [{ component_class: "faq" }] : [],
+        })),
+      },
+    } as unknown as BuildContext["websiteBlueprint"];
+    const logo = "locked-quantum-logo.jpg";
+    const logoPath = resolve("realized/sce-gdr-02/quantumaipartners_com.v1/public/images", logo);
+    const bytes = readFileSync(logoPath);
+    ctx.resolvedImages = new Map([
+      [
+        "global:logo",
+        {
+          slotId: "locked-quantum-logo",
+          placement: "global:logo",
+          source: "provided",
+          absolutePath: logoPath,
+          outputFileName: logo,
+          altText: "Quantum AI Partners official logo",
+          mimeType: "image/jpeg",
+          width: 1254,
+          height: 1254,
+          byteLength: bytes.length,
+          sha256: createHash("sha256").update(bytes).digest("hex"),
+          disposition: "approved-client-owned",
+        } as ResolvedImageAsset,
+      ],
+    ]);
+    await new RedesignSchemaSerializerStage().run(ctx);
+    // The committed redirect map covers this client's old addresses; no crawl is replayed here.
+    ctx.buildIntent = "COPY";
+    await new CompilerRealizationStage({
+      requestPath: "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml",
+    }).run(ctx);
+    const built = await compilerPipeline({ root: process.cwd(), config: {} as never }).build(
+      ctx.outputDir,
+      mkdtempSync(join(work, "site-")),
+    );
+    assert.ok("dist" in built, JSON.stringify(built));
+    const { dist } = built as { dist: string };
+    const pageAt = (path: string) =>
+      extractPage(readFileSync(join(dist, path, "index.html"), "utf8"));
+    const asked = (path: string) =>
+      pageAt(path)
+        .jsonLd.map((block) => JSON.parse(block) as Record<string, unknown>)
+        .filter((entry) => entry["@type"] === "FAQPage")
+        .flatMap((entry) => entry.mainEntity as { name: string }[])
+        .map(({ name }) => name);
+    assert.deepEqual(
+      asked(page),
+      edited.faqs.map((faq) => faq.question),
+    );
+    const html = readFileSync(join(dist, page, "index.html"), "utf8").replace(
+      /<script[\s\S]*?<\/script>/g,
+      "",
+    );
+    for (const text of [draft.question, draft.answer]) assert.ok(html.includes(text), text);
+    for (const route of routes)
+      if (route.path !== page) assert.ok(!asked(route.path).includes(draft.question), route.path);
+
+    // The release that ships the page stamps the proposal, and only that.
+    const run = await build(
+      owner,
+      snapshot,
+      {},
+      {
+        routes: [
+          { slug: "/", title: "Home", components: ["hero"] },
+          { slug: page, title: "RevOps", components: ["faq"] },
+        ],
+      },
+    );
+    assert.equal(await run.emit(), undefined);
+    assert.deepEqual(await outcomes(run), ["stamped (no_baseline)"]);
+    assert.equal((await actionOf(proposalId)).metadata.release.releasedAt, run.readyAt);
   });
 });
