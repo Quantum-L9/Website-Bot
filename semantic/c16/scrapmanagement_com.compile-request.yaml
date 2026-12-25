@@ -9,9 +9,9 @@ semantic_spec:
 semantic_inputs:
 - ref: seo-bot.structured-content-package/scrapmanagement_com
   path: fixtures/c16/scrapmanagement_com.structured-content.json
-  revision: sha256:756b988af4690437c6d08209420fc53f4a324849a20bc141e84679b8fe069cb8
+  revision: sha256:f06f3a08519b40cde7cf71275213ae06a004677e680a63ea4c97acce46b80236
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:756b988af4690437c6d08209420fc53f4a324849a20bc141e84679b8fe069cb8
+  digest: sha256:f06f3a08519b40cde7cf71275213ae06a004677e680a63ea4c97acce46b80236
 - ref: website-bot.presentation-spec/scrapmanagement_com.v0
   path: semantic/c16/presentation/scrapmanagement_com.v0.semantic-spec.yaml
   revision: sha256:05c93cac79b0b51b6c3b988798f61c693f6734cd7af7a312bbacde3513691beb

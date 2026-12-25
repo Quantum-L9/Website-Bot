@@ -9,9 +9,9 @@ semantic_spec:
 semantic_inputs:
 - ref: seo-bot.structured-content-package/supplementalinsurancepros_com
   path: fixtures/c16/supplementalinsurancepros_com.structured-content.json
-  revision: sha256:148ad82b9c02ce2e6f6c9a1ffe6cf1099882705d45d0a95bba252561105dfcaa
+  revision: sha256:dd893e1f3a781fabde22d4f5cc9a386533385a96604ac43155de4ede30a6672b
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:148ad82b9c02ce2e6f6c9a1ffe6cf1099882705d45d0a95bba252561105dfcaa
+  digest: sha256:dd893e1f3a781fabde22d4f5cc9a386533385a96604ac43155de4ede30a6672b
 - ref: website-bot.presentation-spec/supplementalinsurancepros_com.v0
   path: semantic/c16/presentation/supplementalinsurancepros_com.v0.semantic-spec.yaml
   revision: sha256:ed31146b795c5a1012a3fa1f4a6e3bf4333127e9efd7ee1be31990da54c0889d
