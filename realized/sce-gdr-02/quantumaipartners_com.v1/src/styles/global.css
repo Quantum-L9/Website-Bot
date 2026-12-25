@@ -58,10 +58,16 @@ main:has(.fold h1.scale-colossal) { --h1: var(--size-fold-colossal); }
   :is(.layout-split, .layout-overlay, .layout-pair) .word-10 { --word-cap: 5.25rem; }
   :is(.layout-split, .layout-overlay, .layout-pair) .word-12 { --word-cap: 4.4rem; }
   :is(.layout-split, .layout-overlay, .layout-pair) .word-16 { --word-cap: 3.3rem; }
+  /* A page's title held to its column holds the headings under it too. */
+  main:has(:is(.layout-split, .layout-overlay, .layout-pair) h1.word-6) { --h1-cap: 8.5rem; }
+  main:has(:is(.layout-split, .layout-overlay, .layout-pair) h1.word-8) { --h1-cap: 6.5rem; }
+  main:has(:is(.layout-split, .layout-overlay, .layout-pair) h1.word-10) { --h1-cap: 5.25rem; }
+  main:has(:is(.layout-split, .layout-overlay, .layout-pair) h1.word-12) { --h1-cap: 4.4rem; }
+  main:has(:is(.layout-split, .layout-overlay, .layout-pair) h1.word-16) { --h1-cap: 3.3rem; }
 }
-h2.scale-display { font-size: min(var(--size-display), max(var(--h1) * 0.86, var(--size-h2))); }
-h2.scale-monumental { font-size: min(var(--word-cap, 99rem), var(--size-monumental), max(var(--h1) * 0.96, var(--size-h2))); }
-h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal), max(var(--h1) * 0.96, var(--size-h2))); }
+h2.scale-display { font-size: min(var(--size-display), max(min(var(--h1), var(--h1-cap, 99rem)) * 0.86, var(--size-h2))); }
+h2.scale-monumental { font-size: min(var(--word-cap, 99rem), var(--size-monumental), max(min(var(--h1), var(--h1-cap, 99rem)) * 0.96, var(--size-h2))); }
+h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal), max(min(var(--h1), var(--h1-cap, 99rem)) * 0.96, var(--size-h2))); }
 .treatment-luminous { color: var(--color-label); }
 /* Light glows on a dark ground; on a pale one the same shadow is a smudge. */
 .scheme-dark .section:not(.tone-inverse) .treatment-luminous, :not(.scheme-dark) > * > .tone-inverse .treatment-luminous { text-shadow: 0 0 1.5em var(--color-accent); }

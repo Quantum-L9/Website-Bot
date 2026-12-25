@@ -656,7 +656,7 @@ async function quietRow(file: string, wanted: number, reach: number): Promise<nu
 const MAX_SIDE = 8192;
 
 /** `file`, or a copy scaled to what the provider takes. */
-async function withinLimit(file: string): Promise<string> {
+export async function withinLimit(file: string): Promise<string> {
   const { default: sharp } = await import("sharp");
   const { width = 0, height = 0 } = await sharp(file).metadata();
   if (Math.max(width, height) <= MAX_SIDE) return file;
@@ -678,8 +678,9 @@ export async function judgeViews(
   viewport: ViewportName,
   views: readonly JudgeView[],
 ): Promise<string[]> {
+  // Sent as it was captured; the evaluator scales what its provider would refuse.
+  if (views.every((view) => view === "whole_page")) return views.map(() => file);
   const whole = await withinLimit(file);
-  if (views.every((view) => view === "whole_page")) return views.map(() => whole);
   const { default: sharp } = await import("sharp");
   const { width, height } = await sharp(file).metadata();
   if (!width || !height) throw new Error(`${file} is not a readable screenshot`);
@@ -735,7 +736,7 @@ export function defaultJudgeDeps(env: NodeJS.ProcessEnv = process.env): JudgeDep
     async loadJudge(clientId) {
       const llm = createWebsiteFactoryLLM(clientId, { env });
       return {
-        judge: (instruction, userPrompt, images, _trial, expectedOutputTokens) =>
+        judge: async (instruction, userPrompt, images, _trial, expectedOutputTokens) =>
           llm.strategize(
             {
               type: TaskType.SCREENSHOT_ANALYSIS,
@@ -746,7 +747,7 @@ export function defaultJudgeDeps(env: NodeJS.ProcessEnv = process.env): JudgeDep
             },
             instruction,
             userPrompt,
-            images,
+            await Promise.all(images.map(withinLimit)),
           ),
       };
     },
@@ -878,7 +879,11 @@ async function judgePair(
   const sides = orientations(`${invocation.runId}:${pair.id}`, invocation.trials);
   for (const [index, side] of sides.entries()) {
     // Without these the run holds no verdict whatever the rest say: asking on only costs money.
-    if (state.failedTrials.length >= MAX_FAILED_TRIALS) return;
+    if (state.failedTrials.length >= MAX_FAILED_TRIALS) {
+      const error = `not asked: ${MAX_FAILED_TRIALS} calls had failed`;
+      state.failedTrials.push({ pair: pair.id, trial: index + 1, error });
+      continue;
+    }
     const userPrompt = [
       `ROUTE PURPOSE: ${purpose}`,
       `VIEWPORT: ${pair.viewport}`,

@@ -1808,6 +1808,14 @@
         {
           "version": "2.7.2",
           "fingerprint": "sha256:f6816a4f5d4f3e3dd83b23e5eff8e20b08bd4aabbe993bd43d46d5046fd0283f"
+        },
+        {
+          "version": "2.7.3",
+          "fingerprint": "sha256:971c33d2f0abc1c2ff0b60878cb31ac04ad532215dc0fc254378c78901d436dd"
+        },
+        {
+          "version": "2.7.4",
+          "fingerprint": "sha256:86b8df5680efbef3a0ed19c6b9a742f22c79978f2a50353a0b471434bddb51e6"
         }
       ]
     },

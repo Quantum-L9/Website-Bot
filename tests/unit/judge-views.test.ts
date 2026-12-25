@@ -15,6 +15,7 @@ import {
   hasCriticalDefect,
   judgeViews,
   normalizeTrial,
+  withinLimit,
 } from "../../src/validation/blind-judge.js";
 
 const [WIDTH, SCREEN] = [390, 844];
@@ -70,10 +71,10 @@ test("a page longer than the provider takes is scaled to its limit, and no other
   const dir = mkdtempSync(join(tmpdir(), "judge-views-"));
   try {
     const long = await page(dir, 9000, []);
-    for (const rubric of [AESTHETIC_RUBRIC, BASELINE_RUBRIC]) {
-      const whole = (await judgeViews(long, "iphone_14", rubric.views)).at(-1);
-      assert.equal((await sharp(whole).metadata()).height, 8192);
-    }
+    const whole = (await judgeViews(long, "iphone_14", AESTHETIC_RUBRIC.views)).at(-1);
+    assert.equal((await sharp(whole).metadata()).height, 8192);
+    assert.equal((await sharp(await withinLimit(long)).metadata()).height, 8192);
+    assert.deepEqual(await judgeViews(long, "iphone_14", BASELINE_RUBRIC.views), [long]);
     const short = await page(dir, SCREEN * 2, []);
     assert.equal((await judgeViews(short, "iphone_14", AESTHETIC_RUBRIC.views)).at(-1), short);
   } finally {

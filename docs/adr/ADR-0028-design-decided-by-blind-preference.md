@@ -71,7 +71,7 @@ remember qualified.
    none, and questions set apart from the section that introduces them. What a logo's file is drawn on is measured from its pixels and told to the author.
 11. **The site's own content is answered for first.** If the starting version fails a gate that only its
    content decides, every design would fail it too: the campaign stops BLOCKED before a design is bought.
-12. **Three judge replies in a row without a verdict end the comparison** as incomplete, and only a
+12. **Three judge calls that fail end the comparison** as incomplete, and only a
    complete reply with both sites' scores and defect lists is kept.
 
 13. **A new campaign may go on from an earlier design.** `creative.continues` names designs of the same
