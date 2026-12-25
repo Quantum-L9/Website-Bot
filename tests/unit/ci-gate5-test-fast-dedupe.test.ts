@@ -5,9 +5,10 @@
 // CI-LAT-5 (campaign ci-core-analyze-01) left the pull-request run to the
 // "Analyze (central Core)" check; that check no longer reports on this
 // repository, so Gate 5 in ci.yml owns the pull-request and the push run.
-// build-and-validate.yml runs no second copy; its nightly and on-demand whole
-// local suite stays. This test fails if the pull-request run is lost or
-// doubled, or if a step that runs these suites loses its compiler root.
+// build-and-validate.yml runs no second copy. The nightly and on-demand whole
+// local suite runs directly in Gate 5 and through the validation executor in
+// build-and-validate.yml. This test fails if a run is lost or doubled, or if a
+// step that runs these suites loses its compiler root.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -81,7 +82,7 @@ void test("every step that runs a compiler-path suite receives the root an earli
         assert.ok(install?.if === undefined || install.if === suite.if, `${file}: ${suite.name}`);
       }
     }
-  assert.equal(checked, 4, "test-fast, two local-suite steps and the validation executor");
+  assert.equal(checked, 3, "test-fast, the local suite and the validation executor");
 });
 
 void test("Gate 5 keeps its pull-request build, browser and plan steps unconditional", () => {
@@ -110,7 +111,7 @@ void test("Gate 5 keeps the whole local suite on schedule and workflow_dispatch"
   );
 });
 
-void test("build-and-validate.yml runs no make test-fast, keeps its scheduled local suite (CI-LAT-5)", () => {
+void test("build-and-validate.yml runs no make test-fast, and the whole local suite only through the scheduled executor (CI-LAT-5)", () => {
   const bav = load("build-and-validate.yml");
   assert.ok(!("push" in bav.on), "no push trigger: Gate 5 in ci.yml owns the push run");
   const all = Object.values(bav.jobs).flatMap((job) => job.steps);
@@ -120,7 +121,24 @@ void test("build-and-validate.yml runs no make test-fast, keeps its scheduled lo
     "make test-fast runs on pull_request only in ci.yml Gate 5",
   );
   assert.equal(
-    step("npm run site:test:local", all).if?.trim(),
+    all.filter((s) => s.run?.includes("site:test:local")).length,
+    0,
+    "Gate 5 runs the local suite directly; a step here would repeat it",
+  );
+  const executor = all.filter((s) => s.run?.includes("validation-executor/src/cli.ts run"));
+  assert.equal(executor.length, 1);
+  assert.match(executor[0]?.run ?? "", /--profile ci /);
+  assert.equal(
+    executor[0]?.if?.trim(),
     "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'",
   );
+});
+
+void test("the executor's ci profile still runs the whole local suite, blocking", async () => {
+  const { WebsiteBotAdapter } = await import(
+    "../../packages/validation-executor/src/adapters/WebsiteBotAdapter.js"
+  );
+  const checks = await new WebsiteBotAdapter().discoverPreflightChecks("ci");
+  const suite = checks.find((check) => check.command === "npm run site:test:local");
+  assert.equal(suite?.blocking, true);
 });
