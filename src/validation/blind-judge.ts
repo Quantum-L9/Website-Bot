@@ -637,6 +637,22 @@ async function quietRow(file: string, wanted: number, reach: number): Promise<nu
   return wanted;
 }
 
+/** The provider refuses a picture with a longer side than this. */
+const MAX_SIDE = 8192;
+
+/** `file`, or a copy scaled to what the provider takes. */
+async function withinLimit(file: string): Promise<string> {
+  const { default: sharp } = await import("sharp");
+  const { width = 0, height = 0 } = await sharp(file).metadata();
+  if (Math.max(width, height) <= MAX_SIDE) return file;
+  const target = file.replace(/\.png$/, ".scaled.png");
+  await sharp(file)
+    .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside" })
+    .png()
+    .toFile(target);
+  return target;
+}
+
 /**
  * The views of one captured page. Cut from the full-page capture, so both sites are cut alike and a
  * page is loaded once. A page shorter than a view keeps what it has; one that ends on its first
@@ -647,7 +663,8 @@ export async function judgeViews(
   viewport: ViewportName,
   views: readonly JudgeView[],
 ): Promise<string[]> {
-  if (views.every((view) => view === "whole_page")) return views.map(() => file);
+  const whole = await withinLimit(file);
+  if (views.every((view) => view === "whole_page")) return views.map(() => whole);
   const { default: sharp } = await import("sharp");
   const { width, height } = await sharp(file).metadata();
   if (!width || !height) throw new Error(`${file} is not a readable screenshot`);
@@ -667,7 +684,7 @@ export async function judgeViews(
   for (const view of views) {
     const cut = cuts[view];
     if (!cut) {
-      files.push(file);
+      files.push(whole);
       continue;
     }
     const target = file.replace(/\.png$/, `.${view}.png`);

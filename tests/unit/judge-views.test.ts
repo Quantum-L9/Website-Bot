@@ -64,6 +64,21 @@ test("the screens after the first are cut between things, and the first ends at 
   }
 });
 
+test("a page longer than the provider takes is scaled to its limit, and no other is touched", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "judge-views-"));
+  try {
+    const long = await page(dir, 9000, []);
+    for (const rubric of [AESTHETIC_RUBRIC, BASELINE_RUBRIC]) {
+      const whole = (await judgeViews(long, "iphone_14", rubric.views)).at(-1);
+      assert.equal((await sharp(whole).metadata()).height, 8192);
+    }
+    const short = await page(dir, SCREEN * 2, []);
+    assert.equal((await judgeViews(short, "iphone_14", AESTHETIC_RUBRIC.views)).at(-1), short);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("a critical defect is one most looks at a page agree on; without that rule any flag is", () => {
   const looks = (pair: string, ...flags: string[][]) =>
     flags.map((candidate_critical_defects) => ({ pair, candidate_critical_defects }));
