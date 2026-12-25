@@ -54,19 +54,15 @@ jobs:
       # browser is a gate failure, not a skip, so the binary is provisioned here.
       - name: Install Playwright Chromium
         run: npx --no-install playwright install --with-deps chromium
-      # Campaign 11 milestone M2 (D-20 Q-2, D-23): on every pull request and push, install the
-      # semantic compiler from git at the pin, verify its sha and executable digest, and run the
-      # integrated compiler-native factory witness to a release receipt. The compiler repository
-      # is read with the organization read token (L9_GITHUB_READ_TOKEN, as in governance.yml); if
-      # that token cannot read it the step fails typed (COMPILER_UNAVAILABLE).
-      # The compiler is installed in the runner's temp directory, outside the checkout: E11
-      # (Website-Bot holds no compiler copy) scans the working tree, and make test-fast runs below
-      # in the same workspace (L6-FIX1). The installer refuses a root inside the repo. The suites
-      # below realize their fixtures through the compiler this step installed and verified.
-      - name: M2 compiler-native factory witness (make repo-c11-m2)
-        run: make repo-c11-m2
+      # The suites below realize their fixtures through the semantic compiler: it is installed from
+      # git at the pin and verified by sha and executable digest (D-20 Q-2), read with the
+      # organization read token (L9_GITHUB_READ_TOKEN, as in governance.yml). A token that cannot
+      # read it fails typed (COMPILER_UNAVAILABLE). It lives in the runner's temp directory, outside
+      # the checkout: E11 (Website-Bot holds no compiler copy) scans the working tree, and make
+      # test-fast runs in it (L6-FIX1). The installer refuses a root inside the repo.
+      - name: Install the pinned semantic compiler
+        run: bash scripts/c11/install-semantic-compiler.sh
         env:
-          NODE_ENV: test
           L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       # The bounded make-v2 selection, on every pull request and push. CI-LAT-5
@@ -103,3 +99,43 @@ jobs:
           path: ${{ runner.temp }}/wb-visual-evidence
           if-no-files-found: warn
           retention-days: 14
+
+  # Campaign 11 milestone M2 (D-20 Q-2, D-23): install the semantic compiler from git at the pin,
+  # verify it, and run the compiler-native factory to a release receipt. A job of its own, beside
+  # Gate 5, so neither waits for the other. Every case is a whole site build with every gate, so a
+  # pull request runs the witness, which D-23 requires there, and the reproducibility, resume and
+  # authoring cases run on push to main, nightly and on demand.
+  m2:
+    name: M2 — compiler-native factory witness
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@quantum-l9'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --ignore-scripts && npm rebuild better-sqlite3
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Playwright Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: M2 witness (make repo-c11-m2-witness)
+        if: github.event_name == 'pull_request'
+        run: make repo-c11-m2-witness
+        env:
+          NODE_ENV: test
+          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
+      - name: M2 witness, reproducibility, resume and authoring (make repo-c11-m2)
+        if: github.event_name != 'pull_request'
+        run: make repo-c11-m2
+        env:
+          NODE_ENV: test
+          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine

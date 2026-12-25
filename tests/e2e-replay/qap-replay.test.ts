@@ -678,13 +678,19 @@ function evidenceFiles(dir: string): string[] {
 // a missing compiler is a failure, never a skip.
 const M2_REQUIRED = process.env.C11_M2_REQUIRED === "1";
 
+/**
+ * What the passed witness realized. It is a clean-root run of the unchanged inputs, so the
+ * reproducibility case compares it with one more run instead of making the same run again.
+ */
+let witnessed: CompilerPathRun | undefined;
+
 void test("(m2) five-route QAP local-proof realized by the pinned semantic compiler reaches a release receipt carrying the realization evidence", {
   skip:
     COMPILER_ROOT || M2_REQUIRED
       ? false
       : "set L9_SEMANTIC_COMPILER_ROOT to a semantic-compiler checkout at config/semantic-compiler.json's sha, with .venv installed",
   timeout: 900_000,
-}, async () => {
+}, async (t) => {
   assert.ok(
     COMPILER_ROOT,
     "C11_M2_REQUIRED: L9_SEMANTIC_COMPILER_ROOT must name the installed compiler",
@@ -781,7 +787,10 @@ void test("(m2) five-route QAP local-proof realized by the pinned semantic compi
         "the release receipt carries the realization evidence",
       );
       assert.equal(receipt.correlation.realization_output_digest, realization.output_digest);
+      const observed = observeCleanRootRun(ws, run, seoBot, "the witness");
+      t.diagnostic(`witness: ${JSON.stringify(observed)}`);
       keepForReview(ws);
+      witnessed = observed;
     });
   } finally {
     cleanup(ws);
@@ -855,6 +864,23 @@ function compilerPathRun(ws: Workspace): CompilerPathRun {
   };
 }
 
+/** One uninterrupted run from clean roots: what it bought, what it spent and what it realized. */
+function observeCleanRootRun(
+  ws: Workspace,
+  run: Run,
+  seoBot: Awaited<ReturnType<typeof startQapSeoBotProxy>>,
+  name: string,
+): CompilerPathRun {
+  assert.equal(seoBot.count(BLUEPRINT), 1, `${name} bought one blueprint`);
+  assert.equal(seoBot.count(CONTENT), 1, `${name} generated the routes once`);
+  assertSeoBotSpendMeasured(ws, run);
+  const observed = compilerPathRun(ws);
+  // No paid call: every DeepSeek, Gemini or other non-loopback request the preload saw was served
+  // from the recordings; none was refused or unmatched, so none reached a live provider.
+  assert.equal(observed.live_requests, 0, "a provider request left the replay boundary");
+  return observed;
+}
+
 void test("(m2) reproducibility: two clean-root compiler-path runs of unchanged QAP inputs realize identical digests with no paid call", {
   skip:
     COMPILER_ROOT || M2_REQUIRED
@@ -866,21 +892,17 @@ void test("(m2) reproducibility: two clean-root compiler-path runs of unchanged 
     COMPILER_ROOT,
     "C11_M2_REQUIRED: L9_SEMANTIC_COMPILER_ROOT must name the installed compiler",
   );
-  const runs: CompilerPathRun[] = [];
-  for (const attempt of [1, 2]) {
+  // The first run is the witness when it ran and passed in this process; otherwise both run here.
+  const runs: CompilerPathRun[] = witnessed ? [witnessed] : [];
+  while (runs.length < 2) {
+    const attempt = runs.length + 1;
     const ws = workspace();
     try {
       await withSeoBot([], async (seoBot) => {
         const run = await runPipeline(pipelineEnv(ws, seoBot.url), firstRunArgs(ws));
         assertNothingLeftTheBoundary(ws, run);
         assertCompleted(run);
-        assert.equal(seoBot.count(BLUEPRINT), 1, `run ${attempt} bought one blueprint`);
-        assert.equal(seoBot.count(CONTENT), 1, `run ${attempt} generated the routes once`);
-        assertSeoBotSpendMeasured(ws, run);
-        const observed = compilerPathRun(ws);
-        // No paid call: every DeepSeek, Gemini or other non-loopback request the preload saw was served
-        // from the recordings; none was refused or unmatched, so none reached a live provider.
-        assert.equal(observed.live_requests, 0, "a provider request left the replay boundary");
+        const observed = observeCleanRootRun(ws, run, seoBot, `run ${attempt}`);
         t.diagnostic(`run ${attempt}: ${JSON.stringify(observed)}`);
         runs.push(observed);
       });
