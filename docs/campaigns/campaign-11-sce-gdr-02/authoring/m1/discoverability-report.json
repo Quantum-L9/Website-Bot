@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:b9ba405e114e696e9af12db3ed513c1e5c2c1d6af2f25321a5c3f0f335a3a4ef",
+      "sha256": "sha256:64f6daf29bec8168a38b09b607c626eb59654a3a4d0599eb850026892daf44c2",
       "files": 42
     },
     "expectation": {
@@ -31,7 +31,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:6e4e93cafee2c181f268e3fa492a3b1c9ae5c7488bcbca671437389c57044d2c",
+    "sha256": "sha256:eb56c71199ca0bfac96612c5e3b8d66b48507746d261ee7dfa1e6accca4110af",
     "files": 21
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
