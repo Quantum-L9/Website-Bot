@@ -5,8 +5,8 @@
 // SEO-Bot's own test fixture, DataForSEO, and the job queue. It writes nothing to the checkout.
 //
 // Started by improvement-loop.test.ts, which speaks to it over HTTP; what the queue starts in
-// production (the lifecycle sweep, a ranking check, a triage run) is asked for over the process
-// channel.
+// production (the lifecycle sweep, a ranking check, a triage run, an FAQ proposal) is asked for over
+// the process channel.
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -83,6 +83,16 @@ process.on("message", async (message) => {
     process.send({ error: error instanceof Error ? error.message : String(error) });
   }
   if (message === "sweep") process.send({ swept: (await sweepApprovedActions()).length });
+  if (message.faq) {
+    const { FAQ_EVIDENCE_MAX_AGE_DAYS, latestObservations, recordFaqProposal } = await own(
+      "src/modules/aeo-geo/faq-proposal.ts",
+    );
+    const { clientId, platform } = message.faq;
+    const latest = await latestObservations(clientId, platform, new Date());
+    const observations = latest.filter(({ cited }) => !cited);
+    const id = await recordFaqProposal({ ...message.faq, observations });
+    process.send({ id, days: FAQ_EVIDENCE_MAX_AGE_DAYS });
+  }
   if (message === "stop") {
     await app.close();
     await closeDb();

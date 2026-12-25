@@ -12,9 +12,15 @@ import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { rendersRouteFaqs } from "../pipeline/sectionClasses.js";
 import {
+  declaredSiteUrl,
+  localBusinessDocuments,
+  serviceDocument,
+  siteIdentityDocuments,
+} from "../realization/businessEntities.js";
+import { routeBreadcrumbs } from "../realization/structuredDataInput.js";
+import {
   normalizeComponentName,
   normalizeRouteSlug,
-  normalizeSiteUrl,
 } from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:redesign-schema-serializer");
@@ -23,7 +29,7 @@ type ContentPackage = NonNullable<BuildContext["structuredContentPackage"]>;
 
 export class RedesignSchemaSerializerStage implements Stage {
   name = "redesign-schema-serializer";
-  version = "1.4.0";
+  version = "1.5.0";
 
   async run(ctx: BuildContext): Promise<void> {
     if (ctx.buildIntent !== "REDESIGN_IMPROVE") {
@@ -66,83 +72,23 @@ export class RedesignSchemaSerializerStage implements Stage {
   }
 
   private buildCoreSchemas(ctx: BuildContext, contentPackage: ContentPackage): void {
-    // SEO-Bot owns what the site may claim: a type every route opts out of is not produced, as a
-    // route's `faq: false` already omits its FAQPage. An input the package leaves out opts out of
-    // nothing.
-    const admits = (input: "service" | "local_business") =>
-      contentPackage.payload.routes.some((route) => route.schema_content_inputs[input] !== false);
-    const { business_name, vertical, geography } = ctx.domainSpec;
-    const seo = ctx.domainSpec.seo_contract ?? {};
-    const siteUrl =
-      typeof seo.site_url === "string" && seo.site_url.trim().length > 0
-        ? normalizeSiteUrl(seo.site_url)
-        : "";
-    // An absent phone is an honest absence, not an empty value: the
-    // placeholder scan rejects empty schema values ("telephone":""), and a
-    // client without a verified phone (live run: quantumaipartners_com)
-    // must serialize schemas that omit the field entirely.
-    const phone =
-      typeof seo.phone === "string" && seo.phone.trim().length > 0 ? seo.phone : undefined;
-
-    ctx.generatedSchemas.set("Organization", {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: business_name,
-      url: siteUrl,
-      contactPoint: {
-        "@type": "ContactPoint",
-        ...(phone ? { telephone: phone } : {}),
-        contactType: "customer service",
-        areaServed: geography.states,
-      },
-    });
-    // Campaign 10: the discoverability contract requires a WebSite node, and
-    // it may state only facts the site spec declares (name and URL).
-    ctx.generatedSchemas.set("WebSite", {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: business_name,
-      url: siteUrl,
-    });
-    if (admits("local_business")) {
-      ctx.generatedSchemas.set("LocalBusiness", {
-        "@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        name: business_name,
-        description: `${vertical} services in ${geography.states.join(", ")}`,
-        url: siteUrl,
-        ...(phone ? { telephone: phone } : {}),
-        address: {
-          "@type": "PostalAddress",
-          addressRegion: geography.primary_state,
-          addressCountry: "US",
-        },
-        areaServed: geography.states.map((state) => ({ "@type": "State", name: state })),
-      });
-    }
-    if (admits("service")) {
-      ctx.generatedSchemas.set("ServiceArea", {
-        "@context": "https://schema.org",
-        "@type": "Service",
-        name: `${business_name} — ${vertical}`,
-        provider: { "@type": "Organization", name: business_name },
-        serviceType: vertical,
-        areaServed: geography.states.map((state) => ({
-          "@type": "AdministrativeArea",
-          name: state,
-        })),
-      });
-    }
-    ctx.generatedSchemas.set("BreadcrumbList", {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: ctx.domainSpec.routes.map((route, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: route.title,
-        item: `${siteUrl}${route.slug}`,
-      })),
-    });
+    // SEO-Bot owns what the site may claim: a Service every route opts out of is not produced, as a
+    // route's `faq: false` omits its FAQPage and `local_business: false` its offices. An input the
+    // package leaves out opts out of nothing.
+    const offersService = contentPackage.payload.routes.some(
+      (route) => route.schema_content_inputs.service !== false,
+    );
+    const { domainSpec } = ctx;
+    // What an earlier run of this stage placed on a page is rebuilt from this package.
+    for (const key of ctx.generatedSchemas.keys())
+      if (/^(WebPage|BreadcrumbList):/.test(key)) ctx.generatedSchemas.delete(key);
+    const documents = [
+      ...siteIdentityDocuments(domainSpec),
+      ...localBusinessDocuments(domainSpec, contentPackage.payload.routes),
+      ...routeBreadcrumbs(domainSpec.routes, declaredSiteUrl(domainSpec)),
+    ];
+    for (const [key, document] of documents) ctx.generatedSchemas.set(key, document);
+    if (offersService) ctx.generatedSchemas.set("ServiceArea", serviceDocument(domainSpec));
   }
 
   private buildFaqSchema(ctx: BuildContext, contentPackage: ContentPackage): void {

@@ -40,13 +40,22 @@ function stubContext(responses: string[]): { ctx: BuildContext; prompts: string[
 void test("site URL is normalized to https and phone flows into schemas", async () => {
   const { ctx } = stubContext([FAQ_JSON]);
   await new SchemaGeneratorStage().run(ctx);
-  const local = ctx.generatedSchemas.get("LocalBusiness") as { url: string; telephone: string };
-  assert.equal(local.url, "https://safehavenrr.com");
-  assert.equal(local.telephone, "+1-615-555-0100");
-  const crumbs = ctx.generatedSchemas.get("BreadcrumbList") as {
+  const organization = ctx.generatedSchemas.get("Organization") as Record<string, string>;
+  assert.equal(organization.url, "https://safehavenrr.com");
+  assert.equal(organization.telephone, "+1-615-555-0100");
+  const crumbs = ctx.generatedSchemas.get("BreadcrumbList:/contact") as {
     itemListElement: Array<{ item: string }>;
   };
-  assert.equal(crumbs.itemListElement[0].item, "https://safehavenrr.com/");
+  assert.deepEqual(
+    crumbs.itemListElement.map(({ item }) => item),
+    ["https://safehavenrr.com/", "https://safehavenrr.com/contact/"],
+  );
+  const service = ctx.generatedSchemas.get("ServiceArea") as { provider: object };
+  assert.deepEqual(service.provider, {
+    "@type": "Organization",
+    "@id": "https://safehavenrr.com/#organization",
+    name: "Safe Haven Roofing",
+  });
 });
 
 void test("P-6: crawled FAQ pairs the accepted content does not render are not described", async () => {
@@ -74,7 +83,7 @@ void test("P-6: crawled FAQ pairs the accepted content does not render are not d
   // No accepted FAQ section renders these pairs, so FAQPage does not describe them.
   assert.equal(ctx.generatedSchemas.get("FAQPage"), undefined);
   assert.ok(ctx.generatedSchemas.get("Organization"));
-  assert.ok(ctx.generatedSchemas.get("LocalBusiness"));
+  assert.ok(ctx.generatedSchemas.get("ServiceArea"));
 });
 
 void test("reconstructing with no FAQ page omits FAQPage and does not call generateSchema", async () => {

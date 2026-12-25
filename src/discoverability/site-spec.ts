@@ -137,6 +137,10 @@ export function siteSpecFromDomainSpec(domainSpec: DomainSpec): DiscoverabilityS
   const siteUrl = normalizeSiteUrl(rawSiteUrl);
   const origin = parseOrigin(new URL(siteUrl).origin);
   const phone = typeof seo.phone === "string" && seo.phone.trim() ? seo.phone : undefined;
+  const email =
+    typeof seo.contact_email === "string" && seo.contact_email.trim()
+      ? seo.contact_email.trim()
+      : undefined;
   const pages = domainSpec.routes.map((route) => ({
     path: canonicalPathForRoute(route.slug),
     indexable: route.noindex !== true,
@@ -150,6 +154,7 @@ export function siteSpecFromDomainSpec(domainSpec: DomainSpec): DiscoverabilityS
       name: domainSpec.business_name,
       url: siteUrl,
       ...(phone ? { telephone: phone } : {}),
+      ...(email ? { email } : {}),
     },
     website: { name: domainSpec.business_name, url: siteUrl },
     blocked_crawlers: [],

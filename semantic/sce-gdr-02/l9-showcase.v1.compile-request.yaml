@@ -37,9 +37,9 @@ semantic_inputs:
   digest: sha256:d9f7a4ed28991c50d1461b8c13b88b91bcc8cc5dbfd8463df7423fcf10a1548d
 - ref: website-bot.structured-data/l9-showcase
   path: semantic/sce-gdr-02/l9-showcase.structured-data.json
-  revision: sha256:6169f407b71b522bb56f2c478fbd5346d21d957fa0bd745c12ccae2b802fd6e9
+  revision: sha256:c71d5e59fc1842dcb9f95deb08fa26e071aa7d5d234864f8e5b60fad576ca3ea
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:6169f407b71b522bb56f2c478fbd5346d21d957fa0bd745c12ccae2b802fd6e9
+  digest: sha256:c71d5e59fc1842dcb9f95deb08fa26e071aa7d5d234864f8e5b60fad576ca3ea
 - ref: website-bot.redirects/l9-showcase
   path: semantic/sce-gdr-02/l9-showcase.redirects.json
   revision: sha256:dfc96b9f99d474bcdef9e4ed2637bbb9c2f579dc5ce30dfa3f54695ca49adf71
@@ -206,7 +206,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
-    digest: sha256:3a9ee29f9af041b6ae2f0d51e4e80482011f6d0926bedc994679dcc815489608
+    digest: sha256:5d3cd3364724c0e11df73306b0aa67a76799b464b6fafe220fe2278e0df5870b
   values: {}
 - id: src/components/Section.astro
   path: src/components/Section.astro

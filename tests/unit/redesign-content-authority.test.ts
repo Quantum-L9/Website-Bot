@@ -412,14 +412,14 @@ void test("absent phone serializes schemas without empty telephone values (quant
   await new StructuredContentProjectionStage().run(ctx);
   await new RedesignSchemaSerializerStage().run(ctx);
 
-  const organization = ctx.generatedSchemas.get("Organization") as {
-    contactPoint: { telephone?: string };
-  };
-  const localBusiness = ctx.generatedSchemas.get("LocalBusiness") as {
-    telephone?: string;
-  };
-  assert.equal("telephone" in organization.contactPoint, false);
-  assert.equal("telephone" in localBusiness, false);
+  const organization = ctx.generatedSchemas.get("Organization");
+  assert.ok(organization);
+  assert.equal("telephone" in organization, false);
+  // This spec declares states, not an office, so there is no LocalBusiness to state one either.
+  assert.deepEqual(
+    [...ctx.generatedSchemas.keys()].filter((key) => key.startsWith("WebPage:")),
+    [],
+  );
 });
 
 void test("legacy ContentGenerationStage trips LEGACY_CONTENT_AUTHORITY_USED under REDESIGN_IMPROVE", async () => {

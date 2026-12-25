@@ -173,7 +173,7 @@ function primaryCtaDestinationRoute(ctx: BuildContext): string | undefined {
 
 export class RedesignContentAuthorityStage implements Stage {
   name = "redesign-content-authority";
-  version = "1.10.0";
+  version = "1.11.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],

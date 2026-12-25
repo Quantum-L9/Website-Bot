@@ -5,82 +5,44 @@
     {
       "@context": "https://schema.org",
       "@type": "Service",
-      "name": "Quantum AI Partners — ai_revops_crm_transformation",
+      "name": "Quantum AI Partners — CRM Transformation, AI RevOps",
       "provider": {
         "@type": "Organization",
+        "@id": "https://www.quantumaipartners.com/#organization",
         "name": "Quantum AI Partners"
       },
-      "serviceType": "ai_revops_crm_transformation",
+      "serviceType": [
+        "CRM Transformation",
+        "AI RevOps"
+      ],
       "areaServed": [
         {
-          "@type": "AdministrativeArea",
+          "@type": "Country",
           "name": "US"
-        }
-      ]
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "CRM Transformation & AI RevOps",
-          "item": "https://www.quantumaipartners.com/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "CRM Transformation",
-          "item": "https://www.quantumaipartners.com/crm-transformation"
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "name": "AI RevOps",
-          "item": "https://www.quantumaipartners.com/revops"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
-          "name": "How It Works",
-          "item": "https://www.quantumaipartners.com/how-it-works"
-        },
-        {
-          "@type": "ListItem",
-          "position": 5,
-          "name": "Start the Conversation",
-          "item": "https://www.quantumaipartners.com/contact"
         }
       ]
     }
   ],
   "per_route": {
-    "/": [
+    "/crm-transformation": [
       {
         "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
+        "@type": "BreadcrumbList",
+        "itemListElement": [
           {
-            "@type": "Question",
-            "name": "Do we have to replace our CRM?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. Your CRM records remain with your system of record. Integration is scoped for each engagement rather than presented as a ready-made connection."
-            }
+            "@type": "ListItem",
+            "position": 1,
+            "name": "CRM Transformation & AI RevOps",
+            "item": "https://www.quantumaipartners.com/"
           },
           {
-            "@type": "Question",
-            "name": "Do you guarantee closed deals?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. Deal closure is the commercial goal and we measure actual outcomes, but no engagement can promise that a particular opportunity will close or produce a set return."
-            }
+            "@type": "ListItem",
+            "position": 2,
+            "name": "CRM Transformation",
+            "item": "https://www.quantumaipartners.com/crm-transformation/"
           }
         ]
-      }
-    ],
-    "/crm-transformation": [
+      },
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -107,6 +69,24 @@
     "/revops": [
       {
         "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "CRM Transformation & AI RevOps",
+            "item": "https://www.quantumaipartners.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "AI RevOps",
+            "item": "https://www.quantumaipartners.com/revops/"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
           {
@@ -131,6 +111,24 @@
     "/how-it-works": [
       {
         "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "CRM Transformation & AI RevOps",
+            "item": "https://www.quantumaipartners.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How It Works",
+            "item": "https://www.quantumaipartners.com/how-it-works/"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
           {
@@ -147,6 +145,50 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "That depends on your data and goals, so timing is scoped for each engagement rather than fixed in advance."
+            }
+          }
+        ]
+      }
+    ],
+    "/contact": [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "CRM Transformation & AI RevOps",
+            "item": "https://www.quantumaipartners.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Start the Conversation",
+            "item": "https://www.quantumaipartners.com/contact/"
+          }
+        ]
+      }
+    ],
+    "/": [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do we have to replace our CRM?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Your CRM records remain with your system of record. Integration is scoped for each engagement rather than presented as a ready-made connection."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you guarantee closed deals?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Deal closure is the commercial goal and we measure actual outcomes, but no engagement can promise that a particular opportunity will close or produce a set return."
             }
           }
         ]

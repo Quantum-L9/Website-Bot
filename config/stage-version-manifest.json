@@ -566,6 +566,10 @@
           "version": "2.21.0",
           "fingerprint": "sha256:9b98bc045d42d3461aed2c915dc367745ba347183124a0e4a54a954748838264",
           "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.22.0",
+          "fingerprint": "sha256:81afb78a1c6bdb57a36c1bf522e06daff997c62b0757a65218f77f77be28c668"
         }
       ]
     },
@@ -864,6 +868,10 @@
           "version": "1.9.0",
           "fingerprint": "sha256:058b2bb2baa24e395511dd28f8c52144bac658f20dd8ee29ff6691a6250a6e11",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:c69275979bf5cf00119b6c5945b24f60c94103be712d6f59861550e71fb0daa6"
         }
       ]
     },
@@ -1111,6 +1119,10 @@
         {
           "version": "5.6.0",
           "fingerprint": "sha256:3a6ea3953688535e1daa7e4bcb32f4ae80eaa8069e00570fc6adde08663c29bb"
+        },
+        {
+          "version": "5.7.0",
+          "fingerprint": "sha256:8da4834ec67fa53624b592632aa39de8ced7809f49ce3e77ec75c3a651e5e711"
         }
       ]
     },
@@ -2420,6 +2432,10 @@
           "version": "1.10.0",
           "fingerprint": "sha256:8375bf356af8d7a064279cab466e6cfffd764f27cd190601f8e6aacd52a37321",
           "output_unchanged": "a comment in the section list changed; the request and its placements are the same"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:9524e259dbb0e6f9fc2221f7be8fc3681d42631ab44cb7b9136a810b215b2ade"
         }
       ]
     },
@@ -2518,6 +2534,10 @@
           "version": "1.4.0",
           "fingerprint": "sha256:4c876ce071fe6d0a006806cbfc9b757182a6d786c3500c1d3e4dc1b0d2d977e4",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:98f8bca4690a13e78519445d3dd9b826aa9155b4db6f9909b07914adf05cf758"
         }
       ]
     },
@@ -3040,6 +3060,10 @@
           "version": "3.0.1",
           "fingerprint": "sha256:d0eb186a6c9eb9451b7e86e18ceb103ca7d904a4f98cf63335d3e67c02d96060",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "3.1.0",
+          "fingerprint": "sha256:174e51c42c55477c90db68b984543c3c725ad40f5088dec5c8e58f4517525ca4"
         }
       ]
     },
@@ -3689,6 +3713,11 @@
           "version": "1.11.0",
           "fingerprint": "sha256:405d13a986aa806562ed2fca8d7c20955d5388b4754c7a06373b88dc83353009",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:a3f38c434e86b84ba3835f2390974d574950eea5a5f4407495d31d01c55f9fac",
+          "output_unchanged": "faqRenderingRoutes, the only import from the schema serializer, is unchanged; the quality check reads the same routes"
         }
       ]
     },
