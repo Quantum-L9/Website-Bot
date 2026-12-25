@@ -148,6 +148,8 @@ export function localBusinessDocuments(
   const siteUrl = declaredSiteUrl(spec);
   const { geography } = clientGeographyFromSpec(spec);
   const { service_area_model: model, physical_locations: offices } = geography;
+  // Nothing to look for: most clients declare no office.
+  if (offices.length === 0) return [];
   const type = localTypes(spec);
   if (!siteUrl || !type || model === "national" || model === "remote_first") return [];
   const declared = new Set(spec.routes.map((route) => normalizeRouteSlug(route.slug)));

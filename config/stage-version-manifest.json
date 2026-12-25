@@ -2537,7 +2537,7 @@
         },
         {
           "version": "1.5.0",
-          "fingerprint": "sha256:98f8bca4690a13e78519445d3dd9b826aa9155b4db6f9909b07914adf05cf758"
+          "fingerprint": "sha256:dff0cacfef8ccde86454f278548bc064a0340110910ab5bcde66ea21ce27e732"
         }
       ]
     },
@@ -3063,7 +3063,7 @@
         },
         {
           "version": "3.1.0",
-          "fingerprint": "sha256:174e51c42c55477c90db68b984543c3c725ad40f5088dec5c8e58f4517525ca4"
+          "fingerprint": "sha256:d8c140dbedc1bb08f01ff37008e65b03f2b365cd8541240155b87c8025e4db4b"
         }
       ]
     },
@@ -3716,7 +3716,7 @@
         },
         {
           "version": "1.11.0",
-          "fingerprint": "sha256:a3f38c434e86b84ba3835f2390974d574950eea5a5f4407495d31d01c55f9fac",
+          "fingerprint": "sha256:521ab5980a83a49d0c9193b6401d23e00838ea85835bf119494ac9769c2c35f3",
           "output_unchanged": "faqRenderingRoutes, the only import from the schema serializer, is unchanged; the quality check reads the same routes"
         }
       ]
