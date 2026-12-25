@@ -35,8 +35,8 @@ product's judge and count for nothing in the decision.
   is a person's call; both are left to the reviewer.
 - **Deterministic:** two clean compiles gave the same bytes, and all ten screenshots at the final
   templates equal the judged ones ([determinism.json](scrap-management/determinism.json)).
-  The content file gained a final newline afterwards, so its pinned digest differs from the one in the
-  judged request; a third compile from it gave the same bytes again.
+  Those templates include #538's contextual links. The content file gained a final newline after the
+  judging, so its pinned digest differs from the one in the judged request.
 - **Resumed without paying again:** the campaign stopped and resumed four times. The votes it held
   were read back each time, and only missing ones were bought.
 - **Gaps both reviewers named:** no quote button in the phone's header, no accreditation badges (the live

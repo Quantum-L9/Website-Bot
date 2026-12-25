@@ -7,8 +7,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:7fbb0f3048bd76cd43f2e44d0ede204285c874587182548a7d47340592e40fe7",
-      "files": 42
+      "sha256": "sha256:56172ad64f1a36f8fba33e88787d9f99dcf6a4239c1ae2a997127d7567816500",
+      "files": 44
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:55cc4af8f4d5272cb846c5dd06b78bfe4bbf0ed2dbc618423432b2b32b59dc0d"
+      "sha256": "sha256:695c7a29fa8d7267e9173378572f50227d47a4f5df8c92dd11a999725514227f"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -98,7 +98,7 @@
       "layout_shift_px": 0,
       "reduced_motion_animations": 0,
       "fallback": {
-        "identical_to_reduced_motion": true,
+        "identical_to_reduced_motion": false,
         "animations": 0
       },
       "screenshots": []
