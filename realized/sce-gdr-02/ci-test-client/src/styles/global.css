@@ -157,6 +157,7 @@ h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal),
 .figure .node text { fill: var(--color-text); font-size: 4px; font-family: var(--font-display); }
 .figure.framed { border: 1px solid var(--color-rule); border-radius: var(--radius); padding: var(--gutter); }
 .figure figcaption { font-size: 0.8rem; margin-top: 0.75rem; }
+.figure:has(svg):not(.framed) figcaption { text-align: center; }
 .skip { position: absolute; left: -200vw; }
 .skip:focus { position: static; }
 /* Where the skip link lands: a place, not a row of the section. */
@@ -417,6 +418,7 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
   .section.fold.fold { justify-content: flex-start; }
   .mark-narrow-hidden { display: none; }
   .mark-narrow-corner-start { align-self: flex-start; }
+  .section.fold > .mark:is(.mark-beside-end, .mark-corner-end) { margin-bottom: 1.25rem; }
 }
 
 /* A mark at the end of the first section has a column of its own on a wide screen: the copy never runs

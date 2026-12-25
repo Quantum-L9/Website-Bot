@@ -207,7 +207,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
-    digest: sha256:41ef15042889bc177c630729f51b1d7f57c6a9f0e452c361d33843f054a9e4ae
+    digest: sha256:3a9ee29f9af041b6ae2f0d51e4e80482011f6d0926bedc994679dcc815489608
   values: {}
 - id: src/components/Section.astro
   path: src/components/Section.astro
@@ -243,7 +243,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template
-    digest: sha256:1eeeb0c144449768dc514e966a03b4b1790a8a049b39dcb2fd38791f4295a86e
+    digest: sha256:a928fd88535701655d8062834c75ce288d7613e11686ea81b032109629ff9a33
   values: {}
 - id: src/components/capabilities/ConstellationIllustration.astro
   path: src/components/capabilities/ConstellationIllustration.astro
@@ -306,7 +306,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:2e71d4048ca8792069942c00087258e67e128ee610434666e607f7b4b9b77978
+    digest: sha256:8b5f541859b6638e85eab5304321be9cf19f487bc1a5a06b1c1f2c26344fbaff
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css

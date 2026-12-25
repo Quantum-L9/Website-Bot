@@ -22,8 +22,12 @@ const node = (index: number) => {
 };
 // A name stands on its node's outer side: above a node of the upper half, below any other, so the
 // lines that leave the node never run through it.
+// The drawing is as tall as its nodes and their names, so its caption stands under it, not under air.
+const heights = figure.states.map((_, index) => node(index).y);
+const top = Math.floor(Math.min(...heights) - 14);
+const tall = Math.ceil(Math.max(...heights) + 15) - top;
 ---
-<svg viewBox="0 0 100 100" role="img" aria-label={figure.caption ?? figure.states.join(", ").replaceAll("_", " ")}>
+<svg viewBox={`0 ${top} 100 ${tall}`} role="img" aria-label={figure.caption ?? figure.states.join(", ").replaceAll("_", " ")}>
   {figure.states.map((_, index) => {
     const from = node(index);
     const to = node((index + 1) % count);

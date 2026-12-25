@@ -104,7 +104,7 @@ const navClasses = [
     </main>
     <nav class={navClasses.join(" ")} aria-label="Primary">
       <a class="nav-home" href="/" aria-label={spec.business_name}>
-        <Mark placement="nav" prominence="compact" imageSlot />
+        <Mark placement="nav" prominence="compact" imageSlot tone={nav.placement === "over_hero" ? firstTone : undefined} />
         <span class="nav-name">{spec.business_name}</span>
       </a>
       <details class={`nav-narrow nav-narrow-${nav.narrow?.pattern ?? "disclosure"}`}>
