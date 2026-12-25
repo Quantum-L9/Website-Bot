@@ -91,7 +91,10 @@ void test("a REDESIGN_IMPROVE site builds and renders structured copy semantical
     .map((name) => readFileSync(join(distDir, "_astro", name), "utf-8"))
     .join("\n");
   assert.match(css, /\.picture img\s*\{[^}]*height:\s*auto/);
-  assert.doesNotMatch(css, /\.picture(-inset)? img\s*\{[^}]*(object-fit|filter)/);
+  // A rule of every page, that is: a grade the presentation asks for by name has a rule of its own,
+  // and this presentation asks for none.
+  assert.doesNotMatch(css, /(?:^|[{},])\.picture(-inset)? img\s*\{[^}]*(object-fit|filter)/m);
+  assert.doesNotMatch(html, /imagery-(?:mono|duotone)/);
   const logo = ctx.resolvedImages?.get("global:logo");
   assert.ok(logo);
   // The provided logo is the site's home link, unchanged.
