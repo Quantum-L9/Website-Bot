@@ -34,6 +34,9 @@ npm run pipeline:plan
 npm run pipeline:local-proof -- --spec=<domain-spec> --compile-request=<request>
 ```
 
+Set `L9_SEMANTIC_AUTHORITY_ROOT` to a `Quantum-L9/.github` clone to also build the site as a canonical product and
+require the same bytes. It needs a compiler pin with a `product_build` part (`config/semantic-compiler.json`).
+
 ## Image Evidence, QA, and Resume
 
 Each declared image slot resolves to one delivered asset in a fixed precedence

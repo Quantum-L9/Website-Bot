@@ -44,6 +44,7 @@ const PASSTHROUGH = [
   "LANG",
   "PLAYWRIGHT_BROWSERS_PATH",
   "L9_SEMANTIC_COMPILER_ROOT",
+  "L9_SEMANTIC_AUTHORITY_ROOT",
   "npm_config_cache",
   "NPM_CONFIG_CACHE",
   "npm_config_registry",
