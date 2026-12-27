@@ -281,31 +281,38 @@ export async function optimizeImageWithVariants(
   return { image, variants };
 }
 
-/**
- * Widths of the renditions a client-provided raster logo gains (Campaign 15 wave 3). The client
- * file itself is published unchanged (build contract T08) and stays the widest srcset candidate;
- * these let a phone draw a 38-pixel navigation mark from a small file instead of the full one.
- */
+/** Widths of the renditions a client-provided raster logo gains (Campaign 15 wave 3). */
 export const PROVIDED_LOGO_RENDITION_WIDTHS: readonly number[] = [160, 320, 640];
 
+/** The narrower widths a provided file gains in this slot; the OG card has one size and gains none. */
+function providedRenditionWidths(profile: SlotRenderProfile): readonly number[] {
+  if (profile.kind === "logo") return PROVIDED_LOGO_RENDITION_WIDTHS;
+  if (profile.kind === "og") return [];
+  // Up to the widest the slot is drawn at, which a client's photo often exceeds.
+  return [...profile.variantWidths, profile.maxWidth];
+}
+
 /**
- * The narrower renditions of a client-provided logo: the whole image scaled down, never cropped
- * (the slot's aspect ratio is not applied, so the full uncropped logo is kept), in the logo
- * profile's format and byte cap. Only widths below the file's own width are made, so a small logo
- * yields none. Deterministic for a given input.
+ * The narrower renditions of a client-provided raster (ADR-0015 amendments 2026-12-23 and
+ * 2026-12-27). The client file itself is published unchanged (build contract T08) and stays the
+ * widest srcset candidate; these let a screen fetch the width it draws. Each is the whole image
+ * scaled down, never cropped (the slot's aspect ratio is not applied), in the slot profile's format
+ * and byte cap. Only widths below the file's own are made, so a small file yields none.
+ * Deterministic for a given input and slot.
  */
-export async function providedLogoRenditions(
+export async function providedImageRenditions(
   input: Buffer,
   slot: OptimizableSlot,
 ): Promise<OptimizedImage[]> {
+  const slotProfile = slotRenderProfile(slot);
   const whole: OptimizableSlot = { id: slot.id, placement: slot.placement };
   const decoded = await decodeFully(input, slot.id);
   const renditions: OptimizedImage[] = [];
-  for (const width of [...PROVIDED_LOGO_RENDITION_WIDTHS].sort((a, b) => a - b)) {
+  for (const width of [...providedRenditionWidths(slotProfile)].sort((a, b) => a - b)) {
     if (width >= decoded.info.width) continue;
-    const profile: SlotRenderProfile = { ...RENDER_PROFILES.logo, maxWidth: width };
+    const profile: SlotRenderProfile = { ...slotProfile, maxWidth: width };
     const shaped = shapeForSlot(decoded, whole, profile, []);
-    // Sequential on purpose: each encode walks the quality ladder to the logo cap.
+    // Sequential on purpose: each encode walks the quality ladder to the slot's cap.
     renditions.push(
       await encodeWithinCap(input, decoded, shaped, whole, profile, profile.maxBytes, []),
     );

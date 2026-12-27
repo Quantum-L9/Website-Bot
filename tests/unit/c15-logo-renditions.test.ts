@@ -18,7 +18,7 @@ import type { ImageSlotSpec } from "../../src/pipeline/BuildContext.js";
 import { variantStagedPath } from "../../src/pipeline/evidence/ImageAssetManifest.js";
 import {
   PROVIDED_LOGO_RENDITION_WIDTHS,
-  providedLogoRenditions,
+  providedImageRenditions,
 } from "../../src/services/images/ImageOptimizer.js";
 import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
 import { loadBudgetConfig } from "../../src/validation/performance-budgets.js";
@@ -37,7 +37,7 @@ const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).dig
 test("a client logo gains renditions derived from it, scaled whole; its own bytes are untouched", async () => {
   const input = readFileSync(join(ROOT, LOCKED));
   assert.equal(sha256(input), LOCKED_SHA256, "the locked master never changes");
-  const renditions = await providedLogoRenditions(input, { id: "logo", placement: "global:logo" });
+  const renditions = await providedImageRenditions(input, { id: "logo", placement: "global:logo" });
   assert.deepEqual(
     renditions.map(({ width, height, extension }) => ({ width, height, extension })),
     PROVIDED_LOGO_RENDITION_WIDTHS.map((width) => ({ width, height: width, extension: "webp" })),
@@ -46,13 +46,13 @@ test("a client logo gains renditions derived from it, scaled whole; its own byte
   for (const rendition of renditions) assert.ok(rendition.byteLength <= 120_000);
   assert.equal(sha256(input), LOCKED_SHA256, "making renditions does not touch the input");
 
-  const small = await providedLogoRenditions(realPng(150, 60), {
+  const small = await providedImageRenditions(realPng(150, 60), {
     id: "logo",
     placement: "global:logo",
     aspectRatio: "1:1",
   });
   assert.deepEqual(small, [], "a logo narrower than every rendition gets none");
-  const wide = await providedLogoRenditions(realPng(800, 200), {
+  const wide = await providedImageRenditions(realPng(800, 200), {
     id: "logo",
     placement: "global:logo",
     aspectRatio: "1:1",
@@ -115,11 +115,12 @@ test("QAP's committed renditions are what the locked logo makes, and its documen
   }
 });
 
-test("image planning gives a provided raster logo renditions, and a provided photo none", async () => {
+test("image planning gives a provided logo and a provided photo renditions of the untouched file", async () => {
   const source = mkdtempSync(join(tmpdir(), "c15-provided-"));
   const logoBytes = realPng(512, 512);
   writeFileSync(join(source, "logo.png"), logoBytes);
-  writeFileSync(join(source, "hero.png"), realPng(1920, 1080));
+  const heroBytes = realPng(2000, 1500);
+  writeFileSync(join(source, "hero.png"), heroBytes);
   const heroSlot: ImageSlotSpec = {
     id: "home-hero",
     placement: "/:hero",
@@ -162,12 +163,61 @@ test("image planning gives a provided raster logo renditions, and a provided pho
     );
     for (const variant of logo.variants ?? [])
       assert.ok(existsSync(variantStagedPath(logo.absolutePath, variant.width, "webp")));
-    assert.equal(ctx.resolvedImages?.get("/:hero")?.variants, undefined, "a client photo: none");
+    // Operator decision 2026-12-27 (ADR-0015): a client photo gains smaller copies as well.
+    const hero = ctx.resolvedImages?.get("/:hero");
+    assert.ok(hero);
+    assert.ok(readFileSync(hero.absolutePath).equals(heroBytes), "the photo is staged as is");
+    assert.deepEqual(
+      hero.variants?.map(({ width, height, derivedFrom }) => ({ width, height, derivedFrom })),
+      [
+        [640, 480],
+        [960, 720],
+        [1280, 960],
+        [1920, 1440],
+      ].map(([width, height]) => ({ width, height, derivedFrom: sha256(heroBytes) })),
+      "whole at every width, though the slot asks for 16:9",
+    );
   } finally {
     cleanupContext(ctx);
     rmSync(source, { recursive: true, force: true });
     rmSync(resolve("build", "assets", ctx.clientId, ctx.buildId), { recursive: true, force: true });
   }
+});
+
+test("the committed Scrap Management photos carry T08-valid copies, and a share card none", async () => {
+  const record = JSON.parse(
+    readFileSync(
+      join(ROOT, "semantic/c16/scrapmanagement_com.champion.delivered-images.json"),
+      "utf8",
+    ),
+  ) as {
+    images: Array<{
+      src: string;
+      width: number;
+      height: number;
+      sha256: string;
+      variants?: Array<{
+        src: string;
+        width: number;
+        height: number;
+        derivedFrom: string;
+        sha256: string;
+      }>;
+    }>;
+  };
+  for (const image of record.images) {
+    assert.ok(image.variants?.length, `${image.src} has copies`);
+    for (const copy of image.variants ?? []) {
+      assert.equal(copy.derivedFrom, image.sha256, `${copy.src} names the client file`);
+      assert.ok(copy.width < image.width, `${copy.src} is narrower`);
+      const whole = Math.round((copy.width * image.height) / image.width);
+      assert.ok(Math.abs(copy.height - whole) <= 1, `${copy.src} is uncropped`);
+      const kept = join(ROOT, "semantic/c16/images", `scrapmanagement_com.${copy.src.slice(8)}`);
+      assert.equal(sha256(readFileSync(kept)), copy.sha256, `${copy.src} is the recorded bytes`);
+    }
+  }
+  const card = { id: "og", placement: "global:og-image" };
+  assert.deepEqual(await providedImageRenditions(realPng(2000, 1050), card), []);
 });
 
 test("T08 accepts QAP's renditions and refuses one that is not derived from the locked file", () => {
