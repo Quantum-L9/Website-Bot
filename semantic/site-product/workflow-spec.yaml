@@ -1,0 +1,218 @@
+# The workflow-spec every site shares. Null and empty fields are filled per client by src/realization/siteProduct.ts.
+schema: l9.workflow-spec/v1
+workflow:
+  id: null
+  name: null
+  version: 1
+  status: candidate
+  semantic_owner: Quantum-L9/Website-Bot
+  product_ref: null
+  repository_ref: Quantum-L9/Website-Bot
+  calculus_ref: l9.workflow-calculus/global@1
+purpose:
+  statement: Realize the site as a compiled artifact from its exact, digest-pinned semantic inputs under
+    the admitted compilation profile, and validate it against criteria independent of its production path.
+principles:
+- deterministic_given_pinned_inputs
+- source_digest_verification_required
+- profile_digest_verification_required
+- provenance_required
+- authority_must_not_expand
+- semantic_conflicts_fail_closed
+- stale_inputs_must_not_be_silently_consumed
+authority:
+  semantic_owner: Quantum-L9/Website-Bot
+  rules:
+  - workflow_definition_does_not_grant_execution_authority
+  - workflow_success_does_not_imply_semantic_admission
+  - step_implementation_does_not_define_step_correctness
+inputs:
+  required:
+    site_realization_contract:
+      semantic_owner: Quantum-L9/Website-Bot
+    compilation_profile:
+      ref: l9.compilation/product-build@1
+      authority: Quantum-L9/.github
+  optional: {}
+preconditions:
+- every_required_input_digest_matches_its_declared_digest
+- compilation_profile_resolves_in_compilation_profiles_yaml
+- product_topology_binding_is_exact_and_current
+context:
+  required: []
+  forbidden:
+  - unpinned_or_stale_input
+state_machine:
+  initial_state: declared
+  terminal_states:
+    success:
+    - validated
+    non_success:
+    - failed
+    - blocked
+    - unknown
+  states:
+    declared:
+      class: pending
+    resolved:
+      class: executing
+    bound:
+      class: executing
+    lowered:
+      class: executing
+    rendered:
+      class: executing
+    validated:
+      class: terminal
+    failed:
+      class: terminal
+    blocked:
+      class: terminal
+    unknown:
+      class: terminal
+passes:
+- id: resolve_inputs
+  ordinal: 0
+  operation: resolution
+  preconditions:
+  - every_required_input_digest_matches_its_declared_digest
+  inputs:
+  - site_realization_contract
+  outputs:
+  - resolved_site_semantics
+- id: select_binding
+  ordinal: 1
+  operation: binding_selection
+  preconditions:
+  - resolved_site_semantics_is_complete
+  inputs:
+  - resolved_site_semantics
+  - compilation_profile
+  outputs:
+  - selected_target_binding
+- id: lower
+  ordinal: 2
+  operation: lowering
+  preconditions:
+  - selected_target_binding_is_admitted
+  inputs:
+  - resolved_site_semantics
+  - selected_target_binding
+  outputs:
+  - target_ir
+- id: render
+  ordinal: 3
+  operation: rendering
+  preconditions:
+  - target_ir_is_complete
+  inputs:
+  - target_ir
+  outputs:
+  - site_source_artifact
+- id: validate
+  ordinal: 4
+  operation: validation
+  preconditions:
+  - correctness_criteria_are_independent_of_candidate_and_production_path
+  inputs:
+  - site_source_artifact
+  outputs:
+  - validation_receipt
+transitions:
+  rules:
+  - from: declared
+    to: resolved
+    guard: resolve_inputs succeeded
+  - from: resolved
+    to: bound
+    guard: select_binding succeeded
+  - from: bound
+    to: lowered
+    guard: lower succeeded
+  - from: lowered
+    to: rendered
+    guard: render succeeded
+  - from: rendered
+    to: validated
+    guard: validate succeeded
+  - from: declared
+    to: blocked
+    guard: a required input is missing
+  - from: resolved
+    to: blocked
+    guard: no admitted target binding realizes the site
+  - from: declared
+    to: failed
+    guard: resolve_inputs failed with a source digest mismatch or an invalid source
+  - from: resolved
+    to: failed
+    guard: select_binding failed
+  - from: bound
+    to: failed
+    guard: lower failed
+  - from: lowered
+    to: failed
+    guard: render failed
+  - from: rendered
+    to: failed
+    guard: validate failed
+  - from: rendered
+    to: unknown
+    guard: validate yields unknown
+failure_semantics:
+  unresolved_source: invalid
+  unresolved_profile: invalid
+  invalid_selector: invalid
+  source_digest_mismatch: invalid
+  profile_digest_mismatch: invalid
+  semantic_conflict: invalid
+  unsupported_operation: invalid
+  missing_binding: invalid
+  validation_unknown: unknown
+recovery:
+  rules:
+  - interruption_does_not_rewrite_completed_history
+  - continuation_requires_current_predecessor_evidence_when_the_workflow_contract_requires_it
+  - stale_predecessor_evidence_must_not_be_consumed
+  - recovery_frontier_is_evidence_derived_not_authority_creating
+outputs:
+  compiled_artifact:
+    required:
+    - source_refs
+    - source_digests
+    - compiler_version
+    - compilation_profile_ref
+    - artifact_digest
+  validation_receipt:
+    required:
+    - candidate_digest
+    - solver_ref
+    - solver_version
+    - solver_profile_digest
+    - result
+receipts:
+  required_for:
+  - resolution
+  - binding_selection
+  - lowering
+  - rendering
+  - validation
+  rule: workflow_receipts_are_evidence_not_execution_authority
+validation:
+  contract_ref: l9.contract/validation-and-correctness@1
+  required:
+  - exact_candidate_identity
+  - correctness_criteria_independent_of_candidate_and_production_path
+  - declared_validation_or_conformance_contract
+  acceptance:
+  - validation_success_requires_every_applicable_required_criterion_to_be_evaluated_and_satisfied
+  - candidate_or_production_path_is_not_the_sole_correctness_authority
+provenance:
+  semantic_owner: Quantum-L9/Website-Bot
+  source_repository: Quantum-L9/Website-Bot
+  source_revision: null
+  source_refs: []
+  current_revision: null
+unknowns:
+  material: []
+  non_material: []

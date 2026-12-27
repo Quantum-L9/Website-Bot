@@ -1,0 +1,129 @@
+{
+  "schema": "website-bot.delivered-images/v1",
+  "client_id": "scrapmanagement_com",
+  "images": [
+    {
+      "id": "presentation:/:hero",
+      "placement": "/:hero",
+      "src": "/images/presentation-hero.jpg",
+      "alt": "Stacked bales of mixed rigid plastic in every colour under an open sky",
+      "width": 2000,
+      "height": 1500,
+      "source": "provided",
+      "sha256": "c5d187cfde57d7490ff7c0825de6e452afaf573d7766984b930deb0fda0a3bd0"
+    },
+    {
+      "id": "presentation:/:material",
+      "placement": "/:material",
+      "src": "/images/presentation-material.jpg",
+      "alt": "Bales of mixed colour HDPE bottles against a deep blue sky",
+      "width": 1000,
+      "height": 748,
+      "source": "provided",
+      "sha256": "ba1bb0c5e40a5bcbff0d29c15ad71ead3f79cd07ffa857c74e5134bb0dcbe2f1"
+    },
+    {
+      "id": "presentation:/industrial-plastic-recycling:hero",
+      "placement": "/industrial-plastic-recycling:hero",
+      "src": "/images/presentation-industrial-plastic-recycling-hero.jpg",
+      "alt": "Shredded blue and white HDPE drum plastic, filling the frame",
+      "width": 1000,
+      "height": 1333,
+      "source": "provided",
+      "sha256": "7317c5d977adca24a908369909e8e40189aa890caf653a4facc79faf0dfac76b"
+    },
+    {
+      "id": "presentation:/industrial-plastic-recycling:material#environment",
+      "placement": "/industrial-plastic-recycling:material#environment",
+      "src": "/images/presentation-industrial-plastic-recycling-material-environment.jpg",
+      "alt": "A hand holding black recycled plastic pellets",
+      "width": 1200,
+      "height": 1600,
+      "source": "provided",
+      "sha256": "daf1083331bbd7e351f26cc5bade9ebda43134d4df49f96e673b0932eb1e11f8"
+    },
+    {
+      "id": "presentation:/industrial-plastic-recycling:material",
+      "placement": "/industrial-plastic-recycling:material#operations",
+      "src": "/images/presentation-industrial-plastic-recycling-material.jpg",
+      "alt": "Close view of baled green PET strapping",
+      "width": 2000,
+      "height": 1500,
+      "source": "provided",
+      "sha256": "df2494a01e03fc31b83605618023dde7b2db552dbb03ad34e4fa9232768ad5eb"
+    },
+    {
+      "id": "presentation:/our-advantage:material",
+      "placement": "/our-advantage:material",
+      "src": "/images/presentation-our-advantage-material.jpg",
+      "alt": "Close view of a bale of polypropylene tubs and lids in red, green and white",
+      "width": 1400,
+      "height": 1050,
+      "source": "provided",
+      "sha256": "f8812dad60998755ad7586bf972004d3fe5c7ed8a7859a40d299c48129d7117e"
+    },
+    {
+      "id": "presentation:/sell-scrap-plastic:hero",
+      "placement": "/sell-scrap-plastic:hero",
+      "src": "/images/presentation-sell-scrap-plastic-hero.jpg",
+      "alt": "A long row of stacked black and grey plastic pallets in a yard",
+      "width": 2000,
+      "height": 780,
+      "source": "provided",
+      "sha256": "e6bad4ed5ebb1a33741498fbe118db9f774af24f624bea4972977483020f7861"
+    },
+    {
+      "id": "presentation:/sell-scrap-plastic:material",
+      "placement": "/sell-scrap-plastic:material#film",
+      "src": "/images/presentation-sell-scrap-plastic-material.jpg",
+      "alt": "Stacked bales of clear and white LDPE film",
+      "width": 1200,
+      "height": 900,
+      "source": "provided",
+      "sha256": "9a163dc8dc1ef5162d27b6a05c4ac2fa16cf2bc54c3c78265a31d66528153475"
+    },
+    {
+      "id": "presentation:/sell-scrap-plastic:material#rigids",
+      "placement": "/sell-scrap-plastic:material#rigids",
+      "src": "/images/presentation-sell-scrap-plastic-material-rigids.jpg",
+      "alt": "Close view of a wire-tied bale of flattened blue HDPE drums",
+      "width": 1444,
+      "height": 1128,
+      "source": "provided",
+      "sha256": "d274ecdc5ee2d5eabd5c5810ba901498b633a8ba259b5f6a36aec8a4d19477e8"
+    },
+    {
+      "id": "provided:logo",
+      "placement": "global:logo",
+      "src": "/images/provided-logo.png",
+      "alt": "Scrap Management logo: a wide wordmark in heavy green and black capitals",
+      "width": 687,
+      "height": 66,
+      "source": "provided",
+      "sha256": "0a3730ddfc32ceeb3fc5fd2f4292942aebeda0a7104d68379f402d595ca6f0d5",
+      "variants": [
+        {
+          "src": "/images/provided-logo-160w.webp",
+          "width": 160,
+          "height": 15,
+          "sha256": "5908e53e45bd8f4904662aaeafe89d607b48dae6792f6dfd827c2cd8d3c10a4a",
+          "derivedFrom": "0a3730ddfc32ceeb3fc5fd2f4292942aebeda0a7104d68379f402d595ca6f0d5"
+        },
+        {
+          "src": "/images/provided-logo-320w.webp",
+          "width": 320,
+          "height": 31,
+          "sha256": "ee9b2191f540fe1ef661578866fb891b59bf677cecdf060db974c67f12686b3e",
+          "derivedFrom": "0a3730ddfc32ceeb3fc5fd2f4292942aebeda0a7104d68379f402d595ca6f0d5"
+        },
+        {
+          "src": "/images/provided-logo-640w.webp",
+          "width": 640,
+          "height": 61,
+          "sha256": "b87e80abe20988b000b9270ae08a65e9b16e2eba0409b55a5b1fda72685da2b3",
+          "derivedFrom": "0a3730ddfc32ceeb3fc5fd2f4292942aebeda0a7104d68379f402d595ca6f0d5"
+        }
+      ]
+    }
+  ]
+}
