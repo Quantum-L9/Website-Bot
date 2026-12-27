@@ -1,17 +1,18 @@
 // L9_META: layer=script, role=site_qualification, status=active, version=1.0.0
 //
-// Qualifies one site built from the canonical product compiler's output, and binds the result to the
-// exact product it is (WB-SCE-CANONICAL-REALIZATION-01, WB-06). Every check is the one the pipeline
-// already runs on a build; this script only runs them on a given site and records what they judged.
+// Builds one site from the canonical product compiler's output and binds what the pipeline's own
+// checks say of it to the exact product it is (WB-SCE-CANONICAL-REALIZATION-01, WB-06). This script
+// adds no check of its own.
 //
-//   npx tsx scripts/quality/qualify-site.ts --package <package-build output>/package \
-//     --site <the same tree after astro build> --out <dir>
+//   npx tsx scripts/quality/qualify-site.ts --package <package-build output>/package --out <new dir>
 //
-// Refused before any check: a package whose files differ from its artifact manifest, a site whose
-// source differs from the package, a DomainSpec or shell policy that is not the pinned one.
-// A check that did not pass but does not stop a release stays listed in
-// not_passed. Exit 0 accepted, 1 a check stops the release, 2 not judged.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// The site is installed from the sandbox image's lockfile and built here, in <out>/site, so the
+// judged dist comes from the recorded files and nothing else. Refused: a package that is not exactly
+// the files its artifact manifest records, a DomainSpec or shell policy that is not the pinned one,
+// an --out that exists. A check that did not pass but does not stop a release stays in not_passed.
+// Exit 0 accepted, 1 a check stops the release, 2 not judged.
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "yaml";
@@ -20,7 +21,10 @@ import { siteSpecFromDomainSpec } from "../../src/discoverability/site-spec.js";
 import { directorySource } from "../../src/discoverability/source.js";
 import { validateDiscoverability } from "../../src/discoverability/validate.js";
 import type { DomainSpec } from "../../src/pipeline/BuildContext.js";
+import { childProcessEnv } from "../../src/pipeline/child-env.js";
+import { packageDifferences } from "../../src/realization/productBuild.js";
 import { digestDirectory, sha256File, sha256Text } from "../../src/services/hashing.js";
+import { sandboxLockfileFor } from "../../src/stages/SiteBuildStage.js";
 import {
   accessibilityReport,
   loadAccessibilityConfig,
@@ -34,13 +38,11 @@ import { contactFactsFromSpec } from "./site-quality-checks.js";
 const { values } = parseArgs({
   options: {
     package: { type: "string" },
-    site: { type: "string" },
     out: { type: "string" },
   },
 });
-class Refused extends Error {}
 const refuse = (message: string): never => {
-  throw new Refused(message);
+  throw new Error(message);
 };
 
 interface Pinned {
@@ -49,15 +51,33 @@ interface Pinned {
   digest: string;
 }
 
-async function qualify(packageDir: string, site: string, out: string): Promise<boolean> {
+/** Installs and builds the package's files in a new directory. */
+function buildSite(packageDir: string, artifacts: { path: string }[], site: string): void {
+  for (const { path } of artifacts) cpSync(join(packageDir, path), join(site, path));
+  const packageJson = JSON.parse(readFileSync(join(site, "package.json"), "utf-8"));
+  writeFileSync(join(site, "package-lock.json"), sandboxLockfileFor(packageJson));
+  for (const args of [
+    ["ci", "--no-audit", "--no-fund", "--ignore-scripts"],
+    ["run", "check"],
+    ["run", "build"],
+  ]) {
+    const run = spawnSync("npm", args, {
+      cwd: site,
+      encoding: "utf-8",
+      env: childProcessEnv({ CI: "true", ASTRO_TELEMETRY_DISABLED: "1" }),
+    });
+    if (run.status !== 0) refuse(`npm ${args.join(" ")} failed: ${run.stderr.slice(-800)}`);
+  }
+}
+
+async function qualify(packageDir: string, out: string): Promise<boolean> {
+  if (existsSync(out)) refuse(`${out} exists; a verdict is written to a new directory`);
   const manifestText = readFileSync(join(packageDir, "evidence/artifact-manifest.yaml"), "utf-8");
   const manifest = parse(manifestText);
   const { emission } = manifest;
   const artifacts = emission.artifacts as { path: string; digest: string }[];
-  for (const { path, digest } of artifacts)
-    for (const root of [packageDir, site])
-      if (`sha256:${sha256File(join(root, path))}` !== digest)
-        refuse(`${join(root, path)} is not the file the artifact manifest records`);
+  const unlike = packageDifferences(packageDir, artifacts);
+  if (unlike.length > 0) refuse(`the package is not the recorded one: ${unlike.join(", ")}`);
 
   const pinned = (kind: string): string => {
     const input = (emission.semantic_inputs as Pinned[]).find((i) => i.ref.startsWith(`${kind}/`));
@@ -70,6 +90,9 @@ async function qualify(packageDir: string, site: string, out: string): Promise<b
   const domain = (parse(readFileSync(specPath, "utf-8")) as { body: DomainSpec }).body;
   const policy = JSON.parse(readFileSync(pinned("website-bot.shell-policy"), "utf-8"));
   const discoverabilitySpec = siteSpecFromDomainSpec(domain);
+  const site = join(out, "site");
+  mkdirSync(site, { recursive: true });
+  buildSite(packageDir, artifacts, site);
   const dist = join(site, "dist");
   const distDigest = digestDirectory(dist).digest;
 
@@ -81,7 +104,6 @@ async function qualify(packageDir: string, site: string, out: string): Promise<b
     routes: domain.routes.map((route) => route.slug),
   });
   const hosting = hostingHeaderFindings(site, policy.header);
-  mkdirSync(out, { recursive: true });
   const quality = await runSiteQuality({
     dist,
     businessName: domain.business_name,
@@ -149,17 +171,11 @@ async function qualify(packageDir: string, site: string, out: string): Promise<b
   return !refused;
 }
 
-if (!values.package || !values.site || !values.out)
-  throw new Error("usage: --package <dir> --site <dir> --out <dir>");
 try {
-  const accepted = await qualify(
-    resolve(values.package),
-    resolve(values.site),
-    resolve(values.out),
-  );
+  if (!values.package || !values.out) refuse("usage: --package <dir> --out <new dir>");
+  const accepted = await qualify(resolve(values.package ?? ""), resolve(values.out ?? ""));
   process.exitCode = accepted ? 0 : 1;
 } catch (error) {
-  if (!(error instanceof Refused)) throw error;
-  console.error(`refused: ${error.message}`);
+  console.error(`not judged: ${error instanceof Error ? error.message : String(error)}`);
   process.exitCode = 2;
 }

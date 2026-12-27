@@ -128,6 +128,11 @@ test("an identical site is recorded with its exact product coordinates, and is n
     calls.map((args) => args[2]),
     ["product-lock", "package-build"],
   );
+  const flag = (args: string[] | undefined, name: string) => args?.[args.indexOf(name) + 1];
+  assert.equal(flag(calls[0], "--authority-revision"), "b".repeat(40));
+  assert.equal(flag(calls[1], "--pending-admission-gate"), "gate");
+  assert.equal(flag(calls[1], "--candidate-authority-revision"), "c".repeat(40));
+  assert.equal(record.binding.revision, `Quantum-L9/.github@${"c".repeat(40)}`);
   assert.equal(record.product_ref, "website-bot.site/scrapmanagement_com");
   assert.equal(record.manifest_digest, D("manifest"));
   assert.equal(record.implementation_ir_digest, D("ir"));
@@ -140,11 +145,22 @@ test("an admitted binding needs no candidate and no gate", async () => {
   const pin = { ...PIN, product_build: { authority_revision: "b".repeat(40) } };
   const admitted = (m: Manifest) => {
     m.binding_admission = "admitted";
+    m.authority_revision = `Quantum-L9/.github@${"b".repeat(40)}`;
   };
   const { record, calls } = await build({ manifest: admitted }, { pin });
   assert.equal(record.binding_admission, "admitted");
   assert.ok(!calls[1]?.includes("--pending-admission-gate"));
-  await assert.rejects(build({}, { pin }), /not admitted, and the pin names no candidate/);
+  await assert.rejects(
+    build(
+      {
+        manifest: (m) => {
+          m.authority_revision = `Quantum-L9/.github@${"b".repeat(40)}`;
+        },
+      },
+      { pin },
+    ),
+    /not admitted, and the pin names no candidate/,
+  );
 });
 
 const REFUSALS: [string, RegExp, Behaviour, Parameters<typeof build>[1]?][] = [
@@ -158,6 +174,34 @@ const REFUSALS: [string, RegExp, Behaviour, Parameters<typeof build>[1]?][] = [
   ["a refused lock", /product-lock exited 2: TYPED why/, { refuse: "product-lock" }],
   ["a refused build", /package-build exited 2: TYPED why/, { refuse: "package-build" }],
   ["an unresolved build", /package-build reports unresolved/, { report: { status: "unresolved" } }],
+  ["a build with unresolved subjects", /package-build reports/, { report: { unresolved: ["x"] } }],
+  [
+    "another binding",
+    /by l9\.binding\/other/,
+    {
+      manifest: (m) => {
+        m.target_binding = "l9.binding/other@1";
+      },
+    },
+  ],
+  [
+    "a binding read at another revision",
+    /was read at Quantum-L9\/\.github@d/,
+    {
+      manifest: (m) => {
+        m.authority_revision = `Quantum-L9/.github@${"d".repeat(40)}`;
+      },
+    },
+  ],
+  [
+    "a file without a digest",
+    /files without digests/,
+    {
+      manifest: (m) => {
+        m.emission.artifacts[0].digest = undefined;
+      },
+    },
+  ],
   [
     "another product",
     /artifact manifest is of other/,
@@ -247,7 +291,12 @@ test("realization evidence accepts a whole product build record and refuses a cl
   };
   validateRealizationEvidence(evidence);
   validateRealizationEvidence({ ...evidence, product_build: record });
-  for (const bad of [{ realized: true }, { manifest_digest: "" }, { binding_admission: "yes" }])
+  for (const bad of [
+    { realized: true },
+    { manifest_digest: "" },
+    { binding_admission: "yes" },
+    { binding: { ref: "r", revision: "main" } },
+  ])
     assert.throws(
       () => validateRealizationEvidence({ ...evidence, product_build: { ...record, ...bad } }),
       /product build/,

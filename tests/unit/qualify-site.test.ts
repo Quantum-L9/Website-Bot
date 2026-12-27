@@ -13,48 +13,53 @@ import { sha256File, sha256Text } from "../../src/services/hashing.js";
 
 const SPEC = "semantic/c16/scrapmanagement_com.champion.compile-request.yaml";
 
-function judge(site: { file?: string; input?: { ref: string; path: string; digest: string } }) {
+interface Case {
+  file?: string;
+  extra?: string;
+  manifest?: string;
+  existing?: boolean;
+  input?: { ref: string; path: string; digest: string };
+}
+
+function judge(site: Case) {
   const dir = mkdtempSync(join(tmpdir(), "qualify-"));
   try {
     const tree = join(dir, "package");
-    const built = join(dir, "site");
     mkdirSync(join(tree, "evidence"), { recursive: true });
-    mkdirSync(built);
-    writeFileSync(join(tree, "package.json"), "{}");
-    writeFileSync(join(built, "package.json"), site.file ?? "{}");
+    writeFileSync(join(tree, "package.json"), site.file ?? "{}");
+    if (site.extra) writeFileSync(join(tree, site.extra), "x");
     writeFileSync(
       join(tree, "evidence/artifact-manifest.yaml"),
-      stringify({
-        emission: {
-          artifacts: [{ path: "package.json", digest: `sha256:${sha256Text("{}")}` }],
-          semantic_inputs: site.input ? [site.input] : [],
-        },
-      }),
+      site.manifest ??
+        stringify({
+          emission: {
+            artifacts: [{ path: "package.json", digest: `sha256:${sha256Text("{}")}` }],
+            semantic_inputs: site.input ? [site.input] : [],
+          },
+        }),
     );
     const out = join(dir, "out");
+    if (site.existing) mkdirSync(out);
     const run = spawnSync(
       process.execPath,
-      [
-        "--import",
-        "tsx",
-        "scripts/quality/qualify-site.ts",
-        "--package",
-        tree,
-        "--site",
-        built,
-        "--out",
-        out,
-      ],
+      ["--import", "tsx", "scripts/quality/qualify-site.ts", "--package", tree, "--out", out],
       { encoding: "utf-8" },
     );
-    return { status: run.status, stderr: run.stderr, judged: existsSync(out) };
+    return {
+      status: run.status,
+      stderr: run.stderr,
+      judged: existsSync(join(out, "qualification.json")),
+    };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-const REFUSALS: [string, Parameters<typeof judge>[0], RegExp][] = [
-  ["an edited site file", { file: "{ }" }, /is not the file the artifact manifest records/],
+const REFUSALS: [string, Case, RegExp][] = [
+  ["an edited file", { file: "{ }" }, /not the recorded one: package\.json/],
+  ["a file nobody recorded", { extra: "stray.astro" }, /not the recorded one: stray\.astro/],
+  ["an unreadable manifest", { manifest: "[" }, /not judged/],
+  ["an output directory with an earlier verdict", { existing: true }, /exists; a verdict/],
   ["a site without a DomainSpec", {}, /names no website-bot\.domain-spec/],
   [
     "a DomainSpec under another digest",

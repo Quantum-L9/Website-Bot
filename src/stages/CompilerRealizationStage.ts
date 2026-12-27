@@ -150,11 +150,15 @@ export class CompilerRealizationStage implements Stage {
   private readonly workspaceRoot: string;
   private readonly runner: ProcessRunner;
   private readonly now: () => Date;
+  /** Undefined when the canonical build is not asked for. */
+  private readonly authorityRoot: string | undefined;
 
   constructor(private readonly options: CompilerRealizationOptions) {
     this.workspaceRoot = resolve(options.workspaceRoot ?? process.cwd());
     this.runner = options.runner ?? new ExecFileProcessRunner();
     this.now = options.now ?? (() => new Date());
+    const authority = (options.authorityRoot ?? process.env[AUTHORITY_ROOT_ENV])?.trim();
+    this.authorityRoot = authority ? resolve(authority) : undefined;
   }
 
   /**
@@ -162,6 +166,8 @@ export class CompilerRealizationStage implements Stage {
    * every pin still matches its file (I04: changed material input invalidates the evidence).
    */
   async canResume(ctx: BuildContext): Promise<boolean> {
+    // A requested canonical build always runs: its pin and authority are not in the checkpoint.
+    if (this.authorityRoot) return false;
     const stored = await ctx.evidenceStore.readRealization();
     if (!stored) return false;
     const requestText = readFileSync(this.confinedRequestFile(), "utf-8");
@@ -253,13 +259,12 @@ export class CompilerRealizationStage implements Stage {
             .join("; ")}`,
         );
 
-      const authorityRoot = this.options.authorityRoot ?? process.env[AUTHORITY_ROOT_ENV];
-      const productBuild = authorityRoot?.trim()
+      const productBuild = this.authorityRoot
         ? await buildSiteProduct(run.request as unknown as SiteRequest, realized, {
             installation,
             pin,
             runner: this.runner,
-            authorityRoot: resolve(authorityRoot),
+            authorityRoot: this.authorityRoot,
             workspaceRoot: this.workspaceRoot,
             work: join(work, "canonical"),
           })

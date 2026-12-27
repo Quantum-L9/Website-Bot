@@ -11,7 +11,7 @@ Goal: Website-Bot sites are built through `l9.compilation/product-build@1`, the 
 | WB-03 IR | Routes and pages had no place in the ImplementationIR | None added. The IR already covers the contract through its manifest and repository-spec digests |
 | WB-04 template and asset forms | Two compiler-only binding names under an assumed authority | Forms inside `l9.binding/astro-static-website@2` (Foundation candidate, ADR-062). The names stay valid for `compile` |
 | WB-05 Stage 15 | `package-build` refused a website | It emits the full Astro source (compiler ADR-0024, l9-semantic-compiler-engine #250), with the existing renderers |
-| WB-06 evidence | Bound to the older compile record | Open, see below |
+| WB-06 evidence | Bound to the older compile record | Bound to the exact product (see Qualification); independent conformance is open |
 
 ## Reuse matrix
 
@@ -55,13 +55,13 @@ Run on the recorded Quantum AI Partners content package, with one sentence edite
 
 ## Beside the current compile
 
-`CompilerRealizationStage` runs the canonical build after the current compile when `L9_SEMANTIC_AUTHORITY_ROOT` names a `.github` clone (`src/realization/productBuild.ts`). Unset, nothing changes. Set, the pin must carry `product_build`, and the build stops unless both paths give the same files with the same bytes. The product, contract, lock, manifest, IR and emission digests go into the realization evidence, which the release receipt already names. The current compile still delivers the site.
+`CompilerRealizationStage` runs the canonical build after the current compile when `L9_SEMANTIC_AUTHORITY_ROOT` names a `.github` clone (`src/realization/productBuild.ts`). Unset, nothing changes. Set, no earlier result is resumed, the pin must carry `product_build`, and the build stops unless both paths give the same files with the same bytes. The product, contract, lock, manifest, IR and emission digests go into the realization evidence, which the release receipt already names. The current compile still delivers the site.
 
 The committed compiler pin has no `product_build` yet, because it needs a compiler release with ADR-0024. With a local pin at compiler `16083ad8`, the whole pipeline ran on recorded provider answers for a third client, `replay-plumbing`, on 2026-12-27. It finished and recorded `matches_current_compile: true`, `binding_admission: pending_admission`, `realized: false`.
 
 ## Qualification
 
-`npm run quality:qualify -- --package <package> --site <built site> --out <dir>` runs the checks the pipeline already has on one built site and binds the verdicts to its exact manifest, IR, emission record and `dist` digest. It refuses a site whose files are not the recorded ones. Run 2026-12-27 on both witnesses:
+`npm run quality:qualify -- --package <package> --out <new dir>` installs and builds the recorded files of one product, runs the checks the pipeline already has on that build, and binds the verdicts to the exact manifest, IR, emission record and `dist` digest. It refuses a package that is not exactly the files its manifest records. Run 2026-12-27 on both witnesses:
 
 | Check | Quantum AI Partners | Scrap Management |
 | --- | --- | --- |

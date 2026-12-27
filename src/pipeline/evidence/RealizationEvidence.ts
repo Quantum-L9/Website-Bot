@@ -156,6 +156,8 @@ function validateProductBuild(build: ProductBuildRecord | undefined): void {
   if (!build.product_ref || !SHA256.test(String(build.site_contract?.digest)))
     fail("product build identity");
   if (!SHA1.test(String(build.authority_revision))) fail("product build authority revision");
+  if (!build.binding?.ref || !/@[a-f0-9]{40}$/.test(String(build.binding.revision)))
+    fail("product build binding");
   if (!["admitted", "pending_admission"].includes(build.binding_admission))
     fail("product build binding admission");
   if (build.realized !== false || build.matches_current_compile !== true)

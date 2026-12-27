@@ -21,7 +21,15 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -50,6 +58,7 @@ import {
   packageDigest,
   readCompilerPin,
 } from "../../src/realization/semanticCompiler.js";
+import { SITE_BINDING } from "../../src/realization/siteProduct.js";
 import { CompilerRealizationStage } from "../../src/stages/CompilerRealizationStage.js";
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
 import { withRunInputs } from "../fixtures/c11-compiler-realization/runInputs.js";
@@ -586,4 +595,117 @@ void test("a compiler-realized build records a compiled presentation bound to th
     "registry",
     "without realization the legacy record is unchanged",
   );
+});
+
+// ── The canonical product build beside the current compile ─────────────────────────────────
+
+/** FakeRunner plus the compiler's product commands, which build the files `compile` last wrote. */
+class ProductRunner extends FakeRunner {
+  private compiled = "";
+  constructor(private readonly edit?: string) {
+    super();
+  }
+  override async run(
+    command: string,
+    args: string[],
+    options?: { cwd: string },
+  ): Promise<ProcessOutcome> {
+    const cwd = options?.cwd ?? "";
+    if (args[2] === "product-lock") {
+      writeFileSync(join(cwd, "semantics.lock.yaml"), "lock\n");
+      return { exitCode: 0, stdout: "status: generated\n", stderr: "" };
+    }
+    if (args[2] !== "package-build") {
+      if (args[2] === "compile") this.compiled = parse(readFileSync(args[3], "utf8")).output_root;
+      return super.run(command, args);
+    }
+    const tree = join(args[args.indexOf("--output-dir") + 1], "package");
+    cpSync(this.compiled, tree, { recursive: true });
+    if (this.edit) writeFileSync(join(tree, this.edit), "edited");
+    const contractText = readFileSync(join(cwd, "site-realization.yaml"), "utf8");
+    const { product } = parse(readFileSync(join(cwd, "product-topology.yaml"), "utf8"));
+    const { outputs } = parse(contractText) as { outputs: { path: string }[] };
+    mkdirSync(join(tree, "evidence"));
+    writeFileSync(
+      join(tree, "evidence/artifact-manifest.yaml"),
+      stringify({
+        product_ref: product.id,
+        target_binding: SITE_BINDING,
+        authority_revision: `Quantum-L9/.github@${"b".repeat(40)}`,
+        binding_admission: "admitted",
+        manifest_digest: sha256("manifest"),
+        implementation_ir_digest: sha256("ir"),
+        emission: {
+          record_digest: sha256("record"),
+          site_realization_contract: {
+            ref: `${product.id}.contract/site-realization@1`,
+            digest: sha256(contractText),
+          },
+          artifacts: outputs.map(({ path }) => ({
+            path,
+            digest: sha256(readFileSync(join(tree, path))),
+          })),
+        },
+      }),
+    );
+    return { exitCode: 0, stdout: "status: built_unrealized\nunresolved: []\n", stderr: "" };
+  }
+}
+
+void test("a requested product build is recorded with the site it matches, and stops one it does not", async () => {
+  const ctx = qapContext();
+  const compilerRoot = fakeCompilerRoot();
+  const stage = (runner: ProductRunner) =>
+    new CompilerRealizationStage({
+      pin: { ...FAKE_PIN, product_build: { authority_revision: "b".repeat(40) } },
+      requestPath: REQUEST,
+      compilerRoot,
+      runner,
+      authorityRoot: compilerRoot,
+    });
+  try {
+    await expectTypedFailure(
+      stage(new ProductRunner("package.json")).run(ctx),
+      "COMPILER_REALIZATION_FAILED",
+      /differ from the current compile: package\.json/,
+    );
+    await noRealizationEvidence(ctx);
+    await stage(new ProductRunner()).run(ctx);
+    const build = (await ctx.evidenceStore.readRealization())?.value.product_build;
+    assert.equal(build?.product_ref, `website-bot.site/${QAP}`);
+    assert.equal(build?.manifest_digest, sha256("manifest"));
+    assert.equal(build?.realized, false);
+  } finally {
+    cleanupContext(ctx);
+    rmSync(compilerRoot, { recursive: true, force: true });
+  }
+});
+
+void test("a requested product build that cannot run fails the stage and is never resumed past", async () => {
+  const ctx = qapContext();
+  const compilerRoot = fakeCompilerRoot();
+  const stage = (authorityRoot: string) =>
+    new CompilerRealizationStage({
+      pin: { ...FAKE_PIN, product_build: { authority_revision: "b".repeat(40) } },
+      requestPath: REQUEST,
+      compilerRoot,
+      runner: new FakeRunner(),
+      authorityRoot,
+    });
+  try {
+    await expectTypedFailure(
+      stage(join(compilerRoot, "absent")).run(ctx),
+      "COMPILER_REALIZATION_FAILED",
+      /absent is not a git checkout/,
+    );
+    await noRealizationEvidence(ctx);
+    await stage("").run(ctx);
+    const stored = (await ctx.evidenceStore.readRealization())?.value;
+    assert.ok(stored && !("product_build" in stored), "unset: no record");
+    assert.equal(await stage("").canResume(ctx), true);
+    assert.equal(await stage(join(compilerRoot, "absent")).canResume(ctx), false);
+  } finally {
+    cleanupContext(ctx);
+    rmSync(compilerRoot, { recursive: true, force: true });
+  }
 });

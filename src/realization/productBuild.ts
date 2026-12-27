@@ -40,13 +40,25 @@ export interface ProductBuildOptions {
 }
 
 /** Files of a tree with their digests; `skip` is one top-level directory left out. */
-const files = (dir: string, skip: string) =>
+const files = (dir: string, skip: string): Map<string, string> =>
   new Map(
     digestDirectory(dir, { exclude: (path) => path.split("/")[0] === skip }).files.map((file) => [
       file.path,
       file.sha256,
     ]),
   );
+
+const differing = (a: Map<string, string>, b: Map<string, string>): string[] =>
+  [...new Set([...a.keys(), ...b.keys()])].filter((path) => a.get(path) !== b.get(path)).sort();
+
+/** Every file of a product package that its artifact manifest does not record as it is, or misses. */
+export function packageDifferences(
+  tree: string,
+  artifacts: readonly { path: string; digest: string }[],
+): string[] {
+  const recorded = new Map(artifacts.map(({ path, digest }) => [path, digest.slice(7)]));
+  return differing(files(tree, EVIDENCE), recorded);
+}
 
 // biome-ignore lint/suspicious/noExplicitAny: compiler documents are read field by field
 type Document = Record<string, any>;
@@ -123,30 +135,29 @@ export async function buildSiteProduct(
     return fail(`package-build reports ${String(report.status)}`);
 
   const tree = join(output, "package");
-  const manifestText = readFileSync(join(tree, EVIDENCE, "artifact-manifest.yaml"), "utf-8");
-  const manifest = parse(manifestText) as Document;
+  const manifestPath = join(tree, EVIDENCE, "artifact-manifest.yaml");
+  if (!existsSync(manifestPath)) return fail("package-build wrote no artifact manifest");
+  const manifestText = readFileSync(manifestPath, "utf-8");
+  const manifest = (parse(manifestText) as Document) ?? {};
   const emission = (manifest.emission ?? {}) as Document;
   const contract = emission.site_realization_contract as { ref?: string; digest?: string };
   if (manifest.product_ref !== product.productRef || manifest.target_binding !== SITE_BINDING)
     return fail(
       `the artifact manifest is of ${manifest.product_ref} by ${manifest.target_binding}`,
     );
+  const bindingRevision = `Quantum-L9/.github@${candidate?.revision ?? revisions.authority_revision}`;
+  if (manifest.authority_revision !== bindingRevision)
+    return fail(`the binding was read at ${manifest.authority_revision}, not ${bindingRevision}`);
   if (contract?.ref !== product.contract.ref || contract.digest !== product.contract.digest)
     return fail("the artifact manifest was made from another site contract");
 
-  const built = files(tree, EVIDENCE);
-  const recorded = new Map<string, string>(
-    ((emission.artifacts ?? []) as { path: string; digest: string }[]).map((artifact) => [
-      artifact.path,
-      artifact.digest.replace(/^sha256:/, ""),
-    ]),
-  );
-  const differing = (a: Map<string, string>, b: Map<string, string>) =>
-    [...new Set([...a.keys(), ...b.keys()])].filter((path) => a.get(path) !== b.get(path)).sort();
-  const unrecorded = differing(built, recorded);
+  const artifacts = emission.artifacts as { path: string; digest: string }[];
+  if (!Array.isArray(artifacts) || !artifacts.every(({ digest }) => SHA256.test(String(digest))))
+    return fail("the artifact manifest records files without digests");
+  const unrecorded = packageDifferences(tree, artifacts);
   if (unrecorded.length > 0)
     return fail(`files differ from the artifact manifest: ${unrecorded.slice(0, 10).join(", ")}`);
-  const unlike = differing(built, files(realized, ".l9"));
+  const unlike = differing(files(tree, EVIDENCE), files(realized, ".l9"));
   if (unlike.length > 0)
     return fail(`files differ from the current compile: ${unlike.slice(0, 10).join(", ")}`);
 
@@ -159,7 +170,7 @@ export async function buildSiteProduct(
     emission_record_digest: emission.record_digest,
     artifact_manifest_sha256: `sha256:${sha256Text(manifestText)}`,
     authority_revision: revisions.authority_revision,
-    binding: { ref: SITE_BINDING, revision: manifest.authority_revision },
+    binding: { ref: SITE_BINDING, revision: bindingRevision },
     binding_admission: manifest.binding_admission,
     // Only independent conformance can report a site realized; the compiler never does.
     realized: false,
