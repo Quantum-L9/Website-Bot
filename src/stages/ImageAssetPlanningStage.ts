@@ -62,8 +62,7 @@ import {
   type OptimizedImageSet,
   optimizationRecord,
   optimizeImageWithVariants,
-  providedLogoRenditions,
-  slotRenderProfile,
+  providedImageRenditions,
 } from "../services/images/ImageOptimizer.js";
 
 const logger = createModuleLogger("stage:image-asset-planning");
@@ -523,7 +522,7 @@ export function imagePlanningFor(realization?: { requestPath: string }): ImageAs
 
 export class ImageAssetPlanningStage implements Stage {
   name = "image-asset-planning";
-  version = "2.14.0";
+  version = "2.15.0";
 
   constructor(private readonly options: ImageAssetPlanningOptions = {}) {}
   evidence = {
@@ -1078,14 +1077,10 @@ export class ImageAssetPlanningStage implements Stage {
       } else {
         absolutePath = resolve(stagedDir, `${inspected.sha256}.${extension}`);
         copyFileSync(sourcePath, absolutePath);
-        // A client-provided raster logo keeps its own bytes (T08) and gains narrower renditions
-        // derived from them, so a phone does not download the full file for a small mark. The
-        // file itself stays the widest srcset candidate (ADR-0015 amendment, 2026-12-23).
-        if (
-          source === "provided" &&
-          isOptimizableRaster(inspected.mimeType) &&
-          slotRenderProfile(slot).kind === "logo"
-        )
+        // A client-provided raster keeps its own bytes (T08) and gains narrower renditions
+        // derived from them, so a phone does not download the full file. The file itself stays the
+        // widest srcset candidate (ADR-0015 amendments, 2026-12-23 and 2026-12-27).
+        if (source === "provided" && isOptimizableRaster(inspected.mimeType))
           variants = writeVariants(
             absolutePath,
             outputFileName(extension),
@@ -1136,16 +1131,19 @@ export async function optimizeOrFail(
   }
 }
 
-/** A provided logo's renditions, mapping an optimisation failure to a build failure. */
+/** A provided image's renditions, mapping an optimisation failure to a build failure. */
 export async function renditionsOrFail(
   bytes: Buffer,
   slot: ImageSlotSpec,
 ): Promise<OptimizedImage[]> {
   try {
-    return await providedLogoRenditions(bytes, slot);
+    return await providedImageRenditions(bytes, slot);
   } catch (error) {
     if (error instanceof ImageOptimizationError)
-      throw new BuildError("VALIDATION_FAILED", `Logo renditions failed: ${error.message}`);
+      throw new BuildError(
+        "VALIDATION_FAILED",
+        `Provided image renditions failed: ${error.message}`,
+      );
     throw error;
   }
 }

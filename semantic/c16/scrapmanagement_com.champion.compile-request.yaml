@@ -19,9 +19,9 @@ semantic_inputs:
   digest: sha256:15103e42e366fa6d272772ac20f93371d0a03a5ce779e2e84e820542c387062c
 - ref: website-bot.delivered-images/scrapmanagement_com
   path: semantic/c16/scrapmanagement_com.champion.delivered-images.json
-  revision: sha256:e6ad61b15401084d4c414f3163a8e94f9e694952be56cbaddebed05a4efe5db6
+  revision: sha256:edfa7ee19503886e7689824479ac4f667da35a7ae5d2a558dfa19dcccb785471
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:e6ad61b15401084d4c414f3163a8e94f9e694952be56cbaddebed05a4efe5db6
+  digest: sha256:edfa7ee19503886e7689824479ac4f667da35a7ae5d2a558dfa19dcccb785471
 - ref: website-bot.lead-capture/scrapmanagement_com
   path: semantic/c16/scrapmanagement_com.lead-capture.json
   revision: sha256:a684089619c5b3a586ceda338dfa6e78a30e48a05771d5b851cec41427f0aaff
@@ -497,6 +497,38 @@ outputs:
   asset:
     path: inputs/scrap_management/assets/mixed-rigid-bales.jpg
     digest: sha256:c5d187cfde57d7490ff7c0825de6e452afaf573d7766984b930deb0fda0a3bd0
+- id: public/images/presentation-hero-640w.webp
+  path: public/images/presentation-hero-640w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-hero-640w.webp
+    digest: sha256:ed8c80a9dbe01c61a4848538037c35ce125ab1649a6f18b9dc4276ccb7373170
+- id: public/images/presentation-hero-960w.webp
+  path: public/images/presentation-hero-960w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-hero-960w.webp
+    digest: sha256:0e3438fcb933a9db3431ee66798556fcba504e045dc25ac6cfeec9674d1212cd
+- id: public/images/presentation-hero-1280w.webp
+  path: public/images/presentation-hero-1280w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-hero-1280w.webp
+    digest: sha256:c248df76cfc7521ef6b6ea678c02b1c17eaf1bee06995cd7b7949624ddab9b89
+- id: public/images/presentation-hero-1920w.webp
+  path: public/images/presentation-hero-1920w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-hero-1920w.webp
+    digest: sha256:bc377ed168d0c6a188864aa38fc183fb00cbe2ff3b66cc2c7045b019382e70fa
 - id: public/images/presentation-material.jpg
   path: public/images/presentation-material.jpg
   binding_chain:
@@ -505,6 +537,22 @@ outputs:
   asset:
     path: inputs/scrap_management/assets/hdpe-bottle-bales.jpg
     digest: sha256:ba1bb0c5e40a5bcbff0d29c15ad71ead3f79cd07ffa857c74e5134bb0dcbe2f1
+- id: public/images/presentation-material-480w.webp
+  path: public/images/presentation-material-480w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-material-480w.webp
+    digest: sha256:02848ea742b990f11ca98fd5117494383f9b7c74aa630b655c132d40f5bbad48
+- id: public/images/presentation-material-800w.webp
+  path: public/images/presentation-material-800w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-material-800w.webp
+    digest: sha256:c87b9551e13b8a3b07f007a66047914a44f51ca2aa6e79c14ec54c28a5d5a1d2
 - id: public/images/presentation-industrial-plastic-recycling-hero.jpg
   path: public/images/presentation-industrial-plastic-recycling-hero.jpg
   binding_chain:
@@ -513,6 +561,22 @@ outputs:
   asset:
     path: inputs/scrap_management/assets/blue-hdpe-regrind.jpg
     digest: sha256:7317c5d977adca24a908369909e8e40189aa890caf653a4facc79faf0dfac76b
+- id: public/images/presentation-industrial-plastic-recycling-hero-640w.webp
+  path: public/images/presentation-industrial-plastic-recycling-hero-640w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-industrial-plastic-recycling-hero-640w.webp
+    digest: sha256:a7b03544e6d34f8b41ad95e9b86aa1b382655151f70aee351456dc1127a3342e
+- id: public/images/presentation-industrial-plastic-recycling-hero-960w.webp
+  path: public/images/presentation-industrial-plastic-recycling-hero-960w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-industrial-plastic-recycling-hero-960w.webp
+    digest: sha256:4a8334dc16aa6283212b7b3dd812f0f9c1f2c435e6b61698b97e5f1419175563
 - id: public/images/presentation-industrial-plastic-recycling-material-environment.jpg
   path: public/images/presentation-industrial-plastic-recycling-material-environment.jpg
   binding_chain:
@@ -521,6 +585,22 @@ outputs:
   asset:
     path: inputs/scrap_management/assets/black-pellets-in-hand.jpg
     digest: sha256:daf1083331bbd7e351f26cc5bade9ebda43134d4df49f96e673b0932eb1e11f8
+- id: public/images/presentation-industrial-plastic-recycling-material-environment-480w.webp
+  path: public/images/presentation-industrial-plastic-recycling-material-environment-480w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-industrial-plastic-recycling-material-environment-480w.webp
+    digest: sha256:deec05014ff3d570a9e71762b9a20e64d7ee49a7d9b601dd3e36a6f22ba49e49
+- id: public/images/presentation-industrial-plastic-recycling-material-environment-800w.webp
+  path: public/images/presentation-industrial-plastic-recycling-material-environment-800w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-industrial-plastic-recycling-material-environment-800w.webp
+    digest: sha256:8676d897dca14c49b333dd79a238ad87009bd52bea81d0778a3955510ed03c43
 - id: public/images/presentation-industrial-plastic-recycling-material.jpg
   path: public/images/presentation-industrial-plastic-recycling-material.jpg
   binding_chain:
@@ -529,6 +609,30 @@ outputs:
   asset:
     path: inputs/scrap_management/assets/pet-strapping-bale.jpg
     digest: sha256:df2494a01e03fc31b83605618023dde7b2db552dbb03ad34e4fa9232768ad5eb
+- id: public/images/presentation-industrial-plastic-recycling-material-480w.webp
+  path: public/images/presentation-industrial-plastic-recycling-material-480w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-industrial-plastic-recycling-material-480w.webp
+    digest: sha256:159bb8aefe84798b21edf97189580b4fd0c0b2ec2f57dd50a93914024ade008e
+- id: public/images/presentation-industrial-plastic-recycling-material-800w.webp
+  path: public/images/presentation-industrial-plastic-recycling-material-800w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-industrial-plastic-recycling-material-800w.webp
+    digest: sha256:1cd3ef3a01ba297d438c52c21e8dc415985ef1ad544a3c6c663793ef703af4d6
+- id: public/images/presentation-industrial-plastic-recycling-material-1280w.webp
+  path: public/images/presentation-industrial-plastic-recycling-material-1280w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-industrial-plastic-recycling-material-1280w.webp
+    digest: sha256:b0ebd9e31b7582fe1ab4a5f5573bb4512b190cb8391e98a150fef2acf7fa3341
 - id: public/images/presentation-our-advantage-material.jpg
   path: public/images/presentation-our-advantage-material.jpg
   binding_chain:
@@ -537,6 +641,30 @@ outputs:
   asset:
     path: inputs/scrap_management/assets/pp-tubs-and-lids.jpg
     digest: sha256:f8812dad60998755ad7586bf972004d3fe5c7ed8a7859a40d299c48129d7117e
+- id: public/images/presentation-our-advantage-material-480w.webp
+  path: public/images/presentation-our-advantage-material-480w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-our-advantage-material-480w.webp
+    digest: sha256:7881e6791f281eba31bef82b20df71c5a6a475bdba10b34aa3565328d402873f
+- id: public/images/presentation-our-advantage-material-800w.webp
+  path: public/images/presentation-our-advantage-material-800w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-our-advantage-material-800w.webp
+    digest: sha256:3c2413a370123ab564e240b7525c03f20e4d5c5fad38b53bdfb6f2363178efbc
+- id: public/images/presentation-our-advantage-material-1280w.webp
+  path: public/images/presentation-our-advantage-material-1280w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-our-advantage-material-1280w.webp
+    digest: sha256:2f5329a34fc44be03fb60ba9a21da8703aa9f07cbca24c30013461fb6baa8b55
 - id: public/images/presentation-sell-scrap-plastic-hero.jpg
   path: public/images/presentation-sell-scrap-plastic-hero.jpg
   binding_chain:
@@ -545,6 +673,38 @@ outputs:
   asset:
     path: inputs/scrap_management/assets/plastic-pallets-yard.jpg
     digest: sha256:e6bad4ed5ebb1a33741498fbe118db9f774af24f624bea4972977483020f7861
+- id: public/images/presentation-sell-scrap-plastic-hero-640w.webp
+  path: public/images/presentation-sell-scrap-plastic-hero-640w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-sell-scrap-plastic-hero-640w.webp
+    digest: sha256:37bc15c069f5291186a9f712316284a95cb56deef7484f0729c1eae96e9e279d
+- id: public/images/presentation-sell-scrap-plastic-hero-960w.webp
+  path: public/images/presentation-sell-scrap-plastic-hero-960w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-sell-scrap-plastic-hero-960w.webp
+    digest: sha256:a3ac1bb4a2dddb441be407aae748e8cda3a8ceee5b2b28305091ab03397dd171
+- id: public/images/presentation-sell-scrap-plastic-hero-1280w.webp
+  path: public/images/presentation-sell-scrap-plastic-hero-1280w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-sell-scrap-plastic-hero-1280w.webp
+    digest: sha256:e7a28600605d0e767f8d815327f4d9290148df168ae7768e9d68e9be7db819cd
+- id: public/images/presentation-sell-scrap-plastic-hero-1920w.webp
+  path: public/images/presentation-sell-scrap-plastic-hero-1920w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-sell-scrap-plastic-hero-1920w.webp
+    digest: sha256:25e5ef6b869dfe29ec0ab2b89329980a7d6e45263d101b50bb48e9fe7c08694c
 - id: public/images/presentation-sell-scrap-plastic-material.jpg
   path: public/images/presentation-sell-scrap-plastic-material.jpg
   binding_chain:
@@ -553,6 +713,22 @@ outputs:
   asset:
     path: inputs/scrap_management/assets/ldpe-film-bales.jpg
     digest: sha256:9a163dc8dc1ef5162d27b6a05c4ac2fa16cf2bc54c3c78265a31d66528153475
+- id: public/images/presentation-sell-scrap-plastic-material-480w.webp
+  path: public/images/presentation-sell-scrap-plastic-material-480w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-sell-scrap-plastic-material-480w.webp
+    digest: sha256:01f6d61e1a48e45e4c4ae3fa20cf9beee2ea61544affddaacacbff6e27bb6ae6
+- id: public/images/presentation-sell-scrap-plastic-material-800w.webp
+  path: public/images/presentation-sell-scrap-plastic-material-800w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-sell-scrap-plastic-material-800w.webp
+    digest: sha256:4beb167162c3111fa06502ab954e8afe41bbb6c355d4e82d0b6705b7ed68e27d
 - id: public/images/presentation-sell-scrap-plastic-material-rigids.jpg
   path: public/images/presentation-sell-scrap-plastic-material-rigids.jpg
   binding_chain:
@@ -561,6 +737,30 @@ outputs:
   asset:
     path: inputs/scrap_management/assets/hdpe-drum-bale.jpg
     digest: sha256:d274ecdc5ee2d5eabd5c5810ba901498b633a8ba259b5f6a36aec8a4d19477e8
+- id: public/images/presentation-sell-scrap-plastic-material-rigids-480w.webp
+  path: public/images/presentation-sell-scrap-plastic-material-rigids-480w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-sell-scrap-plastic-material-rigids-480w.webp
+    digest: sha256:e9eae9eb49ff6f095506f282cf4a7dc1434084a4c7867ca4bc229e45b4cdf36f
+- id: public/images/presentation-sell-scrap-plastic-material-rigids-800w.webp
+  path: public/images/presentation-sell-scrap-plastic-material-rigids-800w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-sell-scrap-plastic-material-rigids-800w.webp
+    digest: sha256:a3c1dbf07082cd434681870bdbc5475b060dae7c31429e04dc0cf8fc6e3b3798
+- id: public/images/presentation-sell-scrap-plastic-material-rigids-1280w.webp
+  path: public/images/presentation-sell-scrap-plastic-material-rigids-1280w.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: semantic/c16/images/scrapmanagement_com.presentation-sell-scrap-plastic-material-rigids-1280w.webp
+    digest: sha256:3d05b1d990b77ae6ab9525016b27ae96ea3b20d03252e7cb19805523787608a3
 - id: public/images/provided-logo.png
   path: public/images/provided-logo.png
   binding_chain:

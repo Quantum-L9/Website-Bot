@@ -85,6 +85,25 @@ byte-identical" for logos only, and amends T08 accordingly.
 - **Why.** The 348,237-byte locked logo was 72.5% of a QAP-v1 page, drawn at 38 px in the
   navigation (ADR-0025 correction, 2026-12-23). A phone now fetches its 5,630-byte rendition.
 
+## Amendment (2026-12-27) — renditions of a client-provided photo
+Operator decision, 2026-12-27: Website-Bot may ship smaller copies of client photos, keeping the
+originals untouched. This ends the last part of the 2026-11-20 bullet "Client-provided images stay
+byte-identical" that the 2026-12-23 amendment kept, "Photos and other provided images", and extends
+T08 in the same way.
+- **The client file is unchanged.** It is published byte for byte under its own name, T08 pins it, and
+  it stays the widest `srcset` candidate.
+- **Every client-provided raster gains copies**, made by `providedImageRenditions`: the widths its slot
+  already uses for other pictures, plus the widest the slot is drawn at (hero 640, 960, 1280 and
+  1920 px; content 480, 800 and 1280 px). Logo widths do not change. The share card has one size and
+  gains none. Each copy is the whole picture scaled down, never cropped, and never as wide as the file.
+- **T08 covers them** with the same `renditionFindings` as logos.
+- **Measured on Scrap Management.** `/our-advantage` went from breaching to
+  within budget: 328 KB and 1.6 s. The three pages that open with a photo still breach:
+  702 to 908 KB against 512 KB, and 4.9 to 6.1 s against 1.8 s. The opening photo is a `backdrop`,
+  whose `sizes` asks for a full-screen cover on a phone, where the stylesheet draws it at the width of
+  the screen. So the phone is still sent the original. Correcting that is a change to the template
+  every client shares, and is not made here.
+
 ## Consequences
 - Image work cannot block a text-only factory run.
 - Stages must not import provider SDKs; they call `ImageGenerator`.

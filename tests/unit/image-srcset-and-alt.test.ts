@@ -145,9 +145,11 @@ void test("S1: generated renditions are staged and recorded; the provided hero s
     const service = ctx.resolvedImages?.get("/services:service");
     assert.ok(hero && service);
 
-    // T08: the client file is shipped as given, so it has no renditions.
+    // T08: the client file is shipped as given; its smaller copies are derived from it
+    // (ADR-0015 amendment 2026-12-27).
     assert.equal(hero.source, "provided");
-    assert.equal(hero.variants, undefined);
+    assert.ok(hero.variants?.length);
+    assert.ok(hero.variants.every((variant) => variant.derivedFrom === hero.sha256));
     assert.deepEqual(readFileSync(hero.absolutePath), heroBytes);
 
     assert.equal(service.source, "generated");

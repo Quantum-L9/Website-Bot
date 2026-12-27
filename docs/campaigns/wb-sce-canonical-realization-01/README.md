@@ -74,7 +74,27 @@ The committed compiler pin has no `product_build` yet, because it needs a compil
 | Performance budgets (blocking) | PASS | **BREACH** on 4 of 5 pages |
 | Release policy | Accepted | **Refused** |
 
-Scrap Management's photos are published at the client's full size (up to 639 KB each), so pages reach 1.2 MB against a 512 KB budget and the largest picture shows after about 6.5 s against 1.8 s. The current compile path gives the same bytes and has the same result. ADR-0015 allows smaller copies of a client logo only, and says photos need an operator decision.
+Scrap Management's photos are published at the client's full size (up to 639 KB each), so pages reach 1.2 MB against a 512 KB budget and the largest picture shows after about 6.5 s against 1.8 s. The current compile path gives the same bytes and has the same result. On that date ADR-0015 allowed smaller copies of a client logo only.
+
+**Later on 2026-12-27** the operator allowed smaller copies of client photos (ADR-0015). Measured again with them, on the same path and conditions:
+
+| Page | Weight (limit 512 KB) | Largest picture or text (limit 1.8 s) |
+| --- | --- | --- |
+| `/` | 908 KB | 6.1 s |
+| `/sell-scrap-plastic` | 721 KB | 5.0 s |
+| `/industrial-plastic-recycling` | 702 KB | 4.9 s |
+| `/our-advantage` | 328 KB, within | 1.6 s, within |
+| `/contact` | 143 KB, within | 1.6 s, within |
+
+Release policy still refuses the site. The three breaching pages open with a `backdrop` photo, and the shared template asks for a full-screen cover on a phone although the stylesheet draws it at the width of the screen, so the phone is sent the original. Trials on the built pages, with that corrected and a 750 px copy at quality 60:
+
+| Page | Corrected width | Also without font preloads |
+| --- | --- | --- |
+| `/` | 344 KB, 2.5 s | 344 KB, 1.78 s |
+| `/sell-scrap-plastic` | 406 KB, 2.0 s | 383 KB, 1.57 s |
+| `/industrial-plastic-recycling` | 495 KB, 3.7 s | 472 KB, 2.8 s |
+
+These are single trials, not a calibration. The last page's photo is shredded plastic, which barely compresses. The font preloads are there so text never changes face after it is drawn, on every client's site.
 
 Not run: a visual judgment, a live deployment probe, and independent conformance in l9-conformance.
 
@@ -95,7 +115,7 @@ Each build reports 23 residual obligations: 13 workflow guard predicates and 5 p
 ## Open
 
 1. Admission of the binding candidate. Until then a site cannot be claimed as realized, and production keeps the current compile path.
-2. Compiler release with ADR-0024, then the compiler pin here with its `product_build` part.
-3. Operator decision: smaller copies of client photos (ADR-0015, build contract T08). Scrap Management cannot pass the performance budget without it.
-4. Independent conformance of the built sites in l9-conformance.
+2. The phone width of a `backdrop` photo in the shared template, and whether fonts stay preloaded. Both change every client's compiled site, so they are made together.
+3. The opening photo of `/industrial-plastic-recycling`, which stays over the load-time limit in every trial.
+4. Final conformance receipts for both sites, after admission.
 5. Retiring the current compile path, only after 1 and 2 and proven parity.

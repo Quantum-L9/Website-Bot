@@ -1249,6 +1249,10 @@
           "version": "2.14.0",
           "fingerprint": "sha256:8217e866bcdc90cabe8fd7941a1e2dfd4a0bb7fd7760894c13ad9913e2219b7c",
           "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.15.0",
+          "fingerprint": "sha256:c6b1d00d8a0ddc0a8f53150705688704225559f481aba0944640bac346a86ef4"
         }
       ]
     },
@@ -1387,6 +1391,11 @@
           "version": "2.5.0",
           "fingerprint": "sha256:40c715ff56d4cf97038d52b4408b2e70aaf39654b15b0ef8668b64c4727dc168",
           "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:9a71efdff2bde57e3eff9034027065bd9a0360e2e5d6b3a5bed89afc6b5ff032",
+          "output_unchanged": "ADR-0015 amendment 2026-12-27: image planning gives client photos smaller copies; what generation produces for a slot is unchanged"
         }
       ]
     },
@@ -1433,6 +1442,11 @@
           "version": "2.3.1",
           "fingerprint": "sha256:33d16c0468187d3b7340ea4f2b4cf2dc0f350f360f0726e5847b8df725503acd",
           "output_unchanged": "link facts, the link contract and the picture a presentation may name meet here; this stage uses none that changes its result, so its output is that of the version recorded before"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:77696a8184af3550cd9d1bbb65f8f8a8b669135fd96b0a7519a7bab4f2d36232",
+          "output_unchanged": "ADR-0015 amendment 2026-12-27: image planning gives client photos smaller copies; what validation checks and records is unchanged"
         }
       ]
     },
@@ -2062,6 +2076,11 @@
         {
           "version": "1.8.2",
           "fingerprint": "sha256:ab18485408b1dcd92f392e30f088ea89423f6c041641e10bd56ef4a3cf5c6ce8"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:0e41378d1cf0809c500acba78fbe8156cef5c3ba84ac04ad4ad120fc59b0d733",
+          "output_unchanged": "ADR-0015 amendment 2026-12-27: image planning gives client photos smaller copies; only the shared image module it imports changed, not what it authors"
         }
       ]
     },

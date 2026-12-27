@@ -4,7 +4,8 @@
 // only. The judged request (docs/evidence/campaign-16/scrap-management/compile-request.yaml) pins the
 // campaign's working directory, which is not kept. Everything it was made of is: the design, the
 // content and the client's own photographs. This rebuilds the request on those files. It calls no
-// provider and decides nothing; the delivered-images record must come out as the judged one.
+// provider and decides nothing; the delivered-images record must come out as the judged one, plus
+// the smaller copies of the client's photographs made since.
 //
 //   npx tsx scripts/c16/champion-request.ts
 import { createHash } from "node:crypto";
@@ -87,8 +88,16 @@ const images = deliveredImages(ctx.resolvedImages?.values() ?? []).map((image) =
   };
 });
 const text = `${JSON.stringify(deliveredImagesDocument(CLIENT, images), null, 2)}\n`;
-if (digest(text) !== judgedImages)
-  throw new Error(`the delivered images are ${digest(text)}, the judged ones ${judgedImages}`);
+// The judged record predates photo renditions (ADR-0015 amendment 2026-12-27). Everything else in it,
+// the client's files and the logo's renditions included, must still come out as judged.
+const asJudged = images.map((image) =>
+  image.placement === "global:logo" ? image : { ...image, variants: undefined },
+);
+const judgedText = `${JSON.stringify(deliveredImagesDocument(CLIENT, asJudged), null, 2)}\n`;
+if (digest(judgedText) !== judgedImages)
+  throw new Error(
+    `the delivered images are ${digest(judgedText)}, the judged ones ${judgedImages}`,
+  );
 writeFileSync(IMAGES, text);
 Object.assign(inputOf(request, "website-bot.delivered-images"), {
   path: IMAGES,
