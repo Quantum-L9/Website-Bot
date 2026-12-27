@@ -1562,13 +1562,13 @@ receipt:
     ref: l9.compiled-artifact-set/website-bot.domain-spec/quantumaipartners_com
   producer_identity:
     compiler: l9-semantic-compiler
-    version: 0.23.0
+    version: 0.25.0
   profile:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:ebf22882051ab87e94508db68e0c4f2afbe0a3cf800f84823a4b0ec8241a9656
-  receipt_identity: l9.receipt-instance/f6ba21433470cb5b5deb2545d18f4fb835ac4210ab705fadf489717966eb1073
+  receipt_digest: sha256:b3cedfea47677b391cf95f301866065b8af9669d9845e0776f32f75c115cab2c
+  receipt_identity: l9.receipt-instance/e1f48c0c4735912c79a349a31842d51832bc8494d4ec5df78403165064e5fc7f
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1

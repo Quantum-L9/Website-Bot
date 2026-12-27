@@ -1199,13 +1199,13 @@ receipt:
     ref: l9.compiled-artifact-set/website-bot.domain-spec/replay-plumbing
   producer_identity:
     compiler: l9-semantic-compiler
-    version: 0.23.0
+    version: 0.25.0
   profile:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:d6ab453195cfe698d30f2c4a88aed2eb52c9efd3b2ab5fb8e0720d2b3f4b0cee
-  receipt_identity: l9.receipt-instance/c5aa3e25748eeeb6f982fdbda2fbbe13f7a0a0ae1ab4756b5234b7847442aec1
+  receipt_digest: sha256:6f9d756e0fb29b55d10b78910448a34fe9e8813b2e2cdfb07c85b2b6b3a92b96
+  receipt_identity: l9.receipt-instance/9c557d26d377ed15e9912315d66fa35119c4c6314948c8550c927622f037ccec
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1

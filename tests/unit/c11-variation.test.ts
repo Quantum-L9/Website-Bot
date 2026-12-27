@@ -43,7 +43,7 @@ const PLUMBING_RESULT = "realized/sce-gdr-02/replay-plumbing.compile-result.yaml
 const PLUMBING_SPEC = `${DIR}/presentation/replay-plumbing.v1.presentation.yaml`;
 const CONTENT = "fixtures/replay-qap/seo-bot/04-structured-content.json";
 const DIAGNOSTICS = "docs/campaigns/campaign-11-sce-gdr-02/evidence/variation-diagnostics.json";
-const COMPILER_PIN = "d3b87e5dc3159f83d8d020faba82e8a8220f739e";
+const COMPILER_PIN = "3c7a6b6ae9d4f6a0193a35c94efcc37fdf258fd5";
 
 type Pin = { path: string; digest: string };
 type Request = {
