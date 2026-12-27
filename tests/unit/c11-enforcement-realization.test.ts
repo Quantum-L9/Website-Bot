@@ -48,7 +48,7 @@ import {
 import { QAP, QAP_REQUEST, QAP_RESULT, ROOT, withCopy } from "../fixtures/c11-enforcement/repo.js";
 import { cleanupContext, fixtureBuildProof } from "../helpers/siteFactoryFixture.js";
 
-const PRODUCER = { compiler: "l9-semantic-compiler", version: "0.23.0" };
+const PRODUCER = { compiler: "l9-semantic-compiler", version: "0.25.0" };
 
 /** Copy a requestVariant fixture into the repo so confinedCompileRequestPath can read it. */
 function repoRelativeRequestVariant(edit: (request: CompileRequestLike) => void): {
@@ -143,7 +143,7 @@ void test("E1 negative (forged compiler): a producer that is not the qualified p
         at(doc, "receipt.producer_identity").version = "0.18.9";
       }),
     (copy) =>
-      refused(integrity(copy.root), /producer version is 0\.18\.9, not the qualified 0\.23\.0/),
+      refused(integrity(copy.root), /producer version is 0\.18\.9, not the qualified 0\.25\.0/),
   );
   withCopy(
     (copy) =>

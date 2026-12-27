@@ -367,3 +367,20 @@ decisions:
       clean-root runs identical to the committed tree, every committed compile result under
       realized/ is re-baselined at the pin explicitly (no realized file changes; all output
       digests are unchanged), and the tests that pin the compiler move with it.
+
+  - id: D-26
+    question: >-
+      Which released compiler does Website-Bot consume, now that a release compiles a website
+      product (`package-build`, compiler ADR-0024)?
+    decided_by: WEBSITE-REALIZATION lane, campaign WB-SCE-CANONICAL-REALIZATION-01
+    status: decided
+    decided_on: 2026-12-27
+    answer: >-
+      v0.25.0 at commit 3c7a6b6ae9d4f6a0193a35c94efcc37fdf258fd5, released on the operator's
+      instruction of 2026-12-27 ("release l9-semantic-compiler-engine") for the operator's campaign
+      to make Website-Bot a consumer of the canonical compiler. This supersedes D-25 for the consumed
+      revision only. The move follows D-25's recorded step: two clean-root runs are identical to the
+      committed realized files, every committed compile result under realized/ is re-baselined at the
+      pin (only its version and receipt lines move), and the tests that pin the compiler move with it.
+      `product_build` names the Foundation revisions of the site product. It is read only when
+      L9_SEMANTIC_AUTHORITY_ROOT is set, and it changes nothing about the site a run delivers.
