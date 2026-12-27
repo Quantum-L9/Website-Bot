@@ -1,0 +1,406 @@
+schema: website-bot.site-realization/v1
+semantic_inputs:
+  - ref: website-bot.domain-spec/quantumaipartners_com
+    path: semantic/quantumaipartners_com.semantic-spec.yaml
+    revision: sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5
+    semantic_owner: Quantum-L9/Website-Bot
+    digest: sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9
+  - ref: seo-bot.structured-content-package/quantumaipartners_com
+    path: fixtures/replay-qap/seo-bot/04-structured-content.json
+    revision: seo-bot@35cdf1f/qap-replay
+    semantic_owner: Quantum-L9/SEO-Bot
+    digest: sha256:dcfe7df98274da24fd23f7cf60b62445f5efd33cefcce5683af51d8ec0c688ed
+  - ref: website-bot.presentation-spec/quantumaipartners_com.v3
+    path: semantic/sce-gdr-02/presentation/quantumaipartners_com.v3.semantic-spec.yaml
+    revision: sha256:5fd70f8d918e434f33695a8cc6710bc6ba5f0c1263f4ddc2046ae876fc541b3a
+    semantic_owner: Quantum-L9/Website-Bot
+    digest: sha256:9a400afac00b42f39bceacc981536da3998ae001ae5f1c00795812e157f08e2e
+  - ref: website-bot.delivered-images/quantumaipartners_com
+    path: semantic/sce-gdr-02/quantumaipartners_com.delivered-images.json
+    revision: sha256:67d43bae4115668803738e88fabda08fc04ede5e335eaa6a4782e4e8a425a1a4
+    semantic_owner: Quantum-L9/Website-Bot
+    digest: sha256:67d43bae4115668803738e88fabda08fc04ede5e335eaa6a4782e4e8a425a1a4
+  - ref: website-bot.lead-capture/quantumaipartners_com
+    path: semantic/sce-gdr-02/quantumaipartners_com.lead-capture.json
+    revision: sha256:3d84a7e84f1e8ce2f44fc0a2dae12ea360830f23fe3b906536c6ddf7fe5df178
+    semantic_owner: Quantum-L9/Website-Bot
+    digest: sha256:3d84a7e84f1e8ce2f44fc0a2dae12ea360830f23fe3b906536c6ddf7fe5df178
+  - ref: website-bot.shell-policy/quantumaipartners_com
+    path: semantic/sce-gdr-02/quantumaipartners_com.shell-policy.json
+    revision: sha256:a9c911a2263316b2a48304775d0d187a4d8279dc8c3132cbe2f9b78d999c4612
+    semantic_owner: Quantum-L9/Website-Bot
+    digest: sha256:a9c911a2263316b2a48304775d0d187a4d8279dc8c3132cbe2f9b78d999c4612
+  - ref: website-bot.structured-data/quantumaipartners_com
+    path: semantic/sce-gdr-02/quantumaipartners_com.structured-data.json
+    revision: sha256:c699012dc6857674434ff5af664000aeed46384f29267ce6e1a8b63bc85d6ed0
+    semantic_owner: Quantum-L9/Website-Bot
+    digest: sha256:c699012dc6857674434ff5af664000aeed46384f29267ce6e1a8b63bc85d6ed0
+  - ref: website-bot.redirects/quantumaipartners_com
+    path: semantic/sce-gdr-02/quantumaipartners_com.redirects.json
+    revision: sha256:5fe05321e78fd69bd64eaf77a4ca9343a3cc788cedd278f1ff349593060ae68c
+    semantic_owner: Quantum-L9/Website-Bot
+    digest: sha256:5fe05321e78fd69bd64eaf77a4ca9343a3cc788cedd278f1ff349593060ae68c
+outputs:
+  - id: package.json
+    path: package.json
+    template:
+      path: templates/sce-gdr-02/package.json.template
+      digest: sha256:8b52ed9c3061975e1c0c8caaa9ce32a2adf3707a37912bcd28f39b67015c9e19
+    values:
+      package_name:
+        $select:
+          source: website-bot.domain-spec/quantumaipartners_com
+          selector: $.body.client_id
+  - id: astro.config.mjs
+    path: astro.config.mjs
+    template:
+      path: templates/sce-gdr-02/astro.config.mjs.template
+      digest: sha256:36ff6ba4707f675bdd9c55298896b8520935b7eb30661ffd68078679a5a22f8d
+    values:
+      site_url:
+        $select:
+          source: website-bot.domain-spec/quantumaipartners_com
+          selector: $.body.seo_contract.site_url
+  - id: tsconfig.json
+    path: tsconfig.json
+    template:
+      path: templates/sce-gdr-02/tsconfig.json.template
+      digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+    values: {}
+  - id: vercel.json
+    path: vercel.json
+    template:
+      path: templates/sce-gdr-02/vercel.json.template
+      digest: sha256:d88516a6eaaa321f888c5c5401a7b52079308266a25c06ae09f411f95ff283bd
+    values:
+      csp_header:
+        $select:
+          source: website-bot.shell-policy/quantumaipartners_com
+          selector: $.header
+      strict_transport_security:
+        $select:
+          source: website-bot.shell-policy/quantumaipartners_com
+          selector: $.response_headers.strict_transport_security
+      x_content_type_options:
+        $select:
+          source: website-bot.shell-policy/quantumaipartners_com
+          selector: $.response_headers.x_content_type_options
+      x_frame_options:
+        $select:
+          source: website-bot.shell-policy/quantumaipartners_com
+          selector: $.response_headers.x_frame_options
+      referrer_policy:
+        $select:
+          source: website-bot.shell-policy/quantumaipartners_com
+          selector: $.response_headers.referrer_policy
+      permissions_policy:
+        $select:
+          source: website-bot.shell-policy/quantumaipartners_com
+          selector: $.response_headers.permissions_policy
+      asset_cache_control:
+        $select:
+          source: website-bot.shell-policy/quantumaipartners_com
+          selector: $.response_headers.asset_cache_control
+      redirects:
+        $select:
+          source: website-bot.redirects/quantumaipartners_com
+          selector: $.vercel_redirects
+  - id: src/lib/types.ts
+    path: src/lib/types.ts
+    template:
+      path: templates/sce-gdr-02/src/lib/types.ts.template
+      digest: sha256:7432ea61da35a4c6580821e1cd3bc5cda9732d4d992ae3bfd4ca7d589750e14f
+    values: {}
+  - id: src/data/site.ts
+    path: src/data/site.ts
+    template:
+      path: templates/sce-gdr-02/src/data/site.ts.template
+      digest: sha256:936238b3966e285c116a47ce8a50a9eca5d7a30591e0d8014a9055d00d8f4353
+    values:
+      spec:
+        $select:
+          source: website-bot.domain-spec/quantumaipartners_com
+          selector: $.body
+      presentation:
+        $select:
+          source: website-bot.presentation-spec/quantumaipartners_com.v3
+          selector: $.body
+      content:
+        $select:
+          source: seo-bot.structured-content-package/quantumaipartners_com
+          selector: $.payload.routes
+      images:
+        $select:
+          source: website-bot.delivered-images/quantumaipartners_com
+          selector: $.images
+      lead_capture:
+        $select:
+          source: website-bot.lead-capture/quantumaipartners_com
+          selector: $
+      shell_policy:
+        $select:
+          source: website-bot.shell-policy/quantumaipartners_com
+          selector: $
+      structured_data:
+        $select:
+          source: website-bot.structured-data/quantumaipartners_com
+          selector: $
+  - id: src/lib/presentation.ts
+    path: src/lib/presentation.ts
+    template:
+      path: templates/sce-gdr-02/src/lib/presentation.ts.template
+      digest: sha256:22d960423304df4e7d5332ebac0b55882fb8b9a705e8f78f8362a64031d05423
+    values: {}
+  - id: src/lib/tones.ts
+    path: src/lib/tones.ts
+    template:
+      path: templates/sce-gdr-02/src/lib/tones.ts.template
+      digest: sha256:57ed2dece7f1007223d2cd766fd889c3ec53336fdf7932360e9619f5a832ec16
+    values: {}
+  - id: src/lib/siteConfig.ts
+    path: src/lib/siteConfig.ts
+    template:
+      path: templates/sce-gdr-02/src/lib/siteConfig.ts.template
+      digest: sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349
+    values: {}
+  - id: src/layouts/BaseLayout.astro
+    path: src/layouts/BaseLayout.astro
+    template:
+      path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
+      digest: sha256:5d3cd3364724c0e11df73306b0aa67a76799b464b6fafe220fe2278e0df5870b
+    values: {}
+  - id: src/components/Section.astro
+    path: src/components/Section.astro
+    template:
+      path: templates/sce-gdr-02/src/components/Section.astro.template
+      digest: sha256:d75a5a304d43e7666c809fb1c358c7c7d3c4d389618aa075bc6ea11500839692
+    values: {}
+  - id: src/components/Figure.astro
+    path: src/components/Figure.astro
+    template:
+      path: templates/sce-gdr-02/src/components/Figure.astro.template
+      digest: sha256:f4e7ee051ca2e8e45c3b4fbe8abe3a6eddd44a0f229bf67b82b73779416d57b0
+    values: {}
+  - id: src/components/Network.astro
+    path: src/components/Network.astro
+    template:
+      path: templates/sce-gdr-02/src/components/Network.astro.template
+      digest: sha256:cea07e8a22d50c528a2e33f38606cbc2ed6db164d382572cc6ec10deac4d3980
+    values: {}
+  - id: src/components/capabilities/RelationshipGraphIllustration.astro
+    path: src/components/capabilities/RelationshipGraphIllustration.astro
+    template:
+      path: templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template
+      digest: sha256:a928fd88535701655d8062834c75ce288d7613e11686ea81b032109629ff9a33
+    values: {}
+  - id: src/components/capabilities/ConstellationIllustration.astro
+    path: src/components/capabilities/ConstellationIllustration.astro
+    template:
+      path: templates/sce-gdr-02/src/components/capabilities/ConstellationIllustration.astro.template
+      digest: sha256:07e80cb8a048ea51248d3aacd86e62a9d1c51f8416433409ba3580f908944eee
+    values: {}
+  - id: src/components/capabilities/LayeredParallax.astro
+    path: src/components/capabilities/LayeredParallax.astro
+    template:
+      path: templates/sce-gdr-02/src/components/capabilities/LayeredParallax.astro.template
+      digest: sha256:590e41409dddf0f156fe9d29e8ebef1dc7f087c84b320919af52ccc8c4a8e2e5
+    values: {}
+  - id: src/components/Mark.astro
+    path: src/components/Mark.astro
+    template:
+      path: templates/sce-gdr-02/src/components/Mark.astro.template
+      digest: sha256:3305416a292622b393b3cd93f4296373a9dae4cb8a1998f555185dfece1995f4
+    values: {}
+  - id: src/components/Image.astro
+    path: src/components/Image.astro
+    template:
+      path: templates/sce-gdr-02/src/components/Image.astro.template
+      digest: sha256:a86dd6f2359dbec9f94f0bf64d6c596848c140d78f5f4f3c894eac2098066898
+    values: {}
+  - id: src/components/LeadForm.astro
+    path: src/components/LeadForm.astro
+    template:
+      path: templates/sce-gdr-02/src/components/LeadForm.astro.template
+      digest: sha256:467aa2a1ec3f55c601a12baf218b988acd2477f27f5996c6dce66fed42dcbf11
+    values: {}
+  - id: src/components/RelatedLinks.astro
+    path: src/components/RelatedLinks.astro
+    template:
+      path: templates/sce-gdr-02/src/components/RelatedLinks.astro.template
+      digest: sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8
+    values: {}
+  - id: src/components/ContextualText.astro
+    path: src/components/ContextualText.astro
+    template:
+      path: templates/sce-gdr-02/src/components/ContextualText.astro.template
+      digest: sha256:620fe2ab0536540fb0559d1160a2a8fbc4024d2dd964fc3e9bbcb1839648cd3f
+    values: {}
+  - id: src/components/ListItem.astro
+    path: src/components/ListItem.astro
+    template:
+      path: templates/sce-gdr-02/src/components/ListItem.astro.template
+      digest: sha256:c673b794817991f642f846542b7cd921dfe793a95e20df89f90428f6eea3640b
+    values: {}
+  - id: src/styles/global.css
+    path: src/styles/global.css
+    template:
+      path: templates/sce-gdr-02/src/styles/global.css.template
+      digest: sha256:b48d17540e9b6cc9f5928d4c4f90438b2a4abb9d22cac12d339b9c04b2433f53
+    values: {}
+  - id: src/styles/tokens.css
+    path: src/styles/tokens.css
+    template:
+      path: templates/sce-gdr-02/src/styles/tokens.css.template
+      digest: sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2
+    values: {}
+  - id: src/pages/index.astro
+    path: src/pages/index.astro
+    template:
+      path: templates/sce-gdr-02/src/pages/page.astro.template
+      digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+    values:
+      route_path:
+        $literal: /
+      import_prefix:
+        $literal: ../
+  - id: src/pages/crm-transformation/index.astro
+    path: src/pages/crm-transformation/index.astro
+    template:
+      path: templates/sce-gdr-02/src/pages/page.astro.template
+      digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+    values:
+      route_path:
+        $literal: /crm-transformation
+      import_prefix:
+        $literal: ../../
+  - id: src/pages/revops/index.astro
+    path: src/pages/revops/index.astro
+    template:
+      path: templates/sce-gdr-02/src/pages/page.astro.template
+      digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+    values:
+      route_path:
+        $literal: /revops
+      import_prefix:
+        $literal: ../../
+  - id: src/pages/how-it-works/index.astro
+    path: src/pages/how-it-works/index.astro
+    template:
+      path: templates/sce-gdr-02/src/pages/page.astro.template
+      digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+    values:
+      route_path:
+        $literal: /how-it-works
+      import_prefix:
+        $literal: ../../
+  - id: src/pages/contact/index.astro
+    path: src/pages/contact/index.astro
+    template:
+      path: templates/sce-gdr-02/src/pages/page.astro.template
+      digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+    values:
+      route_path:
+        $literal: /contact
+      import_prefix:
+        $literal: ../../
+  - id: src/pages/robots.txt.ts
+    path: src/pages/robots.txt.ts
+    template:
+      path: templates/sce-gdr-02/src/pages/robots.txt.ts.template
+      digest: sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f
+    values: {}
+  - id: src/pages/404.astro
+    path: src/pages/404.astro
+    template:
+      path: templates/sce-gdr-02/src/pages/404.astro.template
+      digest: sha256:fd3f398a49bbee6826cf4529ce06c6edee88387312bbe7cbed87606a5a8e4d22
+    values: {}
+  - id: src/pages/theme.css.ts
+    path: src/pages/theme.css.ts
+    template:
+      path: templates/sce-gdr-02/src/pages/theme.css.ts.template
+      digest: sha256:d184d98755f9d61ec913749e96e6517da9278c837ddb40bd664befd101c3fd44
+    values: {}
+  - id: src/pages/sitemap-index.xml.ts
+    path: src/pages/sitemap-index.xml.ts
+    template:
+      path: templates/sce-gdr-02/src/pages/sitemap-index.xml.ts.template
+      digest: sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e
+    values: {}
+  - id: src/pages/sitemap-0.xml.ts
+    path: src/pages/sitemap-0.xml.ts
+    template:
+      path: templates/sce-gdr-02/src/pages/sitemap-0.xml.ts.template
+      digest: sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be
+    values: {}
+  - id: public/images/locked-quantum-logo.jpg
+    path: public/images/locked-quantum-logo.jpg
+    asset:
+      path: inputs/quantum_ai_partners/assets/quantum-ai-partners-logo-LOCKED.jpg
+      digest: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
+  - id: public/images/locked-quantum-logo-160w.webp
+    path: public/images/locked-quantum-logo-160w.webp
+    asset:
+      path: inputs/quantum_ai_partners/assets/locked-quantum-logo-160w.webp
+      digest: sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef
+  - id: public/images/locked-quantum-logo-320w.webp
+    path: public/images/locked-quantum-logo-320w.webp
+    asset:
+      path: inputs/quantum_ai_partners/assets/locked-quantum-logo-320w.webp
+      digest: sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289
+  - id: public/images/locked-quantum-logo-640w.webp
+    path: public/images/locked-quantum-logo-640w.webp
+    asset:
+      path: inputs/quantum_ai_partners/assets/locked-quantum-logo-640w.webp
+      digest: sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599
+  - id: public/fonts/inter-latin-wght.woff2
+    path: public/fonts/inter-latin-wght.woff2
+    asset:
+      path: astro_template/public/fonts/inter-latin-wght.woff2
+      digest: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
+  - id: public/fonts/space-grotesk-latin-wght.woff2
+    path: public/fonts/space-grotesk-latin-wght.woff2
+    asset:
+      path: astro_template/public/fonts/space-grotesk-latin-wght.woff2
+      digest: sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d
+  - id: public/fonts/source-serif-4-latin-wght.woff2
+    path: public/fonts/source-serif-4-latin-wght.woff2
+    asset:
+      path: astro_template/public/fonts/source-serif-4-latin-wght.woff2
+      digest: sha256:382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a
+  - id: public/fonts/OFL-inter.txt
+    path: public/fonts/OFL-inter.txt
+    asset:
+      path: astro_template/public/fonts/OFL-inter.txt
+      digest: sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345
+  - id: public/fonts/OFL-space-grotesk.txt
+    path: public/fonts/OFL-space-grotesk.txt
+    asset:
+      path: astro_template/public/fonts/OFL-space-grotesk.txt
+      digest: sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943
+  - id: public/fonts/OFL-source-serif-4.txt
+    path: public/fonts/OFL-source-serif-4.txt
+    asset:
+      path: astro_template/public/fonts/OFL-source-serif-4.txt
+      digest: sha256:18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3
+routes:
+  - path: /
+    output: src/pages/index.astro
+  - path: /crm-transformation
+    output: src/pages/crm-transformation/index.astro
+  - path: /revops
+    output: src/pages/revops/index.astro
+  - path: /how-it-works
+    output: src/pages/how-it-works/index.astro
+  - path: /contact
+    output: src/pages/contact/index.astro
+  - path: /robots.txt
+    output: src/pages/robots.txt.ts
+  - path: /404
+    output: src/pages/404.astro
+  - path: /theme.css
+    output: src/pages/theme.css.ts
+  - path: /sitemap-index.xml
+    output: src/pages/sitemap-index.xml.ts
+  - path: /sitemap-0.xml
+    output: src/pages/sitemap-0.xml.ts

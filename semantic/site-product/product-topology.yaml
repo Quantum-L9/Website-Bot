@@ -1,0 +1,149 @@
+# The product-topology every site shares. Null and empty fields are filled per client by src/realization/siteProduct.ts.
+schema: l9.product-topology/v1
+product:
+  id: null
+  kind: website
+  archetype_ref: l9.website-archetype/static-client-site@1
+  kind_exception_ref: null
+  name: null
+  versioning_family: null
+  status: candidate
+identity:
+  semantic_owner: Quantum-L9/Website-Bot
+  semantic_scope: null
+  canonical_repository: Quantum-L9/Website-Bot
+  dimensions:
+    product:
+      identity_ref: null
+      authority_source: product_semantic_owner
+      dynamic: false
+    release:
+      identity_ref: null
+      authority_source: product_release_admission
+      dynamic: false
+  resolution:
+    contract_ref: l9.contract/identity-resolution@1
+    assertion_schema_ref: l9.schema/identity-assertion@1
+    unknown_policy: fail_closed
+    evidence_source_refs: []
+  identity_contract_refs:
+  - l9.contract/identity-topology@1
+  - l9.contract/identity-resolution@1
+  predecessor_refs: []
+purpose:
+  statement: null
+  capability_refs: []
+  primary_responsibility: null
+  objectives: []
+  non_goals: []
+boundary:
+  owns: []
+  does_not_own:
+  - production deployment, which is preview-first and outside this topology
+  authority_boundary_refs:
+  - l9.contract/authority-boundary@1
+requirements:
+  invariant_refs:
+  - L9-OWNER-001
+  - L9-AUTH-001
+  - L9-PROV-001
+  - L9-UNKNOWN-001
+  - L9-VALIDATION-001
+  - L9-CORRECTNESS-001
+  - L9-EVIDENCE-001
+  contract_refs:
+  - l9.contract/product-topology@1
+  - l9.contract/product-kind@1
+  - l9.contract/authority-boundary@1
+  - l9.contract/semantic-ownership@1
+  - l9.contract/provenance-and-coordinate@1
+  - l9.contract/identity-topology@1
+  - l9.contract/identity-resolution@1
+  - l9.contract/derived-artifact@1
+  - l9.contract/validation-and-correctness@1
+  - l9.contract/unknown-and-degradation@1
+  - l9.contract/evidence-and-receipt@1
+  - l9.contract/hard-constraint@1
+  hard_constraints:
+  - a_claim_page_or_asset_without_a_declared_semantic_input_is_never_published
+capabilities:
+  provides:
+  - id: null
+    semantic_owner: Quantum-L9/Website-Bot
+    semantic_scope: null
+    purpose: null
+    effect_class: read_only
+    requires:
+      capabilities: []
+      contracts:
+      - l9.contract/provenance-and-coordinate@1
+      - l9.contract/derived-artifact@1
+    authorization_requirements: []
+    capability_ref: null
+    contract_refs: []
+  requires: []
+consumption:
+  model: public_web_retrieval
+  public_entry_modes: []
+deployment:
+  model: published_site_artifact
+  artifact_forms:
+  - static site source
+contracts:
+  public: []
+  consumed: []
+  produced: []
+  schemas:
+  - urn:quantum-l9:website-bot:domain-spec:v1
+  - website-bot.presentation-spec/v1
+architecture:
+  required_pattern_refs: []
+relationships:
+  products: []
+admission:
+  subject: exact_product_topology
+  authority_ref: l9.authority/product-admission
+  requirements:
+  - valid_ProductTopology
+  - exact_source_revision
+  - required_contracts_resolve
+  - no_material_unknowns
+  kind_specific_requirements: []
+  evidence_requirement_refs: []
+  decision_ref: null
+lifecycle:
+  family_ref: product_topology
+  applicable_state_refs:
+  - candidate
+conformance:
+  profile_refs: []
+  required_classes:
+  - core
+  final_conformance_required: true
+distribution:
+  release_contract_refs:
+  - l9.contract/product-release@1
+build:
+  compilation_profile_ref: l9.compilation/product-build@1
+  target_binding_refs:
+  - l9.binding/astro-static-website@2
+  source_owned_surfaces:
+  - ProductTopology
+  - RepositorySpec
+  - WorkflowSpec
+provenance:
+  authority_ref: Quantum-L9/Website-Bot
+  source_revision: null
+  source_refs: []
+  current_revision: null
+unknowns:
+  material: []
+  non_material: []
+  resolution_requirement_refs:
+  - l9.contract/product-kind@1
+  - l9.contract/unknown-and-degradation@1
+communication:
+  constellation_boundary_required: false
+providers:
+  provider_independence_required: true
+  allowed: []
