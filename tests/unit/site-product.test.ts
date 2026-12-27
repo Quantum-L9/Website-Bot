@@ -23,6 +23,7 @@ const WITNESSES = {
   quantumaipartners_com: "semantic/sce-gdr-02/quantumaipartners_com.v3.compile-request.yaml",
   scrapmanagement_com: "semantic/c16/scrapmanagement_com.champion.compile-request.yaml",
 };
+const PLAIN = "semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml";
 const load = (path: string) => readCompileRequest(path, ROOT) as SiteRequest;
 const refused = (message: RegExp) => (error: unknown) =>
   error instanceof BuildError &&
@@ -83,6 +84,11 @@ for (const [client, path] of Object.entries(WITNESSES)) {
 test("the two clients share no client fact", () => {
   const scrap = JSON.stringify(siteProduct(load(WITNESSES.scrapmanagement_com), ROOT).documents);
   assert.doesNotMatch(scrap, /quantum ?ai|quantumaipartners/i);
+});
+
+test("a DomainSpec that states no offer gets the plain purpose of its site, not an invented one", () => {
+  const plain = siteProduct(load(PLAIN), ROOT).documents["product-topology.yaml"] ?? "";
+  assert.match(parse(plain).purpose.statement, /^Present .+ on the public routes of https:\/\//);
 });
 
 test("a stale pin, a missing page, an unowned input and a foreign path are refused", () => {

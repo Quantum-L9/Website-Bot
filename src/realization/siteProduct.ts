@@ -72,17 +72,10 @@ export function servedPath(path: string): string | undefined {
 }
 
 /** `$root` is a compile request's name for its DomainSpec; the contract names every input by ref. */
-function selectingByRef(value: unknown, rootRef: string): unknown {
-  if (Array.isArray(value)) return value.map((item) => selectingByRef(item, rootRef));
-  if (!value || typeof value !== "object") return value;
-  const entries = Object.entries(value);
-  if (entries.length === 1 && entries[0]?.[0] === "$literal") return value;
-  if (entries.length === 1 && entries[0]?.[0] === "$select") {
-    const select = entries[0][1] as { source?: string };
-    return { $select: select.source === "$root" ? { ...select, source: rootRef } : select };
-  }
-  return Object.fromEntries(entries.map(([key, item]) => [key, selectingByRef(item, rootRef)]));
-}
+const selectingByRef = (values: unknown, rootRef: string): unknown =>
+  JSON.parse(JSON.stringify(values), (key, value) =>
+    key === "source" && value === "$root" ? rootRef : value,
+  );
 
 /** Every route the DomainSpec declares has its page, and every served file is a declared route. */
 function siteRoutes(request: SiteRequest, domain: DomainSpec): SiteRoute[] {
@@ -136,12 +129,11 @@ export function siteProduct(request: SiteRequest, workspaceRoot: string): SitePr
   const domain = (parse(readFileSync(specFile, "utf-8")) as { body: DomainSpec }).body;
   const client = domain.client_id;
   const facts = domain.business_facts ?? {};
-  const statement =
-    text(facts.core_offer) ??
-    text(facts.brand_positioning) ??
-    fail("the DomainSpec states neither business_facts.core_offer nor brand_positioning");
   const siteUrl = text(domain.seo_contract?.site_url) ?? fail("the DomainSpec states no site_url");
   const origin = /^[a-z][a-z0-9+.-]*:/i.test(siteUrl) ? siteUrl : `https://${siteUrl}`;
+
+  const presents = `Present ${domain.business_name} on the public routes of ${origin}.`;
+  const statement = text(facts.core_offer) ?? text(facts.brand_positioning) ?? presents;
 
   const productRef = `website-bot.site/${client}`;
   const capability = `${productRef}.capability/public-site`;
@@ -182,7 +174,7 @@ export function siteProduct(request: SiteRequest, workspaceRoot: string): SitePr
   Object.assign(topology.capabilities.provides[0], {
     id: capability,
     semantic_scope: client,
-    purpose: `Present ${domain.business_name} on the public routes of ${origin}.`,
+    purpose: presents,
     capability_ref: capability,
     contract_refs: [contractRef],
   });
