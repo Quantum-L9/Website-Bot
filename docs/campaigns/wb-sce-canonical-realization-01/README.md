@@ -53,6 +53,31 @@ Run on the recorded Quantum AI Partners content package, with one sentence edite
 | The contract names the edited package | New manifest digest; exactly one site file changes, `src/data/site.ts` |
 | The same again from a second root | Identical bytes |
 
+## Beside the current compile
+
+`CompilerRealizationStage` runs the canonical build after the current compile when `L9_SEMANTIC_AUTHORITY_ROOT` names a `.github` clone (`src/realization/productBuild.ts`). Unset, nothing changes. Set, the pin must carry `product_build`, and the build stops unless both paths give the same files with the same bytes. The product, contract, lock, manifest, IR and emission digests go into the realization evidence, which the release receipt already names. The current compile still delivers the site.
+
+The committed compiler pin has no `product_build` yet, because it needs a compiler release with ADR-0024. With a local pin at compiler `16083ad8`, the whole pipeline ran on recorded provider answers for a third client, `replay-plumbing`, on 2026-12-27. It finished and recorded `matches_current_compile: true`, `binding_admission: pending_admission`, `realized: false`.
+
+## Qualification
+
+`npm run quality:qualify -- --package <package> --site <built site> --out <dir>` runs the checks the pipeline already has on one built site and binds the verdicts to its exact manifest, IR, emission record and `dist` digest. It refuses a site whose files are not the recorded ones. Run 2026-12-27 on both witnesses:
+
+| Check | Quantum AI Partners | Scrap Management |
+| --- | --- | --- |
+| Discoverability, structured data, links | PASS | PASS |
+| Content security and shell | PASS | PASS |
+| Hosting headers | PASS | PASS |
+| Site quality | PASS | PASS |
+| Rendered layout, desktop and mobile | PASS | PASS |
+| Accessibility (axe, advisory) | UNDECIDED: 0 violations, 66 contrast checks axe cannot decide over gradients | UNDECIDED: 0 violations, 56 over images and gradients |
+| Performance budgets (blocking) | PASS | **BREACH** on 4 of 5 pages |
+| Release policy | Accepted | **Refused** |
+
+Scrap Management's photos are published at the client's full size (up to 639 KB each), so pages reach 1.2 MB against a 512 KB budget and the largest picture shows after about 6.5 s against 1.8 s. The current compile path gives the same bytes and has the same result. ADR-0015 allows smaller copies of a client logo only, and says photos need an operator decision.
+
+Not run: a visual judgment, a live deployment probe, and independent conformance in l9-conformance.
+
 ## Residual obligations
 
 Each build reports 23 residual obligations: 13 workflow guard predicates and 5 pass bodies with their 5 state bindings. They are the steps of the shared site workflow, which describes how Website-Bot builds a site. They are stated and not hidden; the site itself needs none of them at run time.
@@ -70,6 +95,7 @@ Each build reports 23 residual obligations: 13 workflow guard predicates and 5 p
 ## Open
 
 1. Admission of the binding candidate. Until then a site cannot be claimed as realized, and production keeps the current compile path.
-2. Compiler release with ADR-0024, then the compiler pin here.
-3. Wiring `CompilerRealizationStage` to the canonical path, with byte parity against the current one required before the current one is retired.
-4. WB-06: qualification evidence bound to the exact manifest, IR and site files.
+2. Compiler release with ADR-0024, then the compiler pin here with its `product_build` part.
+3. Operator decision: smaller copies of client photos (ADR-0015, build contract T08). Scrap Management cannot pass the performance budget without it.
+4. Independent conformance of the built sites in l9-conformance.
+5. Retiring the current compile path, only after 1 and 2 and proven parity.

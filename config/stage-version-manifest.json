@@ -570,6 +570,10 @@
         {
           "version": "2.22.0",
           "fingerprint": "sha256:81afb78a1c6bdb57a36c1bf522e06daff997c62b0757a65218f77f77be28c668"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:a1e73a944d487dbd1d9486286bed6d1c1194e59fb485b7cac9d9c76521953cf8"
         }
       ]
     },
@@ -2643,6 +2647,11 @@
           "version": "2.11.0",
           "fingerprint": "sha256:cb631f32e7890ac82b621927ffae578f5fcda596eacaaf80d3dab377bb690759",
           "output_unchanged": "merge of W3's new qualification field (2.11.0, above) and P1's changes to shared sources (2.10.0, recorded above as unchanged); the receipt is the one 2.11.0 writes"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:89afaa5ecd8c76648387f0409560c5c8bfd6fd132a6addccaa713c92c90190bf",
+          "output_unchanged": "a shared evidence type gained an optional product build record; the receipt is unchanged"
         }
       ]
     },
@@ -2702,6 +2711,11 @@
         {
           "version": "1.7.0",
           "fingerprint": "sha256:f24236fbfc1156be3a5a92c6643a5edfa8439ed713e0ba5b5e90ba57fc64da36"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:60f41be1e38784b87d14b10cc6c1d26ecaebb9f596f3b631417ba5bfb769f5c0",
+          "output_unchanged": "a shared evidence type gained an optional product build record; the receipt is unchanged"
         }
       ]
     },

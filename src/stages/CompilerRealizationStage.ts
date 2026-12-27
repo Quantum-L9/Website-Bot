@@ -27,6 +27,7 @@ import {
 } from "../pipeline/evidence/RealizationEvidence.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { assertNoPretendInquiry } from "../realization/leadCapture.js";
+import { AUTHORITY_ROOT_ENV, buildSiteProduct } from "../realization/productBuild.js";
 import { requireOldAddresses } from "../realization/redirects.js";
 import { buildRunRequest, type RunRequestTemplate } from "../realization/runCompileRequest.js";
 import {
@@ -42,6 +43,7 @@ import {
 } from "../realization/semanticCompiler.js";
 import { shellPolicyDocument } from "../realization/shellPolicyInput.js";
 import { compilerSiteConfig } from "../realization/siteConfig.js";
+import type { SiteRequest } from "../realization/siteProduct.js";
 import { digestDirectory, sha256Bytes, sha256Text } from "../services/hashing.js";
 import {
   buildAssemblyManifest,
@@ -110,6 +112,11 @@ export interface CompilerRealizationOptions {
   workspaceRoot?: string;
   /** Compiler git checkout at the pin. Default: $L9_SEMANTIC_COMPILER_ROOT. */
   compilerRoot?: string;
+  /**
+   * Clone of the authority repository; with it the run's site is also built through the canonical
+   * product compiler and must match. Default: $L9_SEMANTIC_AUTHORITY_ROOT; unset means not asked for.
+   */
+  authorityRoot?: string;
   runner?: ProcessRunner;
   now?: () => Date;
   /** Test seam only: the pin to verify against. Default: config/semantic-compiler.json. */
@@ -126,7 +133,7 @@ const sha256Of = (bytes: Buffer | string) =>
 
 export class CompilerRealizationStage implements Stage {
   name = "compiler-realization";
-  version = "2.22.0";
+  version = "2.23.0";
   evidence = {
     // Same image-evidence dependency as the assembler it replaces.
     inputs: (ctx: BuildContext): EvidenceKind[] =>
@@ -246,6 +253,18 @@ export class CompilerRealizationStage implements Stage {
             .join("; ")}`,
         );
 
+      const authorityRoot = this.options.authorityRoot ?? process.env[AUTHORITY_ROOT_ENV];
+      const productBuild = authorityRoot?.trim()
+        ? await buildSiteProduct(run.request as unknown as SiteRequest, realized, {
+            installation,
+            pin,
+            runner: this.runner,
+            authorityRoot: resolve(authorityRoot),
+            workspaceRoot: this.workspaceRoot,
+            work: join(work, "canonical"),
+          })
+        : undefined;
+
       const manifest = buildAssemblyManifest(
         realized,
         ctx.buildId,
@@ -265,6 +284,7 @@ export class CompilerRealizationStage implements Stage {
         outcome,
         realized,
       );
+      if (productBuild) record.product_build = productBuild;
 
       mkdirSync(dirname(outputDir), { recursive: true });
       rmSync(backupRoot, { recursive: true, force: true });
@@ -304,6 +324,7 @@ export class CompilerRealizationStage implements Stage {
           compiler: installation.sha,
           outputDigest: record.output_digest,
           sourceDigest: manifest.sourceDigest,
+          productBuild: productBuild?.binding_admission ?? "not requested",
         },
         "Site realized by the semantic compiler",
       );

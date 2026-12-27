@@ -32,6 +32,13 @@ export interface CompilerPin {
    * install whose package differs from it, an edited editable install included, is refused.
    */
   package_digest: string;
+  /** The authority revisions of the canonical product build (src/realization/productBuild.ts). */
+  product_build?: {
+    /** Admitted Quantum-L9/.github revision the product lock is made at. */
+    authority_revision: string;
+    /** Present only while the site binding is an unadmitted candidate. */
+    candidate?: { revision: string; gate: string };
+  };
 }
 
 export interface ProcessOutcome {

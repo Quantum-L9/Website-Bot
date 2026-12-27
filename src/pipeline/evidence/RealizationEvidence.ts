@@ -30,6 +30,26 @@ export interface PostRealizationTransformation {
   config_digest?: string;
 }
 
+/**
+ * The same site built through the canonical product compiler (WB-SCE-CANONICAL-REALIZATION-01). It
+ * binds the realized files, and through them the build and the release, to the exact product
+ * coordinates they came from.
+ */
+export interface ProductBuildRecord {
+  product_ref: string;
+  site_contract: { ref: string; digest: string };
+  lock_digest: string;
+  manifest_digest: string;
+  implementation_ir_digest: string;
+  emission_record_digest: string;
+  artifact_manifest_sha256: string;
+  authority_revision: string;
+  binding: { ref: string; revision: string };
+  binding_admission: "admitted" | "pending_admission";
+  realized: false;
+  matches_current_compile: true;
+}
+
 export interface RealizationEvidence {
   schema: typeof REALIZATION_EVIDENCE_SCHEMA;
   build_id: string;
@@ -57,6 +77,8 @@ export interface RealizationEvidence {
   /** The compiler's own stdout, kept unedited; its sha256 binds this record to it. */
   compile_result_sha256: string;
   post_realization_transformations: PostRealizationTransformation[];
+  /** Absent when no authority checkout was given, so no canonical build ran. */
+  product_build?: ProductBuildRecord;
   recorded_at: string;
 }
 
@@ -120,12 +142,33 @@ function validateTransformations(record: Partial<RealizationEvidence>): void {
   if (bad) fail(`transformation ${bad.id ?? "?"}`);
 }
 
+function validateProductBuild(build: ProductBuildRecord | undefined): void {
+  if (build === undefined) return;
+  const digests = [
+    "lock_digest",
+    "manifest_digest",
+    "implementation_ir_digest",
+    "emission_record_digest",
+    "artifact_manifest_sha256",
+  ] as const;
+  const bad = digests.find((field) => !SHA256.test(String(build[field])));
+  if (bad) fail(`product build ${bad}`);
+  if (!build.product_ref || !SHA256.test(String(build.site_contract?.digest)))
+    fail("product build identity");
+  if (!SHA1.test(String(build.authority_revision))) fail("product build authority revision");
+  if (!["admitted", "pending_admission"].includes(build.binding_admission))
+    fail("product build binding admission");
+  if (build.realized !== false || build.matches_current_compile !== true)
+    fail("product build claims");
+}
+
 export function validateRealizationEvidence(value: unknown): asserts value is RealizationEvidence {
   const record = value as Partial<RealizationEvidence>;
   validateIdentity(record);
   validateInputs(record);
   validateOutputs(record);
   validateTransformations(record);
+  validateProductBuild(record.product_build);
   if (!record.recorded_at) fail("recorded_at");
 }
 
