@@ -276,11 +276,52 @@ function validateContactAction(
       `seo_contract.contact_form.embed_url is not a Cognito Forms embed address: ${problem}`,
     );
   }
+  if (form.lead_form !== undefined || form.embed_urls !== undefined)
+    validateLeadFormReference(form, check);
   if (form.paths !== undefined) validateFormPaths(form, check);
   check(
     contract.contact_route !== undefined,
     "seo_contract.contact_route is required when seo_contract.contact_form is present",
   );
+}
+
+/** contact_form.lead_form: the file is read where the spec is loaded; here only how it is named. */
+function validateLeadFormReference(
+  form: Record<string, unknown>,
+  check: (ok: boolean, message: string) => void,
+): void {
+  const where = "seo_contract.contact_form";
+  check(
+    typeof form.lead_form === "string" &&
+      /^[\w@-][\w@./-]*\.ya?ml$/.test(form.lead_form) &&
+      !form.lead_form.split("/").includes(".."),
+    `${where}.lead_form must be the path of a YAML file in this repository`,
+  );
+  check(
+    form.paths === undefined && form.embed_url === undefined,
+    `${where}.lead_form gives the paths; leave paths and embed_url out`,
+  );
+  check(
+    form.match_site_style === undefined || typeof form.match_site_style === "boolean",
+    `${where}.match_site_style must be true or false`,
+  );
+  check(
+    form.unbound_note === undefined || isNonEmptyString(form.unbound_note),
+    `${where}.unbound_note must be a non-empty string`,
+  );
+  if (form.embed_urls === undefined) return;
+  if (!isObject(form.embed_urls)) {
+    check(false, `${where}.embed_urls must give each path code its address`);
+    return;
+  }
+  for (const [code, address] of Object.entries(form.embed_urls)) {
+    const problem =
+      typeof address === "string" ? cognitoFormsEmbedProblem(address) : "it is not a string";
+    check(
+      problem === undefined,
+      `${where}.embed_urls.${code} is not a Cognito Forms embed address: ${problem}`,
+    );
+  }
 }
 
 /** Ids the shell gives other parts of the contact page; a form path takes none of them. */

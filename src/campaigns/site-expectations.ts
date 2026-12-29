@@ -18,6 +18,7 @@ import {
   LEAD_FORM_ANCHOR,
   type LeadCaptureDocument,
 } from "../realization/leadCapture.js";
+import { withLeadForm } from "../realization/leadForm.js";
 import { presentationSectionOrder } from "../stages/RenderedSiteValidationStage.js";
 import {
   type ActionExpectation,
@@ -243,7 +244,7 @@ export function siteExpectations(root: string, requestPath: string): SiteExpecta
       );
     return read(found[0]?.path ?? "");
   };
-  const spec = (read(request.semantic_spec.path) as { body: DomainSpec }).body;
+  const spec = withLeadForm((read(request.semantic_spec.path) as { body: DomainSpec }).body, root);
   const content = (input(CONTENT_REF_PREFIX) as { payload: StructuredContentPackageV1 }).payload;
   const presentation = (input(PRESENTATION_REF_PREFIX) as { body: PresentationBody }).body;
   const images = (input(IMAGES_REF_PREFIX) as { images?: Array<{ alt?: string }> }).images ?? [];

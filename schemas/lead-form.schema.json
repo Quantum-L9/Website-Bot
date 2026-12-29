@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:quantum-l9:website-bot:lead-form:v1",
+  "title": "website-bot.lead-form/v1: one intake form for every kind of visitor",
+  "description": "One file states the form a contact page offers: its paths, the fields of each, and what the provider and a reader of the answers need. src/realization/leadForm.ts checks this shape and what a schema cannot say: that every reference names something the file holds. The sections derived, intake, answers, changes, pre_launch and reads_older_versions are the owner's own record for people and for the reader of a submission; the builder carries them and interprets none.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "client_id",
+    "provider",
+    "route",
+    "status",
+    "paths",
+    "fields",
+    "states"
+  ],
+  "properties": {
+    "schema": {
+      "const": "website-bot.lead-form/v1"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "client_id": {
+      "$ref": "#/$defs/text"
+    },
+    "provider": {
+      "enum": ["cognito_forms"]
+    },
+    "route": {
+      "type": "string",
+      "pattern": "^/"
+    },
+    "status": {
+      "$ref": "#/$defs/text"
+    },
+    "paths": {
+      "type": "object",
+      "description": "The kinds of visitor, in the order the page offers them. A link to /<route>#<code>, with - for _, opens that side.",
+      "additionalProperties": false,
+      "required": ["field", "label", "control", "required", "options"],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "control": {
+          "enum": ["segmented"]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "cognito_name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+        },
+        "stated_by": {
+          "$ref": "#/$defs/text"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "label", "heading", "submit", "cognito_action"],
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "$ref": "#/$defs/text"
+              },
+              "heading": {
+                "$ref": "#/$defs/text"
+              },
+              "intro": {
+                "$ref": "#/$defs/text"
+              },
+              "submit": {
+                "$ref": "#/$defs/text"
+              },
+              "cognito_action": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "included": {
+      "type": "object",
+      "description": "What every visitor of a path gets, shown beside its form. The first path when it names none.",
+      "additionalProperties": false,
+      "required": ["label", "items"],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "path": {
+          "$ref": "#/$defs/id"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/field"
+      }
+    },
+    "assurance": {
+      "$ref": "#/$defs/text"
+    },
+    "states": {
+      "type": "object",
+      "description": "What the form says as it is used. unbound is what the page says while no provider form is connected.",
+      "additionalProperties": false,
+      "required": ["missing", "sending", "sent", "failed"],
+      "properties": {
+        "upload": {
+          "$ref": "#/$defs/text"
+        },
+        "uploading": {
+          "$ref": "#/$defs/text"
+        },
+        "missing": {
+          "$ref": "#/$defs/text"
+        },
+        "photo_missing": {
+          "$ref": "#/$defs/text"
+        },
+        "file_type": {
+          "$ref": "#/$defs/text"
+        },
+        "sending": {
+          "$ref": "#/$defs/text"
+        },
+        "sent": {
+          "$ref": "#/$defs/text"
+        },
+        "failed": {
+          "$ref": "#/$defs/text"
+        },
+        "unbound": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "hidden_fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cognito_name", "purpose", "value"],
+        "properties": {
+          "cognito_name": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+          },
+          "path": {
+            "description": "A path code, or null for every path."
+          },
+          "purpose": {
+            "$ref": "#/$defs/text"
+          },
+          "value": {
+            "$ref": "#/$defs/text"
+          },
+          "status": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "provider_forms": {
+      "type": "object",
+      "description": "The forms made for the paths, as the owner records them."
+    },
+    "derived": {
+      "type": "array"
+    },
+    "intake": {
+      "type": "object"
+    },
+    "answers": {
+      "type": "object"
+    },
+    "changes": {
+      "type": "array"
+    },
+    "pre_launch": {
+      "type": "array"
+    },
+    "reads_older_versions": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]{0,59}$"
+    },
+    "option": {
+      "type": "object",
+      "description": "A choice: the label a visitor reads and the code a reader stores. Other keys are facts about the choice, such as a range or a period, and are kept as they are.",
+      "required": ["code", "label"],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "description": "One question. A field without a path belongs to every path.",
+      "additionalProperties": false,
+      "required": ["id", "label", "control", "required", "cognito_name"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "path": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "help": {
+          "$ref": "#/$defs/text"
+        },
+        "control": {
+          "enum": [
+            "text",
+            "textarea",
+            "email",
+            "tel",
+            "radio",
+            "select",
+            "buttons",
+            "upload",
+            "toggle"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "cognito_name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+        },
+        "reader_name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+        },
+        "placeholder": {
+          "$ref": "#/$defs/text"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "multiple": {
+          "type": "boolean",
+          "description": "buttons: whether several may be chosen. They may when absent."
+        },
+        "other": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How an answer outside the options is read. The provider form then takes the visitor's own words."
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "store_as": {
+          "enum": ["text"]
+        },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pattern"],
+          "properties": {
+            "pattern": {
+              "type": "string",
+              "minLength": 1
+            },
+            "inputmode": {
+              "enum": ["numeric", "decimal", "text", "tel", "email"]
+            }
+          }
+        },
+        "accept": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{2,5}$"
+          }
+        },
+        "count": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max"],
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "under": {
+          "$ref": "#/$defs/id"
+        },
+        "show_if": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "equals"],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/id"
+            },
+            "equals": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        "label_by": {
+          "type": "object",
+          "description": "field names an earlier choice; every other key is one of its codes and the label this field then has.",
+          "required": ["field"],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      }
+    }
+  }
+}
