@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:52195dce107b41456ec682c51226732c97ef139990d2d87f16eef9c0b24629bf",
+      "sha256": "sha256:863002e14bef8a0ac2ec16b302357c65396455a760649ed3e7fad3d255011503",
       "files": 44
     },
     "expectation": {
@@ -70,7 +70,7 @@
       "layout_shift_px": 0,
       "reduced_motion_animations": 0,
       "fallback": {
-        "identical_to_reduced_motion": true,
+        "identical_to_reduced_motion": false,
         "animations": 0
       },
       "screenshots": []

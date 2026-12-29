@@ -31,7 +31,7 @@ inputs:
     site_realization_contract:
       semantic_owner: Quantum-L9/Website-Bot
       ref: website-bot.site/quantumaipartners_com.contract/site-realization@1
-      digest: sha256:516985a97cf24f39244eb795321b5a089943d1b995c946399078e9c273f5ac2d
+      digest: sha256:e0b91779209d0acf648efcd04b820e58bbd6fef12388e84598e24a45e095edac
     compilation_profile:
       ref: l9.compilation/product-build@1
       authority: Quantum-L9/.github
@@ -215,7 +215,7 @@ provenance:
   source_revision: sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5
   source_refs:
     - website-bot.domain-spec/quantumaipartners_com@sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5
-  current_revision: website-bot.site/quantumaipartners_com/workflow-spec@sha256:516985a97cf24f39244eb795321b5a089943d1b995c946399078e9c273f5ac2d
+  current_revision: website-bot.site/quantumaipartners_com/workflow-spec@sha256:e0b91779209d0acf648efcd04b820e58bbd6fef12388e84598e24a45e095edac
 unknowns:
   material: []
   non_material: []
