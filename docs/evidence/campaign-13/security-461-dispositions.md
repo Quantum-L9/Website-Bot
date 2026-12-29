@@ -14,6 +14,16 @@ Closure of the fixed findings is confirmed by the next central scan, not by this
 | `js/identity-replacement` | `scripts/golden-safehaven/collect-seo-bot-evidence.mjs` | `name.replace("-", "-")` did nothing | removed |
 | `github-pat` (2) | `tests/unit/failure-evidence.test.ts` | a token-shaped literal in a redaction test | fixture assembled at run time; the test now asserts on that exact value (the old assertion matched a different string) |
 
+## Added 2026-12-29: run 52485176721
+
+This section replaces the `github-pat` row under "Not a defect": the four alerts came back every
+night, so the made-up value is now cut from the archived log. Nothing else in the log changed.
+
+| Finding | File | Cause | Fix |
+|---|---|---|---|
+| `github-pat` (4) | `docs/reports_and_test_results/08-15-2026/evidence/biome-lint-full.txt` | the log quoted the old fixture | the value reads `[made-up token removed]` |
+| `Object.assign` on a parsed object (18) | `siteProduct.ts` (10), `probe.ts`, `champion-request.ts`, `templates/sce-gdr-02/src/lib/presentation.ts.template` and its six compiled copies (6) | the target is merged from data read at run time | fields are named, or spread into a new object. None was reachable: every input is a file pinned by digest or this repository's own page. The compiled copies come from the compiler |
+
 ## Real defects, fix written, not yet publishable
 
 Each of these is in a source file that feeds a stage fingerprint, so its fix must update

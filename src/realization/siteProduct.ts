@@ -146,20 +146,22 @@ export function siteProduct(request: SiteRequest, workspaceRoot: string): SitePr
   const foreign = (request.semantic_inputs ?? []).filter((i) => i.semantic_owner !== OWNER);
 
   const topology = sharedRoot(workspaceRoot, "product-topology");
-  Object.assign(topology.product, {
+  topology.product = {
+    ...topology.product,
     id: productRef,
     name: domain.business_name,
     versioning_family: productRef,
-  });
+  };
   topology.identity.semantic_scope = client;
   topology.identity.dimensions.product.identity_ref = productRef;
   topology.identity.dimensions.release.identity_ref = `${productRef}.release`;
-  Object.assign(topology.purpose, {
+  topology.purpose = {
+    ...topology.purpose,
     statement,
     capability_refs: [capability],
     primary_responsibility: text(facts.primary_value) ?? statement,
     objectives: domain.routes.flatMap((route) => text(route.purpose) ?? []),
-  });
+  };
   topology.boundary.owns = [
     `the DomainSpec and presentation of ${client}`,
     `the public routes ${domain.routes.map((route) => route.slug).join(", ")}`,
@@ -171,21 +173,23 @@ export function siteProduct(request: SiteRequest, workspaceRoot: string): SitePr
     ...(domain.content_guardrails?.forbidden_claims ?? []),
     ...(domain.value_proposition?.boundaries ?? []),
   );
-  Object.assign(topology.capabilities.provides[0], {
+  topology.capabilities.provides[0] = {
+    ...topology.capabilities.provides[0],
     id: capability,
     semantic_scope: client,
     purpose: presents,
     capability_ref: capability,
     contract_refs: [contractRef],
-  });
+  };
   topology.consumption.public_entry_modes = [origin];
   topology.contracts.public = [contractRef];
   topology.contracts.consumed = foreign.map((input) => input.ref);
-  Object.assign(topology.provenance, {
+  topology.provenance = {
+    ...topology.provenance,
     source_revision: specRevision,
     source_refs: [specSource],
     current_revision: `${productRef}/product-topology@${specRevision}`,
-  });
+  };
   topology.unknowns.non_material = (domain.wom_flags ?? []).map(
     (flag) => `DomainSpec wom_flags ${flag.key}: ${flag.value}`,
   );
@@ -194,33 +198,39 @@ export function siteProduct(request: SiteRequest, workspaceRoot: string): SitePr
 
   const repository = sharedRoot(workspaceRoot, "repository-spec");
   repository.product_binding.product_ref = productRef;
-  Object.assign(repository.product_binding.topology, {
+  repository.product_binding.topology = {
+    ...repository.product_binding.topology,
     revision_ref: topology.provenance.current_revision,
     digest: topologyDigest,
-  });
-  Object.assign(repository.source_surfaces.authoritative.domain[0], {
+  };
+  repository.source_surfaces.authoritative.domain[0] = {
+    ...repository.source_surfaces.authoritative.domain[0],
     coordinate: contractRef,
     digest: contract.digest,
-  });
+  };
   repository.capabilities.expected_product_capability_refs = [capability];
-  Object.assign(repository.provenance, {
+  repository.provenance = {
+    ...repository.provenance,
     source_revision: specRevision,
     product_topology_digest: topologyDigest,
     current_revision: `${productRef}/repository-spec@${contract.digest}`,
-  });
+  };
 
   const workflow = sharedRoot(workspaceRoot, "workflow-spec");
-  Object.assign(workflow.workflow, {
+  workflow.workflow = {
+    ...workflow.workflow,
     id: `website-bot.workflow/${client}-site-realization`,
     name: `${client} site realization`,
     product_ref: productRef,
-  });
-  Object.assign(workflow.inputs.required.site_realization_contract, contract);
-  Object.assign(workflow.provenance, {
+  };
+  const required = workflow.inputs.required;
+  required.site_realization_contract = { ...required.site_realization_contract, ...contract };
+  workflow.provenance = {
+    ...workflow.provenance,
     source_revision: specRevision,
     source_refs: [specSource],
     current_revision: `${productRef}/workflow-spec@${contract.digest}`,
-  });
+  };
 
   const pins = [
     request.semantic_spec,

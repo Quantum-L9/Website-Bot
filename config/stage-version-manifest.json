@@ -579,6 +579,11 @@
           "version": "2.23.0",
           "fingerprint": "sha256:f12ed3741f8a2c17b95eff8b9af20a240d3ed81afc210e30d9ce156baeb79e41",
           "output_unchanged": "unreleased 2.23.0: resume and refusals of the product build tightened; realized output unchanged"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:d98073e753fb01544efd59c241db4e6169642156dfc460073eced44ecf55e158",
+          "output_unchanged": "Object.assign became named fields and a spread; site:product --check and the compile outputs were identical"
         }
       ]
     },

@@ -31,7 +31,7 @@ inputs:
     site_realization_contract:
       semantic_owner: Quantum-L9/Website-Bot
       ref: website-bot.site/scrapmanagement_com.contract/site-realization@1
-      digest: sha256:2bfef1cdc0002dde6d9150cda56a5601f5b808eb084ff2dfe9580e4c6e18d466
+      digest: sha256:5432d651c2e0f0c985185bacf5aff437f800f990eeae60d1de2c34d957f4b24a
     compilation_profile:
       ref: l9.compilation/product-build@1
       authority: Quantum-L9/.github
@@ -215,7 +215,7 @@ provenance:
   source_revision: sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
   source_refs:
     - website-bot.domain-spec/scrapmanagement_com@sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
-  current_revision: website-bot.site/scrapmanagement_com/workflow-spec@sha256:2bfef1cdc0002dde6d9150cda56a5601f5b808eb084ff2dfe9580e4c6e18d466
+  current_revision: website-bot.site/scrapmanagement_com/workflow-spec@sha256:5432d651c2e0f0c985185bacf5aff437f800f990eeae60d1de2c34d957f4b24a
 unknowns:
   material: []
   non_material: []

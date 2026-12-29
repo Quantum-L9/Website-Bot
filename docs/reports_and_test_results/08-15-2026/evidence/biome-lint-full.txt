@@ -44662,13 +44662,13 @@ tests/unit/failure-evidence.test.ts format ━━━━━━━━━━━━�
        12 │ + void·test("sanitizes·provider·failures·and·persists·failed·evidence/checkpoint·state",·async·()·=>·{
     10 13 │     const ctx = fixtureContext();
     11 14 │     try {
-    12    │ - ····const·message·=·sanitizeEvidenceText('provider·rejected·token·ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890');
-    13    │ - ····const·details·=·sanitizeEvidenceDetails({·authorization:·'Bearer·ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890',·safe:·'kept'·})·as·Record<string,·unknown>;
+    12    │ - ····const·message·=·sanitizeEvidenceText('provider·rejected·token·[made-up token removed]');
+    13    │ - ····const·details·=·sanitizeEvidenceDetails({·authorization:·'Bearer·[made-up token removed]',·safe:·'kept'·})·as·Record<string,·unknown>;
        15 │ + ····const·message·=·sanitizeEvidenceText(
-       16 │ + ······"provider·rejected·token·ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890",
+       16 │ + ······"provider·rejected·token·[made-up token removed]",
        17 │ + ····);
        18 │ + ····const·details·=·sanitizeEvidenceDetails({
-       19 │ + ······authorization:·"Bearer·ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890",
+       19 │ + ······authorization:·"Bearer·[made-up token removed]",
        20 │ + ······safe:·"kept",
        21 │ + ····})·as·Record<string,·unknown>;
     14 22 │       const failureRecord = await ctx.evidenceStore.writeFailure({
