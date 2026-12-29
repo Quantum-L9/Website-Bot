@@ -17,11 +17,12 @@ Closure of the fixed findings is confirmed by the next central scan, not by this
 ## Added 2026-12-29: run 52485176721
 
 This section replaces the `github-pat` row under "Not a defect": the four alerts came back every
-night, so the made-up value is now cut from the archived log. Nothing else in the log changed.
+night, so the log that quotes the made-up value is removed. It is a 2.8 MB lint printout that nothing reads,
+and git keeps it at `2a5bf377`.
 
 | Finding | File | Cause | Fix |
 |---|---|---|---|
-| `github-pat` (4) | `docs/reports_and_test_results/08-15-2026/evidence/biome-lint-full.txt` | the log quoted the old fixture | the value reads `[made-up token removed]` |
+| `github-pat` (4) | `docs/reports_and_test_results/08-15-2026/evidence/biome-lint-full.txt` | the log quoted the old fixture | file removed |
 | `Object.assign` on a parsed object (18) | `siteProduct.ts` (10), `probe.ts`, `champion-request.ts`, `templates/sce-gdr-02/src/lib/presentation.ts.template` and its six compiled copies (6) | the target is merged from data read at run time | fields are named, or spread into a new object. None was reachable: every input is a file pinned by digest or this repository's own page. The compiled copies come from the compiler |
 
 ## Real defects, fix written, not yet publishable
