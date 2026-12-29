@@ -16,7 +16,9 @@ export interface SiteSpec {
   language?: string;
   routes: SpecRoute[];
   seo_contract?: { site_url?: string; contact_email?: string; contact_route?: string; phone?: string };
-  conversion_authority?: { primary_action?: string; secondary_actions?: string[] };
+  conversion_authority?: { primary_action?: string; secondary_actions?: string[]; contact_label?: string };
+  footer_groups?: { label: string; routes: string[] }[];
+  assets?: { providedImages?: { id: string; disclosure?: string }[]; downloads?: { id: string; path: string; label: string; route: string; section: string }[] };
 }
 
 export interface ContentBlock {
@@ -114,8 +116,13 @@ export interface LeadCapture {
     route: string;
     provider?: string;
     embedUrl?: string;
+    /** One form for each kind of inquiry, in the order the page offers them. */
+    paths?: { id: string; label: string; embedUrl: string }[];
     email?: string;
   } | null;
+  match_site_style?: true;
+  /** The inquiries of a contact page whose form provider is not connected yet. */
+  pending_inquiry?: { note: string; paths: { id: string; label: string; heading?: string; intro?: string }[] };
 }
 
 /** The trusted shell's Content-Security-Policy (website-bot.shell-policy/v1), from verified configuration. */
@@ -149,8 +156,13 @@ export interface StructuredData {
 /** A picture a section declares: the visual role and how it sits, never a file. */
 export interface SectionImage {
   role: string;
+  picture?: string;
   treatment: string;
+  scenes?: number;
+  scenes_picture?: string;
   narrow?: string;
+  frame?: string;
+  open?: string;
   aspect?: string;
   narrow_aspect?: string;
   focus?: string;
@@ -217,6 +229,7 @@ export interface PresentationSection {
 
 export interface PresentationRoute {
   route: string;
+  page_index?: string[];
   fold: string[];
   sections: PresentationSection[];
 }
@@ -234,6 +247,7 @@ export interface Presentation {
       roles: Palette;
       text_emphasis?: string;
       rule_tone?: string;
+      rule_strength?: string;
       focus_tone?: string;
     };
     type: {
@@ -243,10 +257,12 @@ export interface Presentation {
       tracking?: Record<string, string>;
       eyebrow_case?: string;
       balanced_headings?: boolean;
+      figures?: string;
+      loading?: string;
     };
     space?: { gutter?: string; content_width?: string; default_rhythm?: string };
     surfaces?: { separator?: string; radius?: string };
-    brand_mark?: { asset: string; ground?: string };
+    brand_mark?: { asset: string; ground?: string; name?: string };
     motifs?: Record<string, string>;
     imagery?: { medium: string; light: string; grade: string };
     motion?: { policy?: string; page_transition?: string };
@@ -256,10 +272,11 @@ export interface Presentation {
     material?: string;
     active_state?: string;
     progress_indicator?: boolean;
+    routes?: string[];
     narrow?: { pattern?: string; show_current_route?: boolean; label?: string };
   };
   footer: { composition: string; align?: string; tone?: string };
-  actions: { primary: string; secondary: string; persistent?: string };
+  actions: { primary: string; secondary: string; shape?: string; persistent?: string };
   exclusions?: string[];
   routes: PresentationRoute[];
 }

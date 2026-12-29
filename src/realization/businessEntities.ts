@@ -214,7 +214,10 @@ function offered(spec: DomainSpec): string[] {
 export function serviceDocument(spec: DomainSpec): object {
   const services = offered(spec);
   const siteUrl = declaredSiteUrl(spec);
-  const areas = areaServed(clientGeographyFromSpec(spec).geography);
+  const areas =
+    spec.geography.publish_service_area === false
+      ? []
+      : areaServed(clientGeographyFromSpec(spec).geography);
   return {
     ...CONTEXT,
     "@type": "Service",

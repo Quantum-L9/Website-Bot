@@ -17,15 +17,20 @@ import {
   headingLevel,
   isFirstContactSection,
   leadFormAddsContact,
+  itemParts,
   leadFormRoute,
+  matrixColumns,
+  pageIndex,
   primaryAction,
   type ResolvedSection,
   sceneClasses,
   secondaryAction,
   sectionClasses,
+  pictureSizes,
   sectionImage,
+  srcsetFor,
 } from "../lib/presentation";
-import { presentation } from "../data/site";
+import { presentation, spec } from "../data/site";
 import LayeredParallax from "./capabilities/LayeredParallax.astro";
 import ContextualText from "./ContextualText.astro";
 import Figure from "./Figure.astro";
@@ -79,7 +84,8 @@ const longest = sections.reduce((most, section) => (section.heading.length > mos
 const Sibling = headingLevel(semantics, sections.length, index, longest);
 // Headings that stand beside each other as equals are all set at the size the longest one allows.
 const leadClasses = headingClasses(semantics, Sibling.equals ? longest : lead?.heading).join(" ");
-const primary = fold?.primary ?? (semantics.actions?.startsWith("primary") ? primaryAction(route) : null);
+const own = semantics.actions === "section_primary" ? secondaryAction(sections, route) : null;
+const primary = fold?.primary ?? own ?? (semantics.actions?.startsWith("primary") ? primaryAction(route) : null);
 const second =
   semantics.actions === "primary_and_secondary" || semantics.actions === "secondary"
     ? secondaryAction(sections, route)
@@ -104,6 +110,21 @@ const splitParts =
 const primaryClass = `action action-primary action-${presentation.actions.primary}`;
 const secondaryClass = `action action-secondary action-${presentation.actions.secondary.replaceAll("_", "-")}`;
 const drawn = drawnList(semantics.figure, sections);
+// A matrix: the first section heads the table and each one after it is a row (matrixColumns).
+const rows = semantics.arrangement.layout === "matrix" ? sections.slice(1) : [];
+const columns = rows.length > 0 ? matrixColumns(rows) : [];
+// A journey: a strip picture of equal scenes, one stage under each, then what closes it.
+const strip = semantics.arrangement.layout === "journey" && picture?.treatment === "strip" ? sectionImage(route, picture.role, sectionIds) : undefined;
+const stages = strip ? sections.slice(1, 1 + (picture?.scenes ?? 0)) : [];
+if (strip && stages.length !== picture?.scenes) throw new Error(`the journey on ${route} has ${stages.length} stages for ${picture?.scenes} scenes`);
+const closing = strip ? sections.slice(1 + stages.length) : [];
+const cut = strip && picture?.scenes_picture ? (sectionImage(route, "material", sectionIds) ?? strip) : strip;
+const scenes = cut ? { src: cut.src, srcset: srcsetFor(cut), sizes: pictureSizes(picture!, cut), width: cut.width, height: cut.height } : undefined;
+const units = rows.length > 0 || strip ? sections.slice(0, 1) : sections;
+// The files a visitor can take from this section (assets.downloads).
+const downloads = (spec.assets?.downloads ?? []).filter((file) => file.route === route && sectionIds.includes(file.section));
+const anchors = pageIndex(route).map((entry) => entry.id);
+const anchor = (id: string) => (anchors.includes(id) ? id : undefined);
 const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll("_", "-")}` : "list-default";
 ---
 <section
@@ -122,8 +143,8 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
     <div class="copy">
       {semantics.label && (lead ? <p class={eyebrowClass(semantics.label)}>{semantics.label}</p> : <HeadingTag class={headingClasses(semantics, semantics.label).join(" ")}>{semantics.label}</HeadingTag>)}
       {semantics.hierarchy.eyebrow && lead?.subheading && <p class={eyebrowClass(lead.subheading)}>{lead.subheading}</p>}
-      {sections.map((section, position) => (
-        <div class="content-unit" data-section={section.section_id} data-section-id={section.section_id}>
+      {units.map((section, position) => (
+        <div class="content-unit" id={anchor(section.section_id)} data-section={section.section_id} data-section-id={section.section_id}>
           {position === 0 && splitParts && semantics.mark ? (
             <div class="heading-split">
               <HeadingTag class={leadClasses} data-fold-entry={inFold("heading") ? "heading" : undefined}><span class="heading-part heading-part-lead">{splitParts[1]}</span>{" "}<span class="heading-part heading-part-tail">{splitParts[2]}</span></HeadingTag>
@@ -170,10 +191,55 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
           })}
         </div>
       ))}
+      {rows.length > 0 && (
+        <table class="matrix">
+          <thead>
+            <tr><td></td>{columns.map((name) => <th scope="col">{name}</th>)}</tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr data-section={row.section_id} data-section-id={row.section_id} id={anchor(row.section_id)}>
+                <th scope="row">
+                  <h3 class="matrix-row">{row.heading}</h3>
+                  {row.blocks.map((block, blockIndex) => block.kind === "paragraph" && <p class="block"><ContextualText route={route} section={row.section_id} block={blockIndex} text={block.text ?? ""} /></p>)}
+                </th>
+                {row.blocks.flatMap((block, blockIndex) =>
+                  (block.items ?? []).map((item, itemIndex) => {
+                    const { name, text } = itemParts(item);
+                    return <td data-column={name}><ContextualText route={route} section={row.section_id} block={blockIndex} item={itemIndex} text={item} from={item.length - text.length} /></td>;
+                  }),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {strip && picture && scenes && (
+        <div class="journey">
+          <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />
+          <ol class={`journey-stages scenes-${stages.length}`}>
+            {stages.map((stage) => (
+              <li data-section={stage.section_id} data-section-id={stage.section_id}>
+                <span class="journey-scene" aria-hidden="true"><img src={scenes.src} srcset={scenes.srcset} sizes={scenes.sizes} alt="" width={scenes.width} height={scenes.height} loading="lazy" decoding="async" /></span>
+                <div class="journey-stage">
+                  <h3>{stage.heading}</h3>
+                  {stage.blocks.map((block, blockIndex) => block.kind === "paragraph" && <p class="block"><ContextualText route={route} section={stage.section_id} block={blockIndex} text={block.text ?? ""} /></p>)}
+                </div>
+              </li>
+            ))}
+          </ol>
+          {closing.map((note) => (
+            <div class="journey-note" data-section={note.section_id} data-section-id={note.section_id}>
+              <h3>{note.heading}</h3>
+              {note.blocks.map((block, blockIndex) => block.kind === "paragraph" && <p class="block"><ContextualText route={route} section={note.section_id} block={blockIndex} text={block.text ?? ""} /></p>)}
+            </div>
+          ))}
+        </div>
+      )}
       {placesLeadForm && <LeadForm />}
       {picture?.treatment === "inset" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
       {faqs.length > 0 && semantics.faq_presentation === "disclosure" && (
-        <div class="faqs faq-disclosure">
+        <div class="faqs faq-disclosure" id={anchor("faqs")}>
           {faqs.map((faq) => (
             <details class="faq faq__item">
               <summary class="faq__question">{faq.question}</summary>
@@ -183,7 +249,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
         </div>
       )}
       {faqs.length > 0 && semantics.faq_presentation !== "disclosure" && (
-        <dl class="faqs faq-list">
+        <dl class="faqs faq-list" id={anchor("faqs")}>
           {faqs.map((faq) => (
             <div class="faq faq__item">
               <dt class="faq__question">{faq.question}</dt>
@@ -192,6 +258,9 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
           ))}
         </dl>
       )}
+      {downloads.map((file) => (
+        <p class="download"><a class={secondaryClass} href={`/downloads/${file.path.split("/").at(-1)}`} download type="application/pdf">{file.label}</a></p>
+      ))}
       {!fold?.primary && !fold?.channel && (primary || secondary) && (
         <div class="actions">
           {primary && <a class={primaryClass} data-cta href={primary.href}>{primary.label}</a>}

@@ -36,7 +36,7 @@ interface PresentationShape {
       content?: string[];
       tone?: string;
       arrangement?: { align?: string };
-      image?: { role?: string; picture?: string } & Partial<PicturePlace>;
+      image?: { role?: string; picture?: string; scenes_picture?: string } & Partial<PicturePlace>;
       scene?: { layers?: { source?: string; role?: string }[] };
     }[];
   }[];
@@ -66,6 +66,9 @@ function siteImagery(presentation: PresentationShape | undefined): SiteImagery |
   return { ...system.imagery, scheme: system.palette.scheme, colours: system.palette.roles };
 }
 
+/** The role a strip's second picture is delivered under (image.scenes_picture). */
+const SCENES_ROLE = "material";
+
 /** Every picture the presentation shows, in reading order; one entry per section and role. */
 export function placedPicturesOf(presentation: PresentationShape | undefined): PlacedPicture[] {
   const pictures: PlacedPicture[] = [];
@@ -88,7 +91,7 @@ export function placedPicturesOf(presentation: PresentationShape | undefined): P
           const inScene = section.scene?.layers?.some(
             (layer) => layer.source === "image" && layer.role === role,
           );
-          const { picture: chosen, ...asked } = own ?? {};
+          const { picture: chosen, scenes_picture: _scenes, ...asked } = own ?? {};
           const place = {
             ...asked,
             treatment: own?.treatment ?? "backdrop",
@@ -104,6 +107,14 @@ export function placedPicturesOf(presentation: PresentationShape | undefined): P
             ...(site ? { direction: { site, place } } : {}),
           });
         }
+      // A strip may name a second supplied picture that a phone cuts its scenes from.
+      if (route.route && section.image?.scenes_picture)
+        pictures.push({
+          placement: `${route.route}:${SCENES_ROLE}`,
+          role: SCENES_ROLE,
+          sectionIds,
+          chosen: section.image.scenes_picture,
+        });
     }
   return pictures;
 }

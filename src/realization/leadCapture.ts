@@ -51,6 +51,37 @@ export interface LeadCaptureDocument {
    * delivery. Null: the contact route offers no action of its own.
    */
   contact_action: VerifiedContactAction | null;
+  /**
+   * The inquiries a contact page offers while their provider is not connected: each with its own
+   * panel, which says so and gives the verified email and the phone. Absent on every other site.
+   */
+  pending_inquiry?: PendingInquiry;
+  /** The embedded forms take the site's style. Absent on every site that does not ask for it. */
+  match_site_style?: true;
+}
+
+export interface PendingInquiry {
+  note: string;
+  paths: { id: string; label: string; heading?: string; intro?: string }[];
+}
+
+/** The decided paths of a contact form none of which has a form yet, on a verified contact route. */
+function pendingInquiry(
+  ctx: Evidence,
+  contact: VerifiedContactAction | null,
+): PendingInquiry | undefined {
+  const form = ctx.domainSpec.seo_contract?.contact_form;
+  if (contact?.kind !== "email" || !form?.unbound_note || !form.paths) return undefined;
+  if (form.paths.some((path) => path.embed_url !== undefined)) return undefined;
+  return {
+    note: form.unbound_note,
+    paths: form.paths.map(({ id, label, heading, intro }) => ({
+      id,
+      label,
+      ...(heading ? { heading } : {}),
+      ...(intro ? { intro } : {}),
+    })),
+  };
 }
 
 type Evidence = Pick<
@@ -121,13 +152,16 @@ export function leadCaptureDocument(ctx: Evidence): LeadCaptureDocument {
   const label = ctx.domainSpec.conversion_authority?.primary_action?.trim();
   const contact = verifiedContactAction(ctx) ?? null;
   const phone = phoneAction(ctx);
+  const pending = pendingInquiry(ctx, contact);
   let primary: LeadCaptureAction | null = phone;
   if (label && formAction && formSlug) primary = { label, href: `${formSlug}#${LEAD_FORM_ANCHOR}` };
   else if (label && contact)
     primary = {
       label,
       href:
-        contact.kind === "embedded_form" ? `${contact.route}#${LEAD_FORM_ANCHOR}` : contact.route,
+        contact.kind === "embedded_form"
+          ? `${contact.route}#${contact.paths?.[0]?.id ?? LEAD_FORM_ANCHOR}`
+          : `${contact.route}${pending ? `#${pending.paths[0]?.id}` : ""}`,
     };
   return {
     schema: LEAD_CAPTURE_SCHEMA,
@@ -138,5 +172,10 @@ export function leadCaptureDocument(ctx: Evidence): LeadCaptureDocument {
     phone_action: phone,
     email_action: emailAction(ctx),
     contact_action: contact,
+    ...(pending ? { pending_inquiry: pending } : {}),
+    ...(contact?.kind === "embedded_form" &&
+    ctx.domainSpec.seo_contract?.contact_form?.match_site_style === true
+      ? { match_site_style: true as const }
+      : {}),
   };
 }

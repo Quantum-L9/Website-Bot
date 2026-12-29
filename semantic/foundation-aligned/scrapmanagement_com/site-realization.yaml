@@ -14,7 +14,7 @@ semantic_inputs:
     path: semantic/c16/presentation/scrapmanagement_com.champion.semantic-spec.yaml
     revision: sha256:39d6ee6c956e0ca924bd36cc4e788c927468d053b9d144714b94777bca9b5f25
     semantic_owner: Quantum-L9/Website-Bot
-    digest: sha256:15103e42e366fa6d272772ac20f93371d0a03a5ce779e2e84e820542c387062c
+    digest: sha256:eabbb289d4dc5ebf08080bf3d74aa362eabfcdf4d69058aac8da828e47b88f89
   - ref: website-bot.delivered-images/scrapmanagement_com
     path: semantic/c16/scrapmanagement_com.champion.delivered-images.json
     revision: sha256:edfa7ee19503886e7689824479ac4f667da35a7ae5d2a558dfa19dcccb785471
@@ -109,7 +109,7 @@ outputs:
     path: src/lib/types.ts
     template:
       path: templates/sce-gdr-02/src/lib/types.ts.template
-      digest: sha256:7432ea61da35a4c6580821e1cd3bc5cda9732d4d992ae3bfd4ca7d589750e14f
+      digest: sha256:47fd86907de9e8bdaf78cc63d4442f3d5b75f8f749be2c9723c7f914f2c524a0
     values: {}
   - id: src/data/site.ts
     path: src/data/site.ts
@@ -149,7 +149,7 @@ outputs:
     path: src/lib/presentation.ts
     template:
       path: templates/sce-gdr-02/src/lib/presentation.ts.template
-      digest: sha256:4988f3a903bcbd5da3647504208445d7909035a6a37f1d4b1625386a4a5b435e
+      digest: sha256:874bc6a60c0f6255b64acb004bb134738582219b9570aa698f7422aca65caa42
     values: {}
   - id: src/lib/tones.ts
     path: src/lib/tones.ts
@@ -167,13 +167,13 @@ outputs:
     path: src/layouts/BaseLayout.astro
     template:
       path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
-      digest: sha256:5d3cd3364724c0e11df73306b0aa67a76799b464b6fafe220fe2278e0df5870b
+      digest: sha256:a2acd68bbf40d6e6543a2c29ed3bfb4b1146b32af5354c31cf4359931892287d
     values: {}
   - id: src/components/Section.astro
     path: src/components/Section.astro
     template:
       path: templates/sce-gdr-02/src/components/Section.astro.template
-      digest: sha256:7aad6039c4fb8eed8590ec539d78d6a279d7dfd1ff84fea26925584eeb4de5c9
+      digest: sha256:1d8e4f8fa5fd30671cb860f907b3742a68e4d1e5f1cce5c4e1ff547004b2cc20
     values: {}
   - id: src/components/Figure.astro
     path: src/components/Figure.astro
@@ -215,13 +215,13 @@ outputs:
     path: src/components/Image.astro
     template:
       path: templates/sce-gdr-02/src/components/Image.astro.template
-      digest: sha256:dd98d7383f09b40501bc017bff3c605f1af279c77144900a79bdd5800d705402
+      digest: sha256:53de28e493e5e16997628cdcfe5a4776d8a30ddf3a292f7079ba5b596a5bf934
     values: {}
   - id: src/components/LeadForm.astro
     path: src/components/LeadForm.astro
     template:
       path: templates/sce-gdr-02/src/components/LeadForm.astro.template
-      digest: sha256:467aa2a1ec3f55c601a12baf218b988acd2477f27f5996c6dce66fed42dcbf11
+      digest: sha256:182a4e86fcd198f1a11b3c8d8a6fb5399281da0ab8f32c19d32550cf6efcab37
     values: {}
   - id: src/components/RelatedLinks.astro
     path: src/components/RelatedLinks.astro
@@ -245,7 +245,7 @@ outputs:
     path: src/styles/global.css
     template:
       path: templates/sce-gdr-02/src/styles/global.css.template
-      digest: sha256:b48d17540e9b6cc9f5928d4c4f90438b2a4abb9d22cac12d339b9c04b2433f53
+      digest: sha256:10ae5006fdd81c60645054fa9276ef1535b2b07f5abed4f359e39008f2a3e75c
     values: {}
   - id: src/styles/tokens.css
     path: src/styles/tokens.css
@@ -257,7 +257,7 @@ outputs:
     path: src/pages/index.astro
     template:
       path: templates/sce-gdr-02/src/pages/page.astro.template
-      digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+      digest: sha256:60da638cfbcc9d1ffd1ed9ddc4de795d884b8761b9886d1dca2ca897f0d60520
     values:
       route_path:
         $literal: /
@@ -267,7 +267,7 @@ outputs:
     path: src/pages/sell-scrap-plastic/index.astro
     template:
       path: templates/sce-gdr-02/src/pages/page.astro.template
-      digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+      digest: sha256:60da638cfbcc9d1ffd1ed9ddc4de795d884b8761b9886d1dca2ca897f0d60520
     values:
       route_path:
         $literal: /sell-scrap-plastic
@@ -277,7 +277,7 @@ outputs:
     path: src/pages/industrial-plastic-recycling/index.astro
     template:
       path: templates/sce-gdr-02/src/pages/page.astro.template
-      digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+      digest: sha256:60da638cfbcc9d1ffd1ed9ddc4de795d884b8761b9886d1dca2ca897f0d60520
     values:
       route_path:
         $literal: /industrial-plastic-recycling
@@ -287,7 +287,7 @@ outputs:
     path: src/pages/our-advantage/index.astro
     template:
       path: templates/sce-gdr-02/src/pages/page.astro.template
-      digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+      digest: sha256:60da638cfbcc9d1ffd1ed9ddc4de795d884b8761b9886d1dca2ca897f0d60520
     values:
       route_path:
         $literal: /our-advantage
@@ -297,7 +297,7 @@ outputs:
     path: src/pages/contact/index.astro
     template:
       path: templates/sce-gdr-02/src/pages/page.astro.template
-      digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+      digest: sha256:60da638cfbcc9d1ffd1ed9ddc4de795d884b8761b9886d1dca2ca897f0d60520
     values:
       route_path:
         $literal: /contact
@@ -319,7 +319,13 @@ outputs:
     path: src/pages/theme.css.ts
     template:
       path: templates/sce-gdr-02/src/pages/theme.css.ts.template
-      digest: sha256:d184d98755f9d61ec913749e96e6517da9278c837ddb40bd664befd101c3fd44
+      digest: sha256:50d26dc9b27aa8cb992f57362a3d7ae143b3788da6cce05e21a51dbfc2e84010
+    values: {}
+  - id: src/pages/form-style.js.ts
+    path: src/pages/form-style.js.ts
+    template:
+      path: templates/sce-gdr-02/src/pages/form-style.js.ts.template
+      digest: sha256:4f953cd9bbcb212ce94d2fc6412ca5229b4a925c3aaea2a892e37e10d5b3aead
     values: {}
   - id: src/pages/sitemap-index.xml.ts
     path: src/pages/sitemap-index.xml.ts
@@ -570,6 +576,8 @@ routes:
     output: src/pages/404.astro
   - path: /theme.css
     output: src/pages/theme.css.ts
+  - path: /form-style.js
+    output: src/pages/form-style.js.ts
   - path: /sitemap-index.xml
     output: src/pages/sitemap-index.xml.ts
   - path: /sitemap-0.xml

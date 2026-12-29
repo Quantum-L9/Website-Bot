@@ -8,6 +8,7 @@ import type {
   ContactActionVerification,
   ContactFormSpec,
   LeadCaptureVerification,
+  VerifiedFormPath,
 } from "../pipeline/BuildContext.js";
 import { canonicalJson, sha256Text } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
@@ -86,7 +87,34 @@ export interface VerifiedContactAction {
   route: string;
   provider?: ContactFormSpec["provider"];
   embedUrl?: string;
+  paths?: VerifiedFormPath[];
   email?: string;
+}
+
+/** The embed addresses a contact form configures: its paths' own, else its one. */
+function configuredEmbeds(form: ContactFormSpec | undefined): string[] {
+  const addresses = form?.paths ? form.paths.map((path) => path.embed_url) : [form?.embed_url];
+  return addresses.map((address) => address?.trim() ?? "").filter((address) => address !== "");
+}
+
+/** Whether the paths this run verified are the ones the spec still carries, each to its address. */
+function pathsMatch(
+  form: ContactFormSpec | undefined,
+  verified: VerifiedFormPath[] | undefined,
+): boolean {
+  const configured = form?.paths ?? [];
+  const recorded = verified ?? [];
+  return (
+    configured.length === recorded.length &&
+    configured.every((path, index) => {
+      const other = recorded[index];
+      return (
+        path.id === other?.id &&
+        path.label === other.label &&
+        canonicalUrl(path.embed_url?.trim() ?? "") === other.embedUrl
+      );
+    })
+  );
 }
 
 /**
@@ -103,13 +131,15 @@ export function verifiedContactAction(
   const route = contract?.contact_route?.trim();
   if (!route || safeRouteSlug(route) !== verification.route) return undefined;
   if (verification.kind === "embedded_form" && verification.embedUrl) {
-    const configured = contract?.contact_form?.embed_url?.trim();
+    const [configured] = configuredEmbeds(contract?.contact_form);
     if (!configured || canonicalUrl(configured) !== verification.embedUrl) return undefined;
+    if (!pathsMatch(contract?.contact_form, verification.paths)) return undefined;
     return {
       kind: "embedded_form",
       route: verification.route,
       provider: verification.provider,
       embedUrl: verification.embedUrl,
+      ...(verification.paths ? { paths: verification.paths } : {}),
       ...(verification.email ? { email: verification.email } : {}),
     };
   }
@@ -181,7 +211,8 @@ function checkEmbedAddress(form: ContactFormSpec | undefined): CheckedValue {
         reason: "no contact form provider",
       },
     };
-  const embed = form.embed_url?.trim();
+  const embeds = configuredEmbeds(form);
+  const [embed] = embeds;
   if (!embed)
     return {
       check: {
@@ -192,7 +223,7 @@ function checkEmbedAddress(form: ContactFormSpec | undefined): CheckedValue {
     };
   const problem =
     form.provider === "cognito_forms"
-      ? cognitoFormsEmbedProblem(embed)
+      ? embeds.map(cognitoFormsEmbedProblem).find((found) => found !== undefined)
       : `unknown contact form provider ${JSON.stringify(form.provider)}`;
   if (problem) return { check: { subject: "embedded_form", status: "failed", reason: problem } };
   return {
@@ -503,12 +534,21 @@ export class LeadEndpointVerificationStage implements Stage {
     }
   }
 
-  /** The configured embed: a well-formed address, and the form behind it unless this is a plan. */
+  /**
+   * The configured embed: a well-formed address, and the form behind it unless this is a plan. Where
+   * the page offers several forms, each one must answer: a visitor is never sent to a missing one.
+   */
   private async checkEmbeddedForm(ctx: BuildContext): Promise<CheckedValue> {
-    const address = checkEmbedAddress(ctx.domainSpec.seo_contract?.contact_form);
+    const form = ctx.domainSpec.seo_contract?.contact_form;
+    const address = checkEmbedAddress(form);
     if (!address.value || ctx.mode === "plan" || ctx.dryRun) return { check: address.check };
-    const check = await this.loadEmbed(address.value);
-    return check.status === "verified" ? { value: address.value, check } : { check };
+    const checks = await Promise.all(
+      configuredEmbeds(form).map((embed) => this.loadEmbed(canonicalUrl(embed) ?? embed)),
+    );
+    const failed = checks.find((check) => check.status !== "verified");
+    return failed || !checks[0]
+      ? { check: failed ?? address.check }
+      : { value: address.value, check: checks[0] };
   }
 
   /**
@@ -532,7 +572,19 @@ export class LeadEndpointVerificationStage implements Stage {
       kind,
       ...(route.value ? { route: route.value } : {}),
       ...(kind === "embedded_form" && contract?.contact_form
-        ? { provider: contract.contact_form.provider, embedUrl: form.value }
+        ? {
+            provider: contract.contact_form.provider,
+            embedUrl: form.value,
+            ...(contract.contact_form.paths
+              ? {
+                  paths: contract.contact_form.paths.map(({ id, label, embed_url }) => ({
+                    id,
+                    label,
+                    embedUrl: canonicalUrl(embed_url ?? "") ?? "",
+                  })),
+                }
+              : {}),
+          }
         : {}),
       ...(kind !== "none" && email.value ? { email: email.value } : {}),
       checks,

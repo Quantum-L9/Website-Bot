@@ -6,23 +6,34 @@
 // the request is written by the generator that owns it; nothing here writes site code.
 //
 //   npx tsx scripts/c16/new-client-request.ts --spec inputs/<name>/domain_spec.normalized.yaml \
-//     --content fixtures/c16/<client>.structured-content.json
+//     --content fixtures/c16/<client>.structured-content.json [--dir semantic/c16]
+//
+// Every picture the DomainSpec provides and the presentation places is delivered with its renditions,
+// placed by the stage a build uses. --dir holds one client's inputs and request.
 //
 // The plain first presentation is semantic/c16/presentation/<client>.v0.presentation.yaml. All of
 // it stands under semantic/c16/, which is not where a build looks for a client's request
 // (src/realization/compileRequestSelection.ts), so a qualification input is never built by accident.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
-import sharp from "sharp";
 import { parse } from "yaml";
-import type { DomainSpec } from "../../src/pipeline/BuildContext.js";
-import { withImageOutputs, withTypefaceOutputs } from "../../src/realization/runCompileRequest.js";
+import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
+import { deliveredImages, deliveredImagesDocument } from "../../src/realization/deliveredImages.js";
+import {
+  withDownloadOutputs,
+  withImageOutputs,
+  withTypefaceOutputs,
+} from "../../src/realization/runCompileRequest.js";
 import { sha256File } from "../../src/services/hashing.js";
 import { presentationTypefaces } from "../../src/stages/DesignIntelligenceStage.js";
+import {
+  ImageAssetPlanningStage,
+  imagePlanningFor,
+} from "../../src/stages/ImageAssetPlanningStage.js";
 import { type Request, refreshRequest, requestText } from "../c11/recompile.js";
 
-const DIR = "semantic/c16";
 const DONOR = "semantic/sce-gdr-02/l9-showcase.v1.compile-request.yaml";
 const DONOR_CLIENT = "l9-showcase";
 
@@ -32,9 +43,14 @@ const run = (script: string, ...args: string[]) =>
   });
 
 const { values } = parseArgs({
-  options: { spec: { type: "string" }, content: { type: "string" } },
+  options: {
+    spec: { type: "string" },
+    content: { type: "string" },
+    dir: { type: "string", default: "semantic/c16" },
+    "verify-form": { type: "boolean" },
+  },
 });
-const { spec, content } = values;
+const { spec, content, dir: DIR } = values;
 if (!spec || !content) throw new Error("--spec and --content are required");
 const domain = parse(readFileSync(spec, "utf8")) as DomainSpec;
 const client = domain.client_id;
@@ -43,8 +59,10 @@ const presentation = `${DIR}/presentation/${client}.v0.presentation.yaml`;
 const own = (name: string) => `${DIR}/${client}.${name}.json`;
 
 run("generate-semantic-spec.ts", "--spec", spec, "--out", envelope);
-run("generate-lead-capture.ts", "--spec", envelope, "--out", own("lead-capture"));
-run("generate-shell-policy.ts", "--spec", envelope, "--out", own("shell-policy"));
+// --verify-form: a package a person reviews carries the provider's form, once the provider answers.
+const form = values["verify-form"] ? ["--verify-form"] : [];
+run("generate-lead-capture.ts", "--spec", envelope, "--out", own("lead-capture"), ...form);
+run("generate-shell-policy.ts", "--spec", envelope, "--out", own("shell-policy"), ...form);
 run(
   "generate-structured-data.ts",
   "--spec",
@@ -59,29 +77,13 @@ writeFileSync(
   `${JSON.stringify({ schema: "website-bot.redirects/v1", client_id: client, approval: null, redirects: [], retired: [], vercel_redirects: [] }, null, 2)}\n`,
 );
 
-const logo = domain.assets?.providedImages?.find(
-  (image) => image.intendedPlacement === "global:logo",
-);
-const size = logo ? await sharp(logo.path).metadata() : undefined;
-const images = logo
-  ? [
-      {
-        id: logo.id,
-        placement: "global:logo",
-        src: `/images/${logo.id}.${logo.path.split(".").pop()}`,
-        alt: logo.altText ?? `${domain.business_name} logo`,
-        width: size?.width ?? 0,
-        height: size?.height ?? 0,
-        source: "provided" as const,
-        sha256: sha256File(logo.path),
-        variants: [],
-      },
-    ]
-  : [];
-writeFileSync(
-  own("delivered-images"),
-  `${JSON.stringify({ schema: "website-bot.delivered-images/v1", client_id: client, images }, null, 2)}\n`,
-);
+const imagesPath = own("delivered-images");
+const writeImages = (images: ReturnType<typeof deliveredImages>) =>
+  writeFileSync(
+    imagesPath,
+    `${JSON.stringify(deliveredImagesDocument(client, images), null, 2)}\n`,
+  );
+writeImages([]);
 if (!existsSync(presentation)) throw new Error(`${presentation} does not exist`);
 run("generate-presentation-envelope.ts", "--spec", presentation);
 
@@ -130,15 +132,55 @@ request.outputs.splice(first, 0, ...pages);
 const root = process.cwd();
 const authored = parse(readFileSync(presentation, "utf8")) as Record<string, unknown>;
 type Outputs = Parameters<typeof withImageOutputs>[0];
-request.outputs = withImageOutputs(
-  withTypefaceOutputs(request.outputs as Outputs, presentationTypefaces(authored), root),
-  images.map((image) => ({ ...image, absolutePath: `${root}/${logo?.path}`, variants: [] })),
+request.outputs = withTypefaceOutputs(
+  request.outputs as Outputs,
+  presentationTypefaces(authored),
   root,
 ) as Request["outputs"];
 request.output_root = `build/c16/${client}`;
-const header = `# Campaign 16 qualification request, written by scripts/c16/new-client-request.ts. Do not edit.\n`;
-writeFileSync(
-  `${DIR}/${client}.compile-request.yaml`,
-  requestText(header, refreshRequest(root, request)),
+const requestPath = `${DIR}/${client}.compile-request.yaml`;
+writeFileSync(requestPath, requestText("", request));
+
+// The client's pictures, placed by the same stage a build uses. All of them are supplied.
+const written = async () => undefined;
+const work = `build/new-client-request/${client}`;
+const ctx = {
+  buildId: "new-client-request",
+  clientId: client,
+  domainSpec: domain,
+  buildIntent: "COPY",
+  dryRun: false,
+  startedAt: new Date(0),
+  evidenceStore: { rootDir: work, writeImagePlan: written, writeImageAssets: written },
+} as unknown as BuildContext;
+await new ImageAssetPlanningStage(imagePlanningFor({ requestPath })).run(ctx);
+const supplied = new Map(
+  (domain.assets?.providedImages ?? []).map(({ path }) => [sha256File(path), path]),
 );
-process.stdout.write(`${DIR}/${client}.compile-request.yaml: ${pages.length} routes\n`);
+const kept = `${DIR}/images/${client}`;
+rmSync(kept, { recursive: true, force: true });
+mkdirSync(kept, { recursive: true });
+const images = deliveredImages(ctx.resolvedImages?.values() ?? []).map((image) => {
+  const own = supplied.get(image.sha256);
+  if (!own) throw new Error(`${image.placement}: not a picture the client supplied`);
+  return {
+    ...image,
+    absolutePath: join(root, own),
+    variants: image.variants?.map((variant) => {
+      const file = `${kept}/${basename(variant.src)}`;
+      copyFileSync(variant.absolutePath, file);
+      return { ...variant, absolutePath: join(root, file) };
+    }),
+  };
+});
+writeImages(images);
+for (const input of request.semantic_inputs)
+  if (input.path === imagesPath) input.revision = `sha256:${sha256File(imagesPath)}`;
+request.outputs = withDownloadOutputs(
+  withImageOutputs(request.outputs as Outputs, images, root),
+  domain.assets?.downloads ?? [],
+  root,
+) as Request["outputs"];
+const header = `# Written by scripts/c16/new-client-request.ts. Do not edit.\n`;
+writeFileSync(requestPath, requestText(header, refreshRequest(root, request)));
+process.stdout.write(`${requestPath}: ${pages.length} routes, ${images.length} pictures\n`);

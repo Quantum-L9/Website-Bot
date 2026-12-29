@@ -9,7 +9,7 @@
 import "../styles/global.css";
 import Mark from "../components/Mark.astro";
 import { leadCapture, presentation, shellPolicy, spec, structuredData } from "../data/site";
-import { documentClasses, favicon, navigationFit, primaryAction, socialImage, typeFaces } from "../lib/presentation";
+import { documentClasses, favicon, footerGroups, navigationFit, opensWithPicture, persistentNavAction, socialImage, typeFaces } from "../lib/presentation";
 import { canonicalUrl, footerRoutes, indexableRoutes, siteConfig } from "../lib/siteConfig";
 
 interface Props {
@@ -26,14 +26,18 @@ const { title, description, currentPath, noindex = false, notFound = false } = A
 // (src/pages/theme.css.ts), linked below: the document carries no inline style. Each shipped face is
 // preloaded here so it is in use from the first paint.
 const shipped = new Set(Object.keys(import.meta.glob("/public/fonts/*.woff2")).map((path) => path.replace(/^\/public/, "")));
-const faces = typeFaces().filter((face) => shipped.has(face.file));
+// A page that opens with a picture leaves the line to that picture: its faces load as the stylesheet asks.
+const faces = opensWithPicture(currentPath) ? [] : typeFaces().filter((face) => shipped.has(face.file));
 const nav = presentation.navigation;
 const footer = presentation.footer;
 const canonical = notFound ? undefined : canonicalUrl(currentPath);
 const icon = favicon();
 const shared = socialImage(currentPath);
 const email = leadCapture.email_action;
-const menu = indexableRoutes();
+const listed = presentation.navigation.routes;
+const menu = listed
+  ? listed.map((slug) => indexableRoutes().find((route) => route.slug === slug) ?? (() => { throw new Error(`the menu lists ${slug}, which the site does not index`); })())
+  : indexableRoutes();
 // Organization and WebSite structured data: every fact is the DomainSpec's own (business name, site
 // URL, telephone), and the contact email only when this run verified it, as the footer shows it.
 // The Organization's @id is what a Service and an office name as theirs.
@@ -62,7 +66,8 @@ const dataBlocks = [
   ...(structuredData.per_route[currentPath] ?? []),
 ].map((document) => JSON.stringify(document).replaceAll("<", "\\u003c"));
 const current = spec.routes.find((route) => route.slug === currentPath);
-const persistentAction = presentation.actions.persistent === "navigation" ? primaryAction(currentPath) : null;
+const persistentAction = persistentNavAction(currentPath);
+const groups = footerGroups(footerRoutes());
 // A bar over the first section stands in that section's tone.
 const firstTone = presentation.routes.find((route) => route.route === currentPath)?.sections[0]?.tone;
 const navClasses = [
@@ -108,7 +113,7 @@ const navClasses = [
     <nav class={navClasses.join(" ")} aria-label="Primary">
       <a class="nav-home" href="/" aria-label={spec.business_name}>
         <Mark placement="nav" prominence="compact" imageSlot tone={nav.placement === "over_hero" ? firstTone : undefined} />
-        <span class="nav-name">{spec.business_name}</span>
+        <span class={`nav-name nav-name-${presentation.visual_system.brand_mark?.name ?? "small"}${spec.business_name.length > 22 ? " nav-name-long" : ""}`}>{spec.business_name}</span>
       </a>
       <details class={`nav-narrow nav-narrow-${nav.narrow?.pattern ?? "disclosure"}`}>
         <summary>
@@ -134,9 +139,20 @@ const navClasses = [
     </nav>
     <footer class={`site-footer ${footer.tone && footer.tone !== "ground" ? `toned tone-${footer.tone} ` : ""}footer-${footer.composition.replaceAll("_", "-")} align-${footer.align ?? "start"}`}>
       <Mark placement="footer" prominence="compact" tone={footer.tone} />
+      {groups.length > 0 ? (
+        <div class="footer-groups">
+          {groups.map((group) => (
+            <div>
+              <p class="footer-group">{group.label}</p>
+              <ul>{group.routes.map((route) => <li><a href={route.slug}>{route.title}</a></li>)}</ul>
+            </div>
+          ))}
+        </div>
+      ) : (
       <ul class="footer-routes">
         {footerRoutes().map((route) => <li><a href={route.slug}>{route.title}</a></li>)}
       </ul>
+      )}
       {email && <p><a data-cta href={email.href}>{email.label}</a></p>}
       <p class="footer-name">{siteConfig.businessName}</p>
     </footer>
