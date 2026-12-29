@@ -25,6 +25,9 @@ The contact page and the sheet for the form's provider are both made from it.
        match_site_style: true
    ```
 
+   The contact route uses the `contact` component. `contact_form` is the site's own form and needs a
+   `lead_form_action`.
+
    Until the provider's forms exist, the page shows both sides and the file's `states.unbound` text.
 4. Make the forms by `setup.md`, then add `embed_urls` with the address of each. A link to
    `/contact#start-project` opens that side.

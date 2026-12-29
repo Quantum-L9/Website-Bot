@@ -158,10 +158,11 @@ function spec(contact_form: object): DomainSpec {
     client_id: "example_com",
     conversion_authority: {
       primary_action: "Start a project",
-    } as DomainSpec["conversion_authority"],
+      secondary_actions: ["Call us"],
+      cta_library: ["Start a project"],
+    },
     seo_contract: {
       ...base.seo_contract,
-      lead_form_action: undefined,
       contact_route: "/contact",
       contact_email: "hello@example.com",
       contact_form: contact_form as ContactFormSpec,
@@ -172,7 +173,11 @@ const named = (more: object = {}) => ({ provider: "cognito_forms", lead_form: ST
 const both = { start_project: `${EMBED}/1`, become_partner: `${EMBED}/2` };
 
 /** What a run publishes for the contact page. The provider's answer is a stub; nothing is sent. */
-async function published(domainSpec: DomainSpec) {
+async function published(given: DomainSpec) {
+  const domainSpec = {
+    ...given,
+    seo_contract: { ...given.seo_contract, lead_form_action: undefined },
+  };
   const ctx = {
     buildId: "t",
     clientId: domainSpec.client_id,
@@ -253,7 +258,7 @@ test("the DomainSpec check refuses a file named wrongly or paths given twice", (
       return String(error);
     }
   };
-  assert.doesNotMatch(problems(named({ embed_urls: both })), /contact_form/);
+  assert.equal(problems(named({ embed_urls: both })), "");
   assert.match(problems(named({ lead_form: "../x.yaml" })), /must be the path of a YAML file/);
   assert.match(problems(named({ paths: [] })), /leave paths and embed_url out/);
   assert.match(
