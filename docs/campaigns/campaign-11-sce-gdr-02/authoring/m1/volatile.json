@@ -32,86 +32,86 @@
   "command_durations_ms": [
     {
       "command": "npm ci --no-audit --no-fund --ignore-scripts",
-      "duration_ms": 6440
+      "duration_ms": 4494
     },
     {
       "command": "npx --no-install astro build",
-      "duration_ms": 1437
+      "duration_ms": 1112
     }
   ],
   "lab_vitals_timings": [
     {
       "route": "/",
       "viewport": "desktop",
-      "lcp_ms": 216,
-      "dom_content_loaded_ms": 17.5,
-      "load_ms": 33.70000000001164
+      "lcp_ms": 132,
+      "dom_content_loaded_ms": 12.10000000000582,
+      "load_ms": 23.30000000000291
     },
     {
       "route": "/crm-transformation",
       "viewport": "desktop",
-      "lcp_ms": 104,
-      "dom_content_loaded_ms": 14.399999999965075,
-      "load_ms": 32.29999999998836
+      "lcp_ms": 72,
+      "dom_content_loaded_ms": 9,
+      "load_ms": 18.89999999999418
     },
     {
       "route": "/revops",
       "viewport": "desktop",
-      "lcp_ms": 100,
-      "dom_content_loaded_ms": 23.399999999965075,
-      "load_ms": 52.5
+      "lcp_ms": 64,
+      "dom_content_loaded_ms": 9.200000000011642,
+      "load_ms": 18.70000000001164
     },
     {
       "route": "/how-it-works",
       "viewport": "desktop",
-      "lcp_ms": 140,
-      "dom_content_loaded_ms": 17.599999999976717,
-      "load_ms": 32.79999999998836
+      "lcp_ms": 72,
+      "dom_content_loaded_ms": 22.69999999999709,
+      "load_ms": 29.29999999998836
     },
     {
       "route": "/contact",
       "viewport": "desktop",
-      "lcp_ms": 96,
-      "dom_content_loaded_ms": 13.299999999988358,
-      "load_ms": 28
+      "lcp_ms": 68,
+      "dom_content_loaded_ms": 9.099999999991269,
+      "load_ms": 18.79999999998836
     },
     {
       "route": "/",
       "viewport": "mobile",
-      "lcp_ms": 72,
-      "dom_content_loaded_ms": 13.5,
-      "load_ms": 27.5
+      "lcp_ms": 52,
+      "dom_content_loaded_ms": 9.60000000000582,
+      "load_ms": 18.69999999999709
     },
     {
       "route": "/crm-transformation",
       "viewport": "mobile",
-      "lcp_ms": 104,
-      "dom_content_loaded_ms": 16.600000000034925,
-      "load_ms": 30.70000000001164
+      "lcp_ms": 44,
+      "dom_content_loaded_ms": 9.5,
+      "load_ms": 18.40000000000873
     },
     {
       "route": "/revops",
       "viewport": "mobile",
-      "lcp_ms": 68,
-      "dom_content_loaded_ms": 15.900000000023283,
-      "load_ms": 28.5
+      "lcp_ms": 40,
+      "dom_content_loaded_ms": 9.799999999988358,
+      "load_ms": 27.39999999999418
     },
     {
       "route": "/how-it-works",
       "viewport": "mobile",
-      "lcp_ms": 80,
-      "dom_content_loaded_ms": 20.699999999953434,
-      "load_ms": 39.399999999965075
+      "lcp_ms": 56,
+      "dom_content_loaded_ms": 9.39999999999418,
+      "load_ms": 18.39999999999418
     },
     {
       "route": "/contact",
       "viewport": "mobile",
-      "lcp_ms": 64,
-      "dom_content_loaded_ms": 15.400000000023283,
-      "load_ms": 29.20000000001164
+      "lcp_ms": 40,
+      "dom_content_loaded_ms": 8.299999999988358,
+      "load_ms": 16.29999999998836
     }
   ],
-  "rendered_at": "2026-12-29T19:47:14.154Z",
+  "rendered_at": "2026-12-29T19:56:11.274Z",
   "motion_measurements": [
     {
       "route": "/",
@@ -214,10 +214,10 @@
       }
     }
   ],
-  "started_at": "2026-12-29T19:46:56.129Z",
-  "finished_at": "2026-12-29T19:47:47.164Z",
+  "started_at": "2026-12-29T19:55:58.310Z",
+  "finished_at": "2026-12-29T19:56:38.245Z",
   "revision": {
-    "commit": "29f2d5314ede86d1b712a8fa7a5941a013e90eae",
+    "commit": "4907f3e2f599df2f169a6eb7d425210be7eb8e62",
     "dirty_inputs": []
   }
 }
