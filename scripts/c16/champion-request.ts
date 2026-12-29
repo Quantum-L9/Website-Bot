@@ -99,10 +99,9 @@ if (digest(judgedText) !== judgedImages)
     `the delivered images are ${digest(judgedText)}, the judged ones ${judgedImages}`,
   );
 writeFileSync(IMAGES, text);
-Object.assign(inputOf(request, "website-bot.delivered-images"), {
-  path: IMAGES,
-  revision: digest(text),
-});
+const delivered = inputOf(request, "website-bot.delivered-images");
+delivered.path = IMAGES;
+delivered.revision = digest(text);
 const content = inputOf(request, "seo-bot.structured-content-package");
 content.revision = `sha256:${sha256File(content.path)}`;
 request.outputs = withImageOutputs(

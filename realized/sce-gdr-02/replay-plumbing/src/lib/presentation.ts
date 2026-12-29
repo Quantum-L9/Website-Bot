@@ -77,7 +77,7 @@ export function themeVariables(): Record<string, string> {
   vars["weight-display"] = pick(SCALE.weight, vs.type.weight?.display, "bold");
   vars["weight-statement"] = pick(SCALE.weight, vs.type.weight?.statement, "regular");
   vars["mark-ground"] = vs.palette.scheme === "light" ? roles.text : roles.ground;
-  Object.assign(vars, pageColours(roles, vs.palette.scheme));
+  for (const [name, value] of Object.entries(pageColours(roles, vs.palette.scheme))) vars[name] = value;
   vars.gutter = pick(SCALE.gutter, vs.space?.gutter, "normal");
   vars["content-width"] = pick(SCALE.width, vs.space?.content_width, "normal");
   vars.radius = pick(SCALE.radius, vs.surfaces?.radius, "soft");

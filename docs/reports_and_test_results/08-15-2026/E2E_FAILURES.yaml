@@ -26,7 +26,7 @@ failures:
     affected_contract: package.json lint script; CI l9-lint-test.yml
     reproducibility: deterministic
     severity: MEDIUM
-    evidence: e2e-safehaven/evidence/biome-lint-baseline.txt, biome-lint-full.txt
+    evidence: e2e-safehaven/evidence/biome-lint-baseline.txt, biome-lint-full.txt (removed 2026-12-29, kept in git at 2a5bf377)
     remediation_status: >
       PARTIALLY_FIXED — biome.json now excludes .cursor-commands/.cursor/.claude/
       .vscode/build trees (checked files 1667 -> 290; errors 957 -> 463). Remaining

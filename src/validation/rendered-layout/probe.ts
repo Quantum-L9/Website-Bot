@@ -471,10 +471,10 @@ export async function measureLayout(
             waitUntil: "load",
             timeout: 45_000,
           });
-          const measured = await measurePageLayout(page);
+          let measured = await measurePageLayout(page);
           // Once per page: these screens do not depend on the viewport the page was opened at.
           if (viewport === viewports.at(-1)) {
-            Object.assign(measured, await measureOverruns(page));
+            measured = { ...measured, ...(await measureOverruns(page)) };
             await page.setViewportSize({ width: viewport.width, height: viewport.height });
           }
           models.push({
