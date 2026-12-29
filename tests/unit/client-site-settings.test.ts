@@ -18,7 +18,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
-import { downloadFindings } from "../../src/build-sandbox/postvalidate.js";
+import { downloadFindings, postvalidateDist } from "../../src/build-sandbox/postvalidate.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 import { leadCaptureDocument } from "../../src/realization/leadCapture.js";
@@ -208,6 +208,24 @@ test("a built site may hold a plain PDF in downloads/, and no other kind", () =>
     rule("downloads/a.pdf", "%PDF-1.4 /AFRelationship /C2PA_Manifest /Type/EmbeddedFile"),
     [],
   );
+});
+
+test("the check of a built site reads each PDF it holds", () => {
+  const distDir = mkdtempSync(join(tmpdir(), "dist-pdf-"));
+  try {
+    mkdirSync(join(distDir, "downloads"));
+    writeFileSync(join(distDir, "downloads/a.pdf"), "%PDF-1.4 text");
+    const rules = () =>
+      postvalidateDist({ distDir, siteOrigin: "https://example.com" }).findings.map(
+        (finding) => `${finding.file} ${finding.rule}`,
+      );
+    assert.deepEqual(rules(), []);
+    writeFileSync(join(distDir, "downloads/a.pdf"), "%PDF-1.4 /JavaScript (x)");
+    writeFileSync(join(distDir, "b.pdf"), "%PDF-1.4 text");
+    assert.deepEqual(rules(), ["b.pdf extension", "downloads/a.pdf download-active-content"]);
+  } finally {
+    rmSync(distDir, { recursive: true, force: true });
+  }
 });
 
 test("the presentation contract knows the settings", () => {

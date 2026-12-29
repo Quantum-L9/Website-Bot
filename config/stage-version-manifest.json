@@ -589,6 +589,11 @@
           "version": "2.23.0",
           "fingerprint": "sha256:b1833fa0c3bee31481967cb5533e17b0ac93a63d78752a2ccef5d6f1c3860819",
           "output_unchanged": "only a DomainSpec or presentation that uses one of the new optional settings gets a different result; without them the output is unchanged"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:ef668fac2f3be39277afd71f121674eb3723b01d06af50e61a0f94e221b166d3",
+          "output_unchanged": "only a DomainSpec or presentation that uses one of the new optional settings gets a different result; without them the output is unchanged"
         }
       ]
     },
@@ -3695,6 +3700,11 @@
           "version": "5.2.0",
           "fingerprint": "sha256:0ea379ff8421936ccca7daf82101112ec6fe397e89b4292c899c38441b26f444",
           "output_unchanged": "the output check also admits a client's pinned PDF under downloads/; a site without downloads is checked as before"
+        },
+        {
+          "version": "5.2.0",
+          "fingerprint": "sha256:cd63f2f25a5e33ea834bfcc5557ae1b34f5f8660451f368be4c8d31040dcb532",
+          "output_unchanged": "the output check admits a client's pinned PDF under downloads/ and reads it through one descriptor; a site without downloads is checked as before"
         }
       ]
     },

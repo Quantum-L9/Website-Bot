@@ -29,7 +29,15 @@
 // Scanning is linear over the markup; no regular expression here runs over
 // unbounded attacker-controlled spans with nested quantifiers.
 
-import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
+import {
+  closeSync,
+  constants,
+  existsSync,
+  lstatSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+} from "node:fs";
 import { extname, join, relative } from "node:path";
 import { parseAttributes } from "../discoverability/html.js";
 import { HASHED_ASSET_SOURCE, vercelHeaderRules } from "./shell-policy.js";
@@ -205,6 +213,16 @@ export function downloadFindings(file: string, bytes: Buffer): PostvalidateFindi
     : [];
 }
 
+/** A file's bytes through one descriptor, refused where its name has become a symbolic link. */
+function regularBytes(path: string): Buffer {
+  const descriptor = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    return readFileSync(descriptor);
+  } finally {
+    closeSync(descriptor);
+  }
+}
+
 function walkDist(
   distDir: string,
   findings: PostvalidateFinding[],
@@ -228,9 +246,9 @@ function walkDist(
         findings.push({ file, rule: "file-type", detail: "special file in dist" });
         continue;
       }
-      if (extname(name).toLowerCase() === ".pdf")
-        findings.push(...downloadFindings(file, readFileSync(absolute)));
-      else if (!DIST_EXTENSIONS.has(extname(name).toLowerCase()))
+      const extension = extname(name).toLowerCase();
+      // A PDF is judged by its bytes, where the walked files are read.
+      if (extension !== ".pdf" && !DIST_EXTENSIONS.has(extension))
         findings.push({ file, rule: "extension", detail: extname(name) || "(none)" });
       files.push(file);
       bytes += stat.size;
@@ -371,6 +389,8 @@ export function postvalidateDist(options: PostvalidateOptions): PostvalidateRepo
   const { files, bytes } = walkDist(distDir, findings);
   for (const file of files) {
     const extension = extname(file).toLowerCase();
+    if (extension === ".pdf")
+      findings.push(...downloadFindings(file, regularBytes(join(distDir, file))));
     if (!TEXT_EXTENSIONS.has(extension)) continue;
     const text = readFileSync(join(distDir, file), "utf8");
     findings.push(...externalReferenceFindings(file, text, allowed));
