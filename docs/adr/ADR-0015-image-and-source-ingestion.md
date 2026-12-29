@@ -104,6 +104,18 @@ T08 in the same way.
   the screen. So the phone is still sent the original. Correcting that is a change to the template
   every client shares, and is not made here.
 
+## Amendment (2026-12-29) — a phone is told the width a backdrop is drawn at
+The 2026-12-27 amendment left the opening photo's `sizes` open. The shared template now states, below
+52rem, the box the stylesheet draws a backdrop in: above the copy, or the band under copy that opens
+its section. A backdrop behind its copy keeps the allowance of a full screen, because its height
+follows the copy. `tests/unit/c15-responsive-images.test.ts` measures both boxes in a browser.
+- **Measured on the Scrap Management champion**, one run under ADR-0025's conditions. Home went from
+  896 to 434 KB and from 6.1 to 3.4 s. The other two pages that open with a photo went from 694 to
+  645 KB and from 712 to 641 KB, and from 5.0 to 4.7 s and from 5.1 to 4.7 s.
+- **All three still breach 1.8 s, and two still breach 512 KB.** The browser now picks the right
+  copy; what is left is the weight of the chosen photos and the two fonts preloaded ahead of them.
+  No budget was changed.
+
 ## Consequences
 - Image work cannot block a text-only factory run.
 - Stages must not import provider SDKs; they call `ImageGenerator`.

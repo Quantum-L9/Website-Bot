@@ -196,9 +196,13 @@ export function sectionClasses(declared: PresentationSection, pictureDelivered =
     section.image?.overlap === "previous" ? "picture-overlaps" : "",
     section.image?.treatment === "backdrop" ? `backdrop-narrow-${section.image.narrow ?? "stack"}` : "",
     section.image ? `has-picture-${section.image.treatment.replaceAll("_", "-")}` : "",
-    section.image?.treatment === "backdrop" && ["stack", "overlay"].includes(a.layout) && !["numerals", "ruled"].includes(section.list_style ?? "") ? "backdrop-opens" : "",
+    backdropOpens(section) ? "backdrop-opens" : "",
   ].filter(Boolean);
 }
+
+/** Whether a backdrop's section opens with its copy, which decides where a phone draws the picture. */
+export const backdropOpens = (section: PresentationSection): boolean =>
+  section.image?.treatment === "backdrop" && ["stack", "overlay"].includes(section.arrangement.layout) && !["numerals", "ruled"].includes(section.list_style ?? "");
 
 /**
  * The delivered image for a section's declared role. Placements follow the image plan's keys:
@@ -261,9 +265,11 @@ const COLUMN_LAYOUTS = ["split", "pair", "sequence"];
  * advertised about a quarter wider than it is drawn, which can cost a desktop one rendition step and
  * costs a phone nothing. Everything else, and every picture below the breakpoint, is advertised at
  * the viewport width.
+ *
+ * A backdrop's `layout` is given only where its section opens with the copy (backdropOpens).
  */
 export function pictureSizes(
-  image: { treatment: string; aspect?: string; narrow_aspect?: string; edge?: string },
+  image: { treatment: string; aspect?: string; narrow_aspect?: string; narrow?: string; edge?: string },
   file: { width: number; height: number },
   layout?: string,
 ): string {
@@ -276,7 +282,20 @@ export function pictureSizes(
   const narrow = enlarged(image.narrow_aspect ?? image.aspect, "100vw");
   const { treatment } = image;
   // A backdrop covers the section, whose height follows its copy: this allows for a screen of it.
-  if (treatment === "backdrop") return `max(100vw, ${Number(((file.width / file.height) * 100).toFixed(2))}vh)`;
+  if (treatment === "backdrop") {
+    const ratio = file.width / file.height;
+    const screen = `max(100vw, ${Number((ratio * 100).toFixed(2))}vh)`;
+    // Below 52rem global.css draws it in a box of its own: above the copy, 4:3 unless a narrow aspect
+    // says otherwise, or as a band of clamp(14rem, 38svh, 22rem) under copy that opens the section.
+    if (image.narrow === "cover") {
+      if (!layout) return screen;
+      const times = Number(ratio.toFixed(3));
+      return `(max-width: 52rem) max(100vw, calc(${times} * clamp(${pageRem(14)}, 38vh, ${pageRem(22)}))), ${screen}`;
+    }
+    const factor = Number((ratio / (4 / 3)).toFixed(3));
+    const box = image.narrow_aspect ? enlarged(image.narrow_aspect, "100vw") : factor > 1 ? `calc(100vw * ${factor})` : "100vw";
+    return `(max-width: 52rem) ${box}, ${screen}`;
+  }
   if (treatment === "inset") return `(min-width: ${pageRem(44)}) ${enlarged(image.aspect, pageRem(44))}, ${narrow}`;
   // A picture that bleeds is as tall as its section, so a landscape one is drawn wider than its half.
   if (image.edge === "bleed") return `(min-width: 52.0625rem) max(66vw, ${Number(((file.width / file.height) * 90).toFixed(2))}vh), ${narrow}`;

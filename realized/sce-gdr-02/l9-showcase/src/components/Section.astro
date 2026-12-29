@@ -8,6 +8,7 @@
 // a route also honours the route's fold: each fold entry renders first, marked data-fold-entry and
 // placed above any later block, so the first viewport shows it (presentation-spec routes[].fold).
 import {
+  backdropOpens,
   blockRole,
   declaredLede,
   drawnList,
@@ -115,7 +116,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
   {scene && SceneComponent && <SceneComponent scene={scene} route={route} sectionIds={sectionIds} />}
   {semantics.mark && semantics.mark.placement !== "footer" && !splitParts && <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} tone={semantics.tone} />}
   {!semantics.mark && inFold("mark") && <Mark placement="fold" prominence="prominent" fold tone={semantics.tone} />}
-  {picture?.treatment === "backdrop" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
+  {picture?.treatment === "backdrop" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} layout={backdropOpens(semantics) ? semantics.arrangement.layout : undefined} />}
   {picture?.treatment === "full_bleed" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
   <div class="section-body">
     <div class="copy">
