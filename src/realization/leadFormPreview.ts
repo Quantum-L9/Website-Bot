@@ -21,11 +21,16 @@ const escapeHtml = (text: string): string =>
 
 const e = escapeHtml;
 
+/** The mark of an optional question; none where its own label already ends in "(optional)". */
+const optionalMark = (field: LeadFormField): string =>
+  field.required || /\(optional\)\s*$/i.test(field.label)
+    ? ""
+    : ' <span class="optional">Optional</span>';
+
 /** One question. `scope` keeps ids apart: a question without a path stands once in every panel. */
 function control(field: LeadFormField, scope: string): string {
   const id = `${scope}-${field.id}`;
-  const optional = field.required ? "" : ' <span class="optional">Optional</span>';
-  const label = `<span data-label>${e(field.label)}</span>${optional}`;
+  const label = `<span data-label>${e(field.label)}</span>${optionalMark(field)}`;
   const help = field.help ? `<small id="${id}-help">${e(field.help)}</small>` : "";
   const described = `aria-describedby="${field.help ? `${id}-help ` : ""}${id}-error"`;
   const error = `<p class="error" id="${id}-error" hidden></p>`;
@@ -84,7 +89,7 @@ function panel(form: LeadForm, index: number): string {
     .filter((field) => !field.under)
     .map((field) =>
       field.control === "toggle"
-        ? `<details class="field toggle"><summary>${e(field.label)} <span class="optional">Optional</span>${field.help ? `<small>${e(field.help)}</small>` : ""}</summary>${fields
+        ? `<details class="field toggle"><summary>${e(field.label)}${optionalMark(field)}${field.help ? `<small>${e(field.help)}</small>` : ""}</summary>${fields
             .filter((inner) => inner.under === field.id)
             .map((inner) => control(inner, scope))
             .join("")}</details>`

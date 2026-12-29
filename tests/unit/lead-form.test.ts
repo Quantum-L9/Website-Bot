@@ -287,6 +287,14 @@ test("the setup sheet and the requests carry every question, condition and word 
   assert.doesNotMatch(setupPrompt(form, partner), /Photos of the site/);
 });
 
+test("the review page marks an optional question once", () => {
+  const form = starter();
+  const marks = () => leadFormPreview(form).match(/optional/gi)?.length;
+  const before = marks();
+  field(form, "plan_file").label = "Upload the plan (optional)";
+  assert.equal(marks(), (before ?? 0) - 1, "the label's own word takes the place of the mark");
+});
+
 test("the review page holds the file's words as text and loads nothing", () => {
   const form = starter();
   field(form, "company_name").label = "<script>alert(1)</script>";
