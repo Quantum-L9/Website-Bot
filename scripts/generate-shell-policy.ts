@@ -18,8 +18,11 @@ import {
 import { committedContext } from "./generate-lead-capture.js";
 
 /** The committed policy of a DomainSpec envelope: no analytics, shape-verified actions only. */
-export async function committedShellPolicy(envelopePath: string): Promise<ShellPolicyDocument> {
-  return shellPolicyDocument(await committedContext(envelopePath), {});
+export async function committedShellPolicy(
+  envelopePath: string,
+  verifyForm = false,
+): Promise<ShellPolicyDocument> {
+  return shellPolicyDocument(await committedContext(envelopePath, verifyForm), {});
 }
 
 export const shellPolicyText = (document: ShellPolicyDocument) =>
@@ -27,11 +30,18 @@ export const shellPolicyText = (document: ShellPolicyDocument) =>
 
 async function main(): Promise<void> {
   const { values } = parseArgs({
-    options: { spec: { type: "string" }, out: { type: "string" }, check: { type: "boolean" } },
+    options: {
+      spec: { type: "string" },
+      out: { type: "string" },
+      check: { type: "boolean" },
+      "verify-form": { type: "boolean" },
+    },
   });
   if (!values.spec || !values.out)
     throw new Error("usage: --spec <envelope> --out <json> [--check]");
-  const text = shellPolicyText(await committedShellPolicy(resolve(values.spec)));
+  const text = shellPolicyText(
+    await committedShellPolicy(resolve(values.spec), values["verify-form"]),
+  );
   if (values.check) {
     if (readFileSync(resolve(values.out), "utf-8") !== text)
       throw new Error(`${values.out} is stale; regenerate it`);

@@ -44,6 +44,7 @@ export const SHELL_OUTPUTS = [
   { path: "src/components/ContextualText.astro", after: "src/components/RelatedLinks.astro" },
   { path: "src/components/ListItem.astro", after: "src/components/ContextualText.astro" },
   { path: "src/pages/404.astro", after: "src/pages/robots.txt.ts" },
+  { path: "src/pages/form-style.js.ts", after: "src/pages/theme.css.ts" },
   { path: "src/components/Network.astro", after: "src/components/Figure.astro" },
   { path: "src/lib/tones.ts", after: "src/lib/presentation.ts" },
   {

@@ -150,9 +150,13 @@ function leadsNowhere(
 ): boolean {
   const part = ownPageFragment(href, path, siteUrl);
   if (part === null || part === "main") return false;
-  const embedded = lead.contact_action?.kind === "embedded_form" ? lead.contact_action.route : null;
+  const contact = lead.contact_action;
+  const embedded =
+    contact?.kind === "embedded_form" || lead.pending_inquiry ? (contact?.route ?? null) : null;
   const formRoute = lead.form_action ? lead.form_route : embedded;
-  return part !== LEAD_FORM_ANCHOR || formRoute !== path;
+  const paths = lead.pending_inquiry?.paths ?? contact?.paths ?? [];
+  const forms = [LEAD_FORM_ANCHOR, ...paths.map((form) => form.id)];
+  return !forms.includes(part) || formRoute !== path;
 }
 
 /**
@@ -169,7 +173,9 @@ function pageContent(
   return presented.flatMap((unit) => {
     const placed = (unit.content ?? []).flatMap((id) => byId.get(id) ?? []);
     const cta = placed.find((section) => section.cta)?.cta;
-    const secondary = unit.actions === "secondary" || unit.actions === "primary_and_secondary";
+    const secondary = ["secondary", "primary_and_secondary", "section_primary"].includes(
+      unit.actions ?? "",
+    );
     return texts(
       ...placed.flatMap((section) => [section.heading, section.subheading, ...blockTexts(section)]),
       // The shell shows no call to action that only leads to the page it would stand on.
@@ -193,6 +199,14 @@ function specTexts(spec: DomainSpec): string[] {
     spec.seo_contract?.phone,
     spec.seo_contract?.contact_email,
     spec.conversion_authority?.primary_action,
+    spec.conversion_authority?.contact_label,
+    ...(spec.footer_groups ?? []).map((group) => group.label),
+    spec.seo_contract?.contact_form?.unbound_note,
+    ...(spec.seo_contract?.contact_form?.paths ?? []).flatMap((path) => [
+      path.label,
+      path.heading,
+      path.intro,
+    ]),
   );
 }
 

@@ -106,7 +106,8 @@
         "Conceptual illustration",
         "fictional illustrative example",
         "About the illustration",
-        "Questions"
+        "Questions",
+        "On this page"
       ]
     },
     "visual_system": {
@@ -138,6 +139,10 @@
               "enum": ["two_level", "three_level"]
             },
             "rule_tone": { "$ref": "#/$defs/palette_role" },
+            "rule_strength": {
+              "description": "quiet: rules are drawn at a quarter of their tone, the strength they have on a coloured section. Full strength when absent.",
+              "enum": ["quiet"]
+            },
             "focus_tone": { "$ref": "#/$defs/palette_role" }
           }
         },
@@ -179,6 +184,14 @@
             },
             "eyebrow_case": { "enum": ["as_written", "uppercase"] },
             "balanced_headings": { "type": "boolean" },
+            "loading": {
+              "description": "faces_first: the typefaces are preloaded, and a late one is not swapped in. picture_first: a page that opens with a picture loads it ahead of them, and they are swapped in when they arrive.",
+              "enum": ["faces_first", "picture_first"]
+            },
+            "figures": {
+              "description": "tabular: every digit is as wide as the next, so weights and dates line up in a list.",
+              "enum": ["proportional", "tabular"]
+            },
             "weight": {
               "description": "How heavy headings are set, by type role; the face's own variable range.",
               "type": "object",
@@ -206,7 +219,10 @@
           "required": ["separator", "radius"],
           "properties": {
             "separator": { "enum": ["none", "hairline"] },
-            "radius": { "enum": ["square", "soft", "round"] }
+            "radius": {
+              "enum": ["square", "soft", "round", "graded"],
+              "description": "graded: small corners on fields, medium on panels, large on pictures. What runs to the edge of the screen stays square."
+            }
           }
         },
         "brand_mark": {
@@ -218,6 +234,10 @@
             "ground": {
               "description": "Treatment every placement must apply because of the asset itself; aperture keeps an opaque black asset ground from showing an edge; paper is for a logo drawn on white: its white is lost on a light page and is a small plate on a dark one; ink is for a logo drawn on black: its black is lost on a dark page and is a small plate on a light one.",
               "enum": ["none", "aperture", "paper", "ink"]
+            },
+            "name": {
+              "description": "How large the business name stands beside the mark in the navigation. small: at the size of the page's text. matched: as tall as the mark, and smaller only where the screen is too narrow for it.",
+              "enum": ["small", "matched"]
             }
           }
         },
@@ -271,12 +291,20 @@
       "required": ["placement", "material", "active_state", "progress_indicator", "narrow"],
       "properties": {
         "placement": {
-          "enum": ["top_bar", "low_dock", "over_hero"],
-          "description": "over_hero: a clear bar on the first section of the page, in that section's tone; it does not follow the scroll."
+          "enum": ["top_bar", "low_dock", "over_hero", "floating_bar"],
+          "description": "over_hero: a clear bar on the first section of the page, in that section's tone; it does not follow the scroll. floating_bar: a rounded bar inset from the edges of the screen that stays in view; its action gives way to the menu on a phone."
         },
         "material": { "enum": ["solid", "glass"] },
         "active_state": { "enum": ["underline", "pill", "pill_and_glyph"] },
         "progress_indicator": { "type": "boolean" },
+        "routes": {
+          "description": "The routes the menu lists, in this order. Every indexable route when absent. The footer lists them all either way.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 9,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/route_slug" }
+        },
         "narrow": {
           "type": "object",
           "additionalProperties": false,
@@ -309,6 +337,10 @@
       "properties": {
         "primary": { "enum": ["filled", "luminous"] },
         "secondary": { "enum": ["outline", "text_link"] },
+        "shape": {
+          "description": "The corners of a button. square: cut like the rest of a page whose radius is square.",
+          "enum": ["pill", "square"]
+        },
         "persistent": {
           "description": "Where the primary action stays visible on every route.",
           "enum": ["none", "navigation"]
@@ -321,6 +353,14 @@
       "required": ["route", "fold", "sections"],
       "properties": {
         "route": { "$ref": "#/$defs/route_slug" },
+        "page_index": {
+          "description": "A menu of the page's own parts beside its body on a wide screen, for a page a visitor consults. Each entry is a content section the route places, or 'faqs', shown under its own heading. The sections between the opening and a closing invitation then share one reading column.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/section_id" }
+        },
         "fold": {
           "description": "What must be fully visible in the first viewport, above any navigation, at every governed viewport.",
           "type": "array",
@@ -345,7 +385,7 @@
         "content": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 6,
+          "maxItems": 12,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/section_id" }
         },
@@ -374,7 +414,10 @@
         "separator": { "enum": ["none", "hairline"] },
         "ground": { "$ref": "#/$defs/ground" },
         "mark": { "$ref": "#/$defs/mark" },
-        "actions": { "enum": ["none", "primary", "primary_and_secondary", "secondary"] },
+        "actions": {
+          "description": "primary: the site's own first action. secondary: the call to action of the section's content, set second. section_primary: that call to action set first, for a page whose visitor comes for something else.",
+          "enum": ["none", "primary", "primary_and_secondary", "secondary", "section_primary"]
+        },
         "list_style": {
           "enum": [
             "plain",
@@ -417,8 +460,20 @@
       "required": ["layout", "align"],
       "properties": {
         "layout": {
-          "description": "stack: one column. split: two columns. pair: two equal-rank sections side by side. sequence: steps in order. spine: steps down a vertical line. lane: each section is a ruled row, its heading beside its copy. overlay: copy over a full-bleed figure. columns: equal-rank sections in as many columns as fit.",
-          "enum": ["stack", "split", "pair", "sequence", "spine", "lane", "overlay", "columns"]
+          "description": "stack: one column. split: two columns. pair: two equal-rank sections side by side. sequence: steps in order. spine: steps down a vertical line. lane: each section is a ruled row, its heading beside its copy. overlay: copy over a full-bleed figure. columns: equal-rank sections in as many columns as fit. masthead: an opening with its heading and action on one side and its list as a compact index on the other. matrix: a table; the first section heads it, each one after it is a row, and the names of its \"Name: text\" items are the columns. journey: the first section opens it, the next ones are the stages under the scenes of a strip picture (image.scenes), and any after them close it.",
+          "enum": [
+            "stack",
+            "split",
+            "pair",
+            "sequence",
+            "spine",
+            "lane",
+            "overlay",
+            "columns",
+            "masthead",
+            "matrix",
+            "journey"
+          ]
         },
         "align": {
           "enum": ["start", "center", "end"],
@@ -601,11 +656,22 @@
         },
         "treatment": {
           "description": "inset: within the copy column. beside: the second column of a split. full_bleed: from one edge of the screen to the other. backdrop: behind the section's copy, under a scrim that keeps the copy readable whatever the picture shows.",
-          "enum": ["inset", "beside", "full_bleed", "backdrop"]
+          "enum": ["inset", "beside", "full_bleed", "backdrop", "strip"]
+        },
+        "scenes_picture": {
+          "description": "strip: the id of a second supplied picture with the same scenes, which a narrow screen cuts them from. For a strip whose drawing joins one scene to the next.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "scenes": {
+          "description": "strip: how many equal scenes stand side by side in the picture. A narrow screen shows each scene with its own stage, without the foot of the picture.",
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 8
         },
         "narrow": {
-          "enum": ["stack", "hide", "cover"],
-          "description": "On a phone. stack: in the flow, above or below the copy. hide: not shown. cover: a backdrop stays behind the copy."
+          "enum": ["stack", "hide", "cover", "after_heading"],
+          "description": "On a phone. stack: in the flow, above or below the copy. after_heading: a picture beside the copy stands between its heading and its text. hide: not shown. cover: a backdrop stays behind the copy."
         },
         "aspect": { "$ref": "#/$defs/aspect" },
         "narrow_aspect": { "$ref": "#/$defs/aspect" },
@@ -620,6 +686,14 @@
         "overlap": {
           "description": "previous: the picture rises into the foot of the section before it, which keeps room for it. A full_bleed one keeps the gutter then, so both sections show beside it. Not on a route's first section.",
           "enum": ["none", "previous"]
+        },
+        "frame": {
+          "description": "exhibit: the picture is mounted on a mat with a thin border, for a document shown as evidence.",
+          "enum": ["none", "exhibit"]
+        },
+        "open": {
+          "description": "full_size: the picture is a link to its own full-size file, for a document a visitor wants to read.",
+          "enum": ["none", "full_size"]
         },
         "motif": {
           "description": "What a generated picture is of. It illustrates, and never claims: no people, premises, products or finished work. A supplied picture ignores it.",

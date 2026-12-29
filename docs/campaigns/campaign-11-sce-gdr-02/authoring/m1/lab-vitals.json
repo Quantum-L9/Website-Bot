@@ -8,8 +8,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:2c34ea977297087dc1fde9ba5d68dd0297c4ba38e6919fccf974cce47d65439b",
-      "files": 44
+      "sha256": "sha256:0e8c44ba045be17b91f33463729d7549b21e33dc50bc448dc85bbd006cd74482",
+      "files": 45
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -25,14 +25,14 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:18afeabb66d61e95f36650a14ddd30e7f972822b384d0dace6c24240178b7524",
+    "sha256": "sha256:7455f5b86c0d9caa4db3deda9155ce4be7c482b0ae9786f929db30d5e70f8dcf",
     "files": 21
   },
   "kind": "lab",
   "note": "Lab measurement in headless Chromium against a loopback server. Not field data; no threshold decides pass.",
   "timings": "lcp_ms, dom_content_loaded_ms, load_ms are measured per run and recorded in volatile.json, not here",
   "conditions": {
-    "browser": "chromium 160.0.8195.19",
+    "browser": "chromium 159.0.8154.112",
     "network": "loopback only, no throttling",
     "cpu_throttling": "none",
     "settle_ms_after_load": 1000,
@@ -55,70 +55,70 @@
       "route": "/",
       "viewport": "desktop",
       "lcp_element": "span",
-      "lcp_size": 216258,
+      "lcp_size": 215859,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 250395,
+      "transfer_bytes": 264381,
       "status": "RECORDED"
     },
     {
       "route": "/crm-transformation",
       "viewport": "desktop",
       "lcp_element": "h1",
-      "lcp_size": 213712,
+      "lcp_size": 215192,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 220773,
+      "transfer_bytes": 234759,
       "status": "RECORDED"
     },
     {
       "route": "/revops",
       "viewport": "desktop",
       "lcp_element": "p",
-      "lcp_size": 80520,
+      "lcp_size": 85800,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 204805,
+      "transfer_bytes": 218791,
       "status": "RECORDED"
     },
     {
       "route": "/how-it-works",
       "viewport": "desktop",
       "lcp_element": "h1",
-      "lcp_size": 50960,
+      "lcp_size": 50648,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 221529,
+      "transfer_bytes": 235515,
       "status": "RECORDED"
     },
     {
       "route": "/contact",
       "viewport": "desktop",
       "lcp_element": "p",
-      "lcp_size": 55930,
+      "lcp_size": 55648,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 215652,
+      "transfer_bytes": 229638,
       "status": "RECORDED"
     },
     {
       "route": "/",
       "viewport": "mobile",
       "lcp_element": "p",
-      "lcp_size": 88400,
+      "lcp_size": 87360,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 223511,
+      "transfer_bytes": 237497,
       "status": "RECORDED"
     },
     {
       "route": "/crm-transformation",
       "viewport": "mobile",
       "lcp_element": "h1",
-      "lcp_size": 93100,
+      "lcp_size": 93345,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 204693,
+      "transfer_bytes": 218679,
       "status": "RECORDED"
     },
     {
@@ -128,17 +128,17 @@
       "lcp_size": 79692,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 204805,
+      "transfer_bytes": 218791,
       "status": "RECORDED"
     },
     {
       "route": "/how-it-works",
       "viewport": "mobile",
       "lcp_element": "p",
-      "lcp_size": 48440,
+      "lcp_size": 47600,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 205449,
+      "transfer_bytes": 219435,
       "status": "RECORDED"
     },
     {
@@ -148,7 +148,7 @@
       "lcp_size": 48504,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 199572,
+      "transfer_bytes": 213558,
       "status": "RECORDED"
     }
   ]

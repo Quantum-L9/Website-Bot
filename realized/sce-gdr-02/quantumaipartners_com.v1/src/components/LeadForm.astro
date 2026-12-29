@@ -11,7 +11,7 @@
 // is rendered: the section offers the verified email, or says inquiries are not enabled, and offers
 // the phone when the spec has one, never a submit that reaches nobody.
 import { leadCapture, presentation, spec } from "../data/site";
-import { embeddedForm } from "../lib/presentation";
+import { embeddedForm, formPaths } from "../lib/presentation";
 
 const primaryClass = `action action-primary action-${presentation.actions.primary}`;
 const action = leadCapture.form_action;
@@ -19,12 +19,16 @@ const primary = leadCapture.primary_action;
 const phone = leadCapture.phone_action;
 const email = leadCapture.contact_action ? leadCapture.email_action : null;
 const embed = embeddedForm();
-const state = action ? "form" : embed ? "embedded_form" : email ? "email" : "unavailable";
+// One form for each kind of inquiry: a switch of links, each to a panel the stylesheet shows while the
+// address names it (:target). Until then none is open, and a hidden frame loads nothing.
+const paths = formPaths();
+const pending = action || embed ? undefined : leadCapture.pending_inquiry;
+const state = action ? "form" : embed ? "embedded_form" : pending ? "pending" : email ? "email" : "unavailable";
 // The button carries the operator's label only when that label is the form's own call to action.
 const submitLabel = primary && primary.href.endsWith("#quote") ? primary.label : "Send";
 const services = spec.routes.filter((route) => route.slug.startsWith("/services/") && route.slug !== "/services/");
 ---
-<div class="lead-form" id={action || embed ? "quote" : undefined} data-lead-capture={state}>
+<div class="lead-form" id={action || embed || pending ? "quote" : undefined} data-lead-capture={state}>
   {action ? (
     <form method="post" action={action} data-lead-form>
       <div class="lead-form-grid">
@@ -48,6 +52,23 @@ const services = spec.routes.filter((route) => route.slug.startsWith("/services/
         {phone && <a class="action action-secondary" data-cta href={phone.href}>{phone.label}</a>}
       </div>
     </form>
+  ) : paths.length > 0 ? (
+    <div class="form-paths">
+      <nav aria-label="Inquiry"><ul class="path-switch">
+        {paths.map((form, position) => <li><a class={`path-link path-link-${position + 1}`} href={`#${form.id}`}>{form.label}</a></li>)}
+      </ul></nav>
+      {paths.map((form, position) => (
+        <div class={`path-panel path-panel-${position + 1}`} id={form.id}>
+          <iframe class="lead-form-embed" src={form.embedUrl} title={form.label} loading="lazy"></iframe>
+        </div>
+      ))}
+      {(email || phone) && (
+        <div class="actions">
+          {email && <a class="action action-secondary" data-cta href={email.href}>{email.label}</a>}
+          {phone && <a class="action action-secondary" data-cta href={phone.href}>{phone.label}</a>}
+        </div>
+      )}
+    </div>
   ) : embed ? (
     <>
       <iframe class="lead-form-embed" src={embed} title={`${spec.business_name} contact form`}></iframe>
@@ -58,6 +79,23 @@ const services = spec.routes.filter((route) => route.slug.startsWith("/services/
         </div>
       )}
     </>
+  ) : pending ? (
+    <div class="form-paths">
+      <nav aria-label="Inquiry"><ul class="path-switch">
+        {pending.paths.map((form, position) => <li><a class={`path-link path-link-${position + 1}`} href={`#${form.id}`}>{form.label}</a></li>)}
+      </ul></nav>
+      {pending.paths.map((form, position) => (
+        <div class={`path-panel path-panel-${position + 1}`} id={form.id}>
+          {form.heading && <h3 class="path-heading">{form.heading}</h3>}
+          {form.intro && <p class="block">{form.intro}</p>}
+          <p class="path-note" role="note">{pending.note}</p>
+        </div>
+      ))}
+      <div class="actions">
+        {phone && <a class={primaryClass} data-cta href={phone.href}>{phone.label}</a>}
+        {email && <a class="action action-secondary" data-cta href={email.href}>{email.label}</a>}
+      </div>
+    </div>
   ) : email ? (
     <div class="actions">
       <a class={primaryClass} data-cta href={email.href}>{email.label}</a>
@@ -70,3 +108,4 @@ const services = spec.routes.filter((route) => route.slug.startsWith("/services/
     </>
   )}
 </div>
+{leadCapture.match_site_style && <script is:inline src="/form-style.js" defer></script>}

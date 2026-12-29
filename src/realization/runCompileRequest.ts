@@ -30,12 +30,12 @@
 // resumed run rebuilds the same request bytes (I04). A missing run input is a typed failure,
 // never a fallback to the committed file (I05).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
 import { findCatalogFont } from "../../astro_template/src/styles/fontCatalog.js";
 import { generateSemanticSpecEnvelope } from "../../scripts/generate-semantic-spec.js";
 import { variableFontFile } from "../intelligence/creative-brief.js";
-import type { BuildContext } from "../pipeline/BuildContext.js";
+import type { BuildContext, DownloadSpec } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import { sha256Bytes } from "../services/hashing.js";
 import {
@@ -94,6 +94,7 @@ function replaceRef(value: unknown, from: string, to: string): unknown {
 
 export const CONTENT_PACKAGE_REF_PREFIX = "seo-bot.structured-content-package/";
 const IMAGES_OUTPUT_DIR = "public/images/";
+const DOWNLOADS_OUTPUT_DIR = "public/downloads/";
 const OPAQUE_ASSET = "l9.binding/opaque-asset@1";
 const FONTS_OUTPUT_DIR = "public/fonts/";
 /** Where the factory vendors its open-licensed faces (astro_template/src/styles/fontCatalog.ts). */
@@ -220,6 +221,30 @@ export function withImageOutputs(
   ];
 }
 
+/** `outputs` shipping these downloads and no other, each file exactly as the client supplied it. */
+export function withDownloadOutputs(
+  outputs: RunRequestTemplate["outputs"],
+  downloads: readonly DownloadSpec[],
+  workspaceRoot: string,
+): RunRequestTemplate["outputs"] {
+  const isDownload = isAssetUnder(DOWNLOADS_OUTPUT_DIR);
+  return [
+    ...outputs.filter((output) => !isDownload(output)),
+    ...downloads.map((download) => {
+      const assetPath = workspaceRelative(workspaceRoot, download.path, `download ${download.id}`);
+      const path = `${DOWNLOADS_OUTPUT_DIR}${basename(assetPath)}`;
+      const digest = digestOf(readFileSync(resolve(workspaceRoot, assetPath)));
+      return {
+        id: path,
+        path,
+        binding_chain: [OPAQUE_ASSET],
+        target_ir_contract: "l9.target-ir/opaque-asset@1",
+        asset: { path: assetPath, digest },
+      };
+    }),
+  ];
+}
+
 /**
  * The run's compile request. `template` is the committed request after its own pins were
  * verified; it is not modified.
@@ -304,6 +329,11 @@ export function buildRunRequest(
   });
 
   if (deliversImages) request.outputs = withImageOutputs(template.outputs, images, workspaceRoot);
+  request.outputs = withDownloadOutputs(
+    request.outputs,
+    ctx.domainSpec.assets?.downloads ?? [],
+    workspaceRoot,
+  );
   // Campaign 14: a presentation this run authored and admitted replaces the committed one, under
   // its own ref, and every binding that read the committed ref reads the authored one.
   const authored = authoredPresentationOf(ctx);

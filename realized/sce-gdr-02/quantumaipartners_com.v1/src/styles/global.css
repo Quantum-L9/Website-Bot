@@ -68,6 +68,8 @@ main:has(.fold h1.scale-colossal) { --h1: var(--size-fold-colossal); }
 h2.scale-display { font-size: min(var(--size-display), max(min(var(--h1), var(--h1-cap, 99rem)) * 0.86, var(--size-h2))); }
 h2.scale-monumental { font-size: min(var(--word-cap, 99rem), var(--size-monumental), max(min(var(--h1), var(--h1-cap, 99rem)) * 0.96, var(--size-h2))); }
 h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal), max(min(var(--h1), var(--h1-cap, 99rem)) * 0.96, var(--size-h2))); }
+/* A figure that is the whole statement is set at its own size, whatever the page's title is. */
+.intent-state.focal-statement h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal)); }
 .treatment-luminous { color: var(--color-label); }
 /* Light glows on a dark ground; on a pale one the same shadow is a smudge. */
 .scheme-dark .section:not(.tone-inverse) .treatment-luminous, :not(.scheme-dark) > * > .tone-inverse .treatment-luminous { text-shadow: 0 0 1.5em var(--color-accent); }
@@ -210,6 +212,8 @@ h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal),
 /* One long word breaks inside the button before the button leaves the screen. */
 .action { max-width: 100%; overflow-wrap: anywhere; }
 .action-primary { display: inline-block; padding: 0.75rem 1.4rem; border-radius: 999px; background: var(--color-accent-strong, var(--color-accent)); color: var(--color-on-action); text-decoration: none; font-weight: 600; }
+.actions-square .action { border-radius: 0; }
+.figures-tabular { font-variant-numeric: tabular-nums; }
 .action-luminous { box-shadow: 0 0 1.5rem var(--color-accent); }
 .has-picture-backdrop .action-luminous { box-shadow: none; }
 /* On-accent text (L4-G6): the strong accent is dark on a light scheme, so text on it takes the
@@ -248,6 +252,8 @@ h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal),
 /* The home link: the mark, and beside it the name the mark is too small to say. */
 .nav-home { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
 .nav-name { font-family: var(--font-display); font-weight: 600; line-height: 1.2; }
+/* A matched name is as tall as the mark (2.25rem), from its capitals to the foot of its g. */
+.nav-name-matched { font-size: clamp(1.3rem, 2.6vw, 2.25rem); line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
 .nav-narrow { display: none; }
 .nav-narrow summary { display: block; cursor: pointer; }
 /* The open menu keeps to its own height (below) and scrolls inside it, so the button that closes it
@@ -365,6 +371,8 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
 }
 @media (max-width: 40rem) {
   .nav-current, .site-nav:has(> .action-primary) .nav-name { display: none; }
+  .nav-name-matched { font-size: min(5.3vw, 1.5rem); }
+  .site-nav .nav-home:has(.nav-name-matched) .mark { --mark-size: 1.8rem; }
   /* Beside an action, a home link with no mark has nothing left to show. */
   .site-nav:has(> .action-primary) .nav-home:not(:has(.mark)) { display: none; }
   .site-nav .action-primary { padding: 0.6rem 0.95rem; font-size: 0.95rem; }
@@ -785,6 +793,10 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 /* The scrim is as strong as the text needs, so whatever is coloured on it takes the text's colour. */
 .has-picture-backdrop > .section-body { --color-label: var(--color-text); --color-accent: var(--color-text); --color-focus: var(--color-text); }
 .picture-backdrop { position: absolute; inset: 0; z-index: 0; }
+.picture-open { display: block; }
+/* A document shown as evidence: mounted on a mat of the page's other ground, inside a thin border. */
+.picture-exhibit { padding: clamp(0.75rem, 2.4vw, 2rem); border: 1px solid var(--color-rule); background: var(--color-surface, var(--color-ground)); }
+.tone-surface .picture-exhibit { background: var(--color-ground); }
 .picture-backdrop img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
 .picture-backdrop::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-ground) var(--scrim), transparent); }
 @media (min-width: 52.0625rem) {
@@ -1005,3 +1017,212 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 
 /* motifs.field: a faint light at the head of every page, behind sections that name no ground. */
 .motif-field-atmospheric body { background: radial-gradient(ellipse 80rem 40rem at 50% -10rem, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent) no-repeat; }
+
+/* ------------------------------------------------- masthead, matrix, document
+ * Masthead: a compact opening, its list set as an index beside the heading. */
+.layout-masthead .copy { max-width: none; width: 100%; }
+.section.fold.layout-masthead { padding-block: calc(var(--rhythm) * 0.62) calc(var(--rhythm) * 0.5); }
+.layout-masthead .content-unit > .bullets { list-style: none; margin: clamp(1.5rem, 3vw, 2.5rem) 0 0; padding: 0; border-top: 1px solid currentColor; font-size: 1rem; }
+.layout-masthead .content-unit > .bullets li { padding-block: 0.7rem; border-bottom: 1px solid var(--color-rule); }
+.layout-masthead .content-unit > .bullets .item { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 1.25rem; align-items: baseline; }
+.layout-masthead .content-unit > .bullets .item-name { font: inherit; opacity: 0.75; }
+.layout-masthead .item-colon, .matrix .item-colon { display: none; }
+@media (min-width: 52.0625rem) {
+  .layout-masthead .content-unit { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: calc(var(--gutter) * 2); }
+  .layout-masthead .content-unit > * { grid-column: 1; }
+  .layout-masthead .content-unit > .bullets { grid-column: 2; grid-row: 1 / span 6; align-self: end; margin-top: 0; }
+}
+/* Matrix: a table under hairlines. On a phone each row is a block and each cell names its column. */
+.layout-matrix .copy { max-width: none; width: 100%; }
+.matrix { table-layout: fixed; width: 100%; margin-top: 2rem; border-collapse: collapse; text-align: start; font-size: 1rem; }
+.matrix :is(th, td) { padding: 1rem 1.25rem 1rem 0; border-bottom: 1px solid var(--color-rule); text-align: start; vertical-align: top; font-weight: 400; }
+.matrix thead :is(th, td) { padding-block: 0 0.7rem; border-bottom: 1px solid currentColor; font-size: 0.9rem; opacity: 0.8; }
+.matrix thead > tr > :first-child { width: 27%; }
+.matrix-row { margin: 0; font-family: var(--font-display); font-weight: var(--weight-display); font-size: 1.2rem; line-height: 1.3; }
+.matrix th .block { margin: 0.35rem 0 0; font-size: 0.95rem; }
+@media (max-width: 52rem) {
+  .matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .matrix :is(tbody, tr, th, td) { display: block; }
+  .matrix tbody tr { padding-block: 1.1rem; border-bottom: 1px solid var(--color-rule); }
+  .matrix tbody :is(th, td) { padding: 0; border: 0; }
+  .matrix tbody td { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 1rem; padding-top: 0.6rem; }
+  .matrix tbody td::before { content: attr(data-column); opacity: 0.75; }
+}
+/* Three short lists stand side by side in the narrower column too. */
+.document-body .layout-columns .copy { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--gutter); }
+/* Document: the page's own parts in one reading column, their menu beside it. A pale section is then a
+ * panel in the page, not a band across the screen. */
+.document { width: 100%; max-width: calc(var(--content-width) + var(--gutter) * 2); margin-inline: auto; padding: calc(var(--rhythm, 5rem) * 0.6) var(--gutter); }
+.page-index { display: none; }
+/* On a narrow screen the same menu folds away under its name. */
+.page-index-narrow { border-bottom: 1px solid var(--color-rule); background: var(--color-surface, var(--color-ground)); }
+.page-index-narrow summary { display: flex; justify-content: space-between; align-items: center; min-height: 3rem; padding: 0.6rem var(--gutter); font-weight: 600; cursor: pointer; list-style: none; }
+.page-index-narrow summary::-webkit-details-marker { display: none; }
+.page-index-narrow summary::after { content: "+"; font-size: 1.4rem; font-weight: 400; color: var(--color-accent); }
+.page-index-narrow[open] summary::after { content: "\2212"; }
+.page-index-narrow ul { list-style: none; margin: 0; padding: 0 var(--gutter) 0.75rem; }
+.page-index-narrow a { display: block; padding: 0.75rem 0; border-top: 1px solid var(--color-rule); text-decoration: none; line-height: 1.35; }
+@media (min-width: 64rem) { .page-index-narrow { display: none; } }
+.document-body > .section { padding: clamp(1.75rem, 3.5vw, 3rem) 0; scroll-margin-top: 5rem; }
+.document-body > .section.toned { padding: clamp(1.5rem, 3vw, 2.75rem); margin-block: clamp(1rem, 2vw, 2rem); }
+.document-body > .section:first-child { padding-top: 0; }
+.document-body > .section.toned:first-child { margin-top: 0; padding-top: clamp(1.5rem, 3vw, 2.75rem); }
+.document-body [id] { scroll-margin-top: 6.5rem; }
+.document-body > .section::before { width: 100% !important; }
+@media (min-width: 64rem) {
+  .document { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: calc(var(--gutter) * 1.75); align-items: start; }
+  .page-index { display: block; position: sticky; top: 6.5rem; font-size: 0.92rem; }
+  .page-index ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-text); }
+  .page-index a { display: block; padding: 0.65rem 0; border-bottom: 1px solid var(--color-rule); text-decoration: none; line-height: 1.35; }
+  .page-index a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 0.25em; }
+}
+.picture-disclosure { margin-top: 0.7rem; font-size: 0.82rem; line-height: 1.4; opacity: 0.8; }
+.picture-bleeds .picture-beside .picture-disclosure { position: absolute; right: 0; bottom: 0; margin: 0; padding: 0.4rem 0.75rem; background: var(--color-ground); opacity: 1; }
+@media (max-width: 52rem) { .picture-bleeds .picture-beside .picture-disclosure { position: static; margin: 0.6rem var(--gutter) 0; } }
+.download { margin: 1.5rem 0 0; }
+.picture-full-bleed .picture-disclosure { margin-inline: var(--gutter); }
+
+/* ------------------------------------------------- journey
+ * Stages under the scenes of one wide picture. A narrower screen shows each scene with its stage: the
+ * same file, drawn as many times wider as it has scenes and moved to the one that is due. */
+.layout-journey .copy { max-width: none; width: 100%; }
+.layout-journey .journey { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+.journey-stages { list-style: none; margin: 0; padding: 0; }
+.journey-stage h3, .journey-note h3 { margin: 0; font-family: var(--font-display); font-weight: var(--weight-display); font-size: 1.35rem; line-height: 1.25; }
+.journey-stage .block { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.5; }
+.journey-stage .block + .block { color: var(--color-accent-strong, var(--color-accent)); font-weight: 600; font-size: 0.88rem; }
+.journey-note { margin-top: clamp(1.75rem, 3vw, 2.75rem); padding-top: clamp(1.25rem, 2vw, 1.75rem); border-top: 3px solid var(--color-accent); }
+.journey-note ~ .journey-note { border-top: 0; padding-top: 0; }
+.journey-note ~ .journey-note h3 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+.journey-note .block { max-width: 46rem; margin: 0.6rem 0 0; }
+@media (min-width: 64rem) {
+  .journey .picture-strip img { width: 100%; border-radius: 0; }
+  .journey-scene { display: none; }
+  .journey-stages { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 1rem; }
+  .journey-stage { padding: 0 1rem; }
+  .journey-note:not(.journey-note ~ .journey-note) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 var(--gutter); align-items: baseline; }
+}
+@media (max-width: 63.9375rem) {
+  .journey .picture-strip { display: none; }
+  .journey-scene { display: block; overflow: hidden; aspect-ratio: 1 / 1.02; }
+  .journey-scene img { display: block; max-width: none; height: auto; border-radius: 0; }
+  .scenes-3 .journey-scene img { width: 300%; }
+  .scenes-4 .journey-scene img { width: 400%; }
+  .scenes-5 .journey-scene img { width: 500%; }
+  .scenes-6 .journey-scene img { width: 600%; }
+  .scenes-7 .journey-scene img { width: 700%; }
+  .scenes-8 .journey-scene img { width: 800%; }
+  .journey-stages li:nth-child(2) img { margin-inline-start: -100%; }
+  .journey-stages li:nth-child(3) img { margin-inline-start: -200%; }
+  .journey-stages li:nth-child(4) img { margin-inline-start: -300%; }
+  .journey-stages li:nth-child(5) img { margin-inline-start: -400%; }
+  .journey-stages li:nth-child(6) img { margin-inline-start: -500%; }
+  .journey-stages li:nth-child(7) img { margin-inline-start: -600%; }
+  .journey-stages li:nth-child(8) img { margin-inline-start: -700%; }
+}
+@media (min-width: 40rem) and (max-width: 63.9375rem) {
+  .journey-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem var(--gutter); }
+  .journey-stage { margin-top: 0.75rem; }
+}
+@media (max-width: 39.9375rem) {
+  .journey-stages { border-inline-start: 3px solid var(--color-accent); padding-inline-start: 1.25rem; }
+  .journey-stages li { position: relative; padding-bottom: 2.25rem; }
+  .journey-stages li:last-child { padding-bottom: 0.5rem; }
+  .journey-stages li::before { content: ""; position: absolute; inset-inline-start: calc(-1.25rem - 0.6rem); top: 0; width: 0.95rem; height: 0.95rem; border-radius: 50%; background: var(--color-accent); border: 3px solid var(--color-ground); }
+  .journey-scene { max-width: 14rem; }
+  .journey-stage { margin-top: 0.5rem; }
+}
+/* A phone with room for it sets each stage's name beside its scene and the text under both. */
+@media (min-width: 23.4375rem) and (max-width: 39.9375rem) {
+  .journey-stages li { display: grid; grid-template-columns: 7.75rem minmax(0, 1fr); gap: 0.4rem 1rem; align-items: center; padding-bottom: 1.6rem; }
+  .journey-stages li::before { top: 3.25rem; }
+  .journey-stage { display: contents; }
+  .journey-stage h3 { font-size: 1.25rem; }
+  .journey-stage .block { grid-column: 1 / -1; margin: 0; }
+}
+
+/* ------------------------------------------------- floating bar
+ * A rounded bar inset from the screen's edges that stays in view above the page. */
+.nav-placement-floating-bar { --bar-space: 6.5rem; }
+.nav-placement-floating-bar:has(.nav-narrow[open]) { --bar-menu: var(--menu-height); }
+html:has(.nav-floating-bar :focus) { scroll-padding-top: 0; }
+body:has(> .nav-floating-bar) { display: flex; flex-direction: column; }
+.nav-floating-bar { order: -1; position: sticky; top: 0.75rem; box-sizing: border-box; width: calc(100% - 1.5rem); max-width: 88rem; margin: 0.75rem auto; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.6rem 0.5rem 1.25rem; border-radius: 999px; background: var(--color-ground); border: 1px solid color-mix(in srgb, var(--color-text) 14%, var(--color-ground)); box-shadow: 0 0.5rem 1.75rem color-mix(in srgb, var(--color-text) 9%, transparent); }
+.nav-floating-bar .nav-routes { margin-inline-start: auto; }
+.nav-floating-bar .nav-routes { gap: 0; }
+.nav-floating-bar .nav-routes a { font-size: 0.88rem; padding: 0.45rem 0.6rem; }
+.nav-floating-bar .nav-name-matched { font-size: clamp(1.25rem, 1.9vw, 1.7rem); }
+.nav-floating-bar .nav-home:has(.nav-name-matched) .mark { --mark-size: 1.75rem; }
+.nav-floating-bar .action-primary { padding: 0.65rem 1.25rem; font-size: 0.95rem; white-space: nowrap; }
+.nav-floating-bar.active-pill [aria-current="page"] { background: var(--color-accent-soft, var(--color-surface)); color: var(--color-text); }
+.nav-floating-bar .nav-narrow { margin-inline-start: auto; }
+.nav-floating-bar .nav-narrow summary { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border-radius: 999px; background: var(--color-surface, var(--color-ground)); font-weight: 600; }
+.nav-floating-bar .nav-narrow ul { position: absolute; inset: calc(100% + 0.5rem) 0 auto; max-height: calc(100svh - 7rem); overflow-y: auto; margin: 0; padding: 0.75rem; border-radius: 1.5rem; background: var(--color-ground); border: 1px solid color-mix(in srgb, var(--color-text) 14%, var(--color-ground)); box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--color-text) 14%, transparent); }
+.nav-floating-bar .nav-narrow a { min-height: 2.75rem; display: flex; align-items: center; padding-inline: 1rem; }
+@media (max-width: 40rem) {
+  .nav-floating-bar > .action-primary { display: none; }
+  .site-nav.nav-floating-bar:has(> .action-primary) .nav-name { display: inline; }
+  .nav-floating-bar .nav-name-matched { font-size: min(4.7vw, 1.3rem); }
+  .nav-floating-bar .nav-name-matched.nav-name-long { font-size: min(3.95vw, 1.15rem); letter-spacing: -0.02em; }
+  .nav-floating-bar .nav-home:has(.nav-name-matched) .mark { --mark-size: 1.5rem; }
+  .nav-floating-bar { padding: 0.4rem 0.4rem 0.4rem 0.9rem; }
+}
+
+/* ------------------------------------------------- graded corners
+ * Fields small, panels medium (--radius), pictures large; what runs to a screen edge stays square. */
+.corners-graded { --radius-control: 0.75rem; --radius-picture: 1.5rem; }
+.corners-graded .picture:not(.picture-full-bleed, .picture-backdrop, .picture-strip) img { border-radius: var(--radius-picture); }
+.corners-graded .picture-exhibit { border-radius: var(--radius-picture); }
+.corners-graded .picture-exhibit img { border-radius: 0.5rem; }
+.corners-graded .document-body > .section.toned { border-radius: var(--radius-picture); }
+.corners-graded .lead-form :is(input, select, textarea) { border-radius: var(--radius-control); }
+.corners-graded .lead-form-embed { border-radius: var(--radius-picture); }
+.corners-graded .diagram-states .state { border-radius: var(--radius); }
+.corners-graded .form-stage-track .state { border-radius: 0; }
+@media (min-width: 52.0625rem) { .corners-graded .picture-bleeds .picture-beside img { border-radius: 0; } }
+@media (max-width: 52rem) {
+  .corners-graded .picture-bleeds .picture-beside img { border-radius: 0; }
+}
+
+/* image.narrow after_heading: on a phone the picture stands between the heading and the text. */
+@media (max-width: 52rem) {
+  .section-body:has(> .picture-narrow-after_heading) { display: flex; flex-direction: column; gap: 0; }
+  .section-body:has(> .picture-narrow-after_heading) :is(.copy, .content-unit) { display: contents; }
+  .section-body:has(> .picture-narrow-after_heading) :is(.eyebrow, h1, h2) { order: -2; }
+  .section-body > .picture-narrow-after_heading { order: -1; align-self: stretch; width: 100%; margin-block: 1.25rem; }
+}
+
+/* ------------------------------------------------- one form for each kind of inquiry */
+/* LeadForm.astro .form-paths: the switch's links name the panels, and the address shows one of them. Until a visitor picks,
+ * both stand as equals and neither provider form is loaded.
+ * Each frame is as tall as the provider's form, so the page scrolls and the frame does not. */
+/* Wide enough for the provider's choices to stand in rows. */
+.lead-form:has(> .form-paths) { max-width: 60rem; margin-top: 1.5rem; }
+.path-switch { list-style: none; margin: 0 0 1.5rem; padding: 0.375rem; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.375rem; max-width: 44rem; border: 1px solid var(--color-rule); border-radius: var(--radius-picture, var(--radius)); background: var(--color-surface); }
+.path-link { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.25rem; padding: 0.5rem 1rem; border-radius: var(--radius, 0); color: var(--color-text); font-weight: 600; text-align: center; text-decoration: none; line-height: 1.25; }
+.path-link { background: var(--color-ground); border: 1px solid var(--color-rule); }
+.path-link:hover { background: var(--color-accent-soft); }
+.path-panel { display: none; scroll-margin-top: 13rem; padding: clamp(1rem, 3vw, 2.25rem); border: 1px solid var(--color-rule); border-radius: var(--radius-picture, var(--radius)); background: var(--color-ground); }
+.path-panel:target { display: block; }
+.form-paths:has(.path-panel-1:target) .path-link-1,
+.form-paths:has(.path-panel-2:target) .path-link-2,
+.form-paths:has(.path-panel-3:target) .path-link-3 { background: var(--color-accent-strong, var(--color-accent)); border-color: transparent; color: var(--color-ground); }
+/* In px, as the provider sets its form: tall enough with every message shown. The provider's
+ * white ground takes the panel's own tone. */
+.path-panel .lead-form-embed { height: 1890px; border-radius: 0; mix-blend-mode: multiply; }
+.form-paths .actions { margin-top: 1.5rem; }
+#quote:has(> .form-paths) { scroll-margin-top: 8rem; }
+@media (min-width: 40rem) { .path-panel .lead-form-embed { height: 1600px; } }
+
+/* While the provider is not connected, a panel says so and offers the phone and the email. */
+.path-panel .path-heading { margin: 0 0 0.75rem; font-family: var(--font-display); font-weight: var(--weight-display); font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.2; }
+.path-panel .path-note { margin: 1.25rem 0 0; padding: 0.9rem 1.1rem; border-radius: var(--radius-control, var(--radius)); background: var(--color-accent-soft, var(--color-surface)); }
+
+.path-switch > li { display: grid; }
+@media (max-width: 26rem) { .path-switch .path-link { padding-inline: 0.5rem; font-size: 0.95rem; } }
+
+/* DomainSpec footer_groups: the routes in columns under short headings. */
+.footer-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 1.5rem var(--gutter); margin: 1.5rem 0; }
+.footer-group { margin: 0 0 0.25rem; font-weight: 600; font-size: 0.95rem; }
+.footer-groups ul { list-style: none; margin: 0; padding: 0; }
+.footer-groups a { display: inline-flex; align-items: center; min-height: 44px; line-height: 1.3; }
