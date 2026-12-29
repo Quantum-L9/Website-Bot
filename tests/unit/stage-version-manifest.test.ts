@@ -204,6 +204,8 @@ test("the repository's own manifest refuses an unversioned source change", () =>
       "scripts/generate-presentation-envelope.ts",
       // compiler-realization envelopes the run's DomainSpec (Campaign 11 6c, D-23 Q3).
       "scripts/generate-semantic-spec.ts",
+      // The spec loader reads a client's lead form by its schema (src/realization/leadForm.ts).
+      "schemas/lead-form.schema.json",
     ])
       cpSync(join(ROOT, path), join(root, path), { recursive: true });
     edit(
