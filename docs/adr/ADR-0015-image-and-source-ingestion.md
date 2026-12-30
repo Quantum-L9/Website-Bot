@@ -30,6 +30,8 @@ source website → crawl/extract → asset inventory → map to placements
    (home is `/:hero`).
 3. **Stages:** `source-site-ingestion` → `image-asset-planning` →
    `image-generation` (only `generated` plan entries) → `image-validation`.
+   *(2026-12-30: `SiteAssemblerStage` is retired by ADR-0024. The compile request ships each image as
+   a pinned output, and the templates place it.)*
    `SiteAssemblerStage` copies client-owned resolved images into
    `public/images/` and exposes them on `siteConfig.images`.
 4. **Image evidence is outside the mandatory release chain.** Absence of an
