@@ -5,7 +5,7 @@
 # `.github/workflows/l9-lint-test.yml`. Do not invent a second lint owner.
 #
 # Formatter/linter ownership: Biome owns JS/TS/JSON (format + lint) and runs in
-# Core's required "Analyze (central Core)". ESLint is NOT a second formatter owner
+# Core's "Scanners (central Core)", blocking. ESLint is NOT a second formatter owner
 # here. Type checking (tsc) and the repository test suite stay in this repo.
 #
 # Org-seed safety (Cursor-Governance#276 remediating):
