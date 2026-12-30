@@ -21,6 +21,15 @@ export interface SpecWriteResult {
   writtenSpecDigest?: string;
 }
 
+/** Writes a file that is not there; one that is there, the first backup, stays as it is. */
+function writeOnce(path: string, text: string): void {
+  try {
+    writeFileSync(path, text, { encoding: "utf-8", flag: "wx" });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+  }
+}
+
 export class SpecDeploymentWriter {
   write(
     request: ProvisioningRequest,
@@ -53,7 +62,7 @@ export class SpecDeploymentWriter {
 
     const backupPath = `${path}.before-provisioning`;
     const temporaryPath = `${path}.${process.pid}.tmp`;
-    if (!existsSync(backupPath)) writeFileSync(backupPath, original, "utf-8");
+    writeOnce(backupPath, original);
     writeFileSync(temporaryPath, next, "utf-8");
     renameSync(temporaryPath, path);
     return { persisted: true, path, backupPath, writtenSpecDigest: specDigest(parse(next)) };

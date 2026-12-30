@@ -129,6 +129,8 @@ test("every call to action is judged as a browser reads it, whatever its label o
     "/contact.html#missing",
     "javascript:void(0)",
     "JavaScript:;",
+    "data:text/html,x",
+    "VBScript:x",
   ]) {
     assert.equal(on(href).status, "FAIL", JSON.stringify(href));
     assert.match(on(href).detail, /"Learn more" \(main\) leads to .*the page it stands on/);

@@ -144,6 +144,13 @@ test("out-of-order hook becomes a stale NOOP and cannot rewind state", () => {
   }
 });
 
+test("a path beside the store is outside it, even when its name starts like the store's", () => {
+  const store = new JsonStore("/srv/campaign");
+  assert.throws(() => store.pathFor("../campaign-other/state.json"), /escapes store root/);
+  assert.equal(store.pathFor("wave/state.json"), "/srv/campaign/wave/state.json");
+  assert.equal(store.pathFor("."), "/srv/campaign");
+});
+
 test("stale fenced worker cannot commit state", () => {
   const root = `/tmp/recursive-adv-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   try {

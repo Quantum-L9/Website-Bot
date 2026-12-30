@@ -551,7 +551,7 @@ export function leadsNowhere(href: string, path: string): boolean {
   const page = new URL(`${siteConfig.siteUrl || "https://site.invalid"}${canonicalPath(path)}`);
   if (!URL.canParse(href, page.href)) return false;
   const target = new URL(href, page.href);
-  if (target.protocol === "javascript:") return true;
+  if (["javascript:", "data:", "vbscript:"].includes(target.protocol)) return true;
   const host = (url: URL) => url.host.replace(/^www\./, "");
   if (!/^https?:$/.test(target.protocol) || host(target) !== host(page)) return false;
   const place = served(target.pathname);

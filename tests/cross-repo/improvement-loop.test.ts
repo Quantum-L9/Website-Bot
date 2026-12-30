@@ -1048,7 +1048,7 @@ describe("the improvement loop, both bots", { skip }, () => {
       edited.faqs.map((faq) => faq.question),
     );
     const html = readFileSync(join(dist, page, "index.html"), "utf8").replace(
-      /<script[\s\S]*?<\/script>/g,
+      /<script[\s\S]*?<\/script\b[^>]*>/gi,
       "",
     );
     for (const text of [draft.question, draft.answer]) assert.ok(html.includes(text), text);

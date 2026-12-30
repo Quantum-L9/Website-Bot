@@ -65,6 +65,11 @@ void test("persists the exact credential references and can restore the source s
     assert.match(written, /seo_bot_github_credential_ref: env:\/\/ACME_MAINTENANCE_TOKEN/);
     writer.restore(result);
     assert.equal(readFileSync(specPath, "utf-8"), "client_id: acme\nbusiness_name: Acme\n");
+    // A second provisioning keeps the first backup: it is the only copy of the operator's own file.
+    writer.write(request(specPath), github, vercel);
+    const again = writer.write(request(specPath), { ...github, repositoryId: "43" }, vercel);
+    writer.restore(again);
+    assert.equal(readFileSync(specPath, "utf-8"), "client_id: acme\nbusiness_name: Acme\n");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

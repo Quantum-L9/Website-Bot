@@ -177,7 +177,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
-    digest: sha256:874bc6a60c0f6255b64acb004bb134738582219b9570aa698f7422aca65caa42
+    digest: sha256:a1090e51affce6848e9acc098b8795a77a28ce2dc5a0747e0a51648dc9fb9de3
   values: {}
 - id: src/lib/tones.ts
   path: src/lib/tones.ts

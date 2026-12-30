@@ -134,6 +134,9 @@ test("a page without page_index has no menu, and an entry the page does not show
   const plain = await shell();
   assert.deepEqual(plain.pageIndex("/"), []);
   assert.equal(plain.leadsNowhere("#table", "/"), true);
+  for (const script of ["JavaScript:;", "data:text/html,x", "VBScript:x"])
+    assert.equal(plain.leadsNowhere(script, "/"), true, script);
+  assert.equal(plain.leadsNowhere("tel:1", "/"), false);
   const wrong = await shell({ page_index: ["table", "missing"] });
   assert.throws(() => wrong.pageIndex("/"), /names missing/);
 });
