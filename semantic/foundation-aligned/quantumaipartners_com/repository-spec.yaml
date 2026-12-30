@@ -61,7 +61,7 @@ source_surfaces:
       - path: site-realization.yaml
         semantic_role: site_realization_contract
         coordinate: website-bot.site/quantumaipartners_com.contract/site-realization@1
-        digest: sha256:3ca1572b58223b5a0954f03f836e6eaf9851f515db9f5d2a8553004e63e05037
+        digest: sha256:020e825647262b6ae959a1f9ce0129961e7ed938da89a7c42227de89b8f18ff9
   derived:
     - realized/
 repository_structure:
@@ -88,7 +88,7 @@ provenance:
   repository: Quantum-L9/Website-Bot
   source_revision: sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5
   product_topology_digest: sha256:3a74261353a7b42fa0091689f93f8c3fbf8a738391a7cfe0c9564dd46864486d
-  current_revision: website-bot.site/quantumaipartners_com/repository-spec@sha256:3ca1572b58223b5a0954f03f836e6eaf9851f515db9f5d2a8553004e63e05037
+  current_revision: website-bot.site/quantumaipartners_com/repository-spec@sha256:020e825647262b6ae959a1f9ce0129961e7ed938da89a7c42227de89b8f18ff9
 unknowns:
   material: []
   non_material: []

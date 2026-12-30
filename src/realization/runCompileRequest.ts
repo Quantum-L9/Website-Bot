@@ -51,7 +51,12 @@ import {
   deliveredImagesDocument,
 } from "./deliveredImages.js";
 
-import { LEAD_CAPTURE_REF_PREFIX, leadCaptureDocument } from "./leadCapture.js";
+import { withFormStyleOutput } from "./formStyle.js";
+import {
+  LEAD_CAPTURE_REF_PREFIX,
+  type LeadCaptureDocument,
+  leadCaptureDocument,
+} from "./leadCapture.js";
 import { assertRedirects, pinnedRedirects } from "./redirects.js";
 import { SHELL_POLICY_REF_PREFIX, shellPolicyDocument } from "./shellPolicyInput.js";
 import { STRUCTURED_DATA_REF_PREFIX, structuredDataDocument } from "./structuredDataInput.js";
@@ -291,6 +296,7 @@ export function buildRunRequest(
   // Content and delivered images from this run's evidence.
   const images = deliveredImages(ctx.resolvedImages?.values() ?? []);
   let deliversImages = false;
+  let capture: LeadCaptureDocument | undefined;
   request.semantic_inputs = (template.semantic_inputs ?? []).map((input) => {
     if (input.ref.startsWith(CONTENT_PACKAGE_REF_PREFIX)) {
       const contentPackage = ctx.structuredContentPackage;
@@ -310,6 +316,7 @@ export function buildRunRequest(
     if (input.ref.startsWith(LEAD_CAPTURE_REF_PREFIX)) {
       // R-02: only what this run verified. A committed document is never carried into a run.
       const document = leadCaptureDocument(ctx);
+      capture = document;
       const pin = write("lead-capture.json", `${JSON.stringify(document, null, 2)}\n`);
       return { ...input, ...pin, revision: pin.digest };
     }
@@ -333,6 +340,9 @@ export function buildRunRequest(
     request.outputs,
     ctx.domainSpec.assets?.downloads ?? [],
     workspaceRoot,
+  );
+  request.outputs = withFormStyleOutput(request.outputs, capture, (path) =>
+    digestOf(readFileSync(resolve(workspaceRoot, path))),
   );
   // Campaign 14: a presentation this run authored and admitted replaces the committed one, under
   // its own ref, and every binding that read the committed ref reads the authored one.

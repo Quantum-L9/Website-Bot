@@ -424,15 +424,6 @@ outputs:
     path: templates/sce-gdr-02/src/pages/theme.css.ts.template
     digest: sha256:50d26dc9b27aa8cb992f57362a3d7ae143b3788da6cce05e21a51dbfc2e84010
   values: {}
-- id: src/pages/form-style.js.ts
-  path: src/pages/form-style.js.ts
-  binding_chain:
-  - l9.binding/templated-text@1
-  target_ir_contract: l9.target-ir/templated-text@1
-  template:
-    path: templates/sce-gdr-02/src/pages/form-style.js.ts.template
-    digest: sha256:4f953cd9bbcb212ce94d2fc6412ca5229b4a925c3aaea2a892e37e10d5b3aead
-  values: {}
 - id: src/pages/sitemap-index.xml.ts
   path: src/pages/sitemap-index.xml.ts
   binding_chain:
