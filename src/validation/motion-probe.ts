@@ -100,7 +100,8 @@ export interface RouteMotion {
   reduced_motion_animations: number;
   /**
    * The static-fallback render (scroll timelines unsupported, motion allowed): whether its full page
-   * is byte-identical to the reduced-motion render's, and how many elements still animate in it.
+   * is byte-identical to the reduced-motion render's in one of DRAWS drawings, and how many elements
+   * still animate in it.
    */
   fallback: { identical_to_reduced_motion: boolean; animations: number };
   /** Long animation frames seen while the scenes were scrolled (timings vary by machine). */
@@ -323,6 +324,27 @@ async function sampleScene(
   return motion;
 }
 
+/** How often a page is drawn before two of its renders are said to differ. */
+export const DRAWS = 3;
+
+/**
+ * Whether two renders are the same picture, byte for byte, in any of DRAWS drawings. The browser does
+ * not smooth the edges of text the same way each time: two renders of one unchanged page differed in 5
+ * of 110 comparisons, by up to 24 of 255 in a few thousand pixels. A page that really differs never
+ * matches, so no tolerance is needed.
+ */
+export async function drawnAlike(
+  draw: () => Promise<readonly [Buffer, Buffer]>,
+  redraw: () => Promise<void>,
+): Promise<boolean> {
+  for (let drawing = 1; ; drawing++) {
+    const [one, other] = await draw();
+    if (one.equals(other)) return true;
+    if (drawing === DRAWS) return false;
+    await redraw();
+  }
+}
+
 /** Probes every route of a built site at each viewport. */
 export async function probeMotion(invocation: {
   dist: string;
@@ -379,10 +401,11 @@ export async function probeMotion(invocation: {
         if (!moving || !still || !fallback) throw new Error("no page");
         for (const route of routes) {
           const url = `${server.url.replace(/\/+$/, "")}${route}`;
-          for (const page of [moving, still, fallback]) {
+          const load = async (page: typeof moving) => {
             await page.goto(url, { waitUntil: "load", timeout: 45_000 });
             await page.evaluate(FONTS_SETTLED);
-          }
+          };
+          for (const page of [moving, still, fallback]) await load(page);
           const found = (await moving.evaluate(SCENES_SOURCE)) as {
             boxes: [number, number][];
             scenes: { index: number; capability: string; top: number; height: number }[];
@@ -416,11 +439,17 @@ export async function probeMotion(invocation: {
           await scrollTo(fallback as unknown as PageLike, 0);
           const stillAnimating = (await still.evaluate(RUNNING_SOURCE)) as number;
           const fallbackAnimating = (await fallback.evaluate(RUNNING_SOURCE)) as number;
-          await still.evaluate(IMAGES_SETTLED);
-          await fallback.evaluate(IMAGES_SETTLED);
-          const stillShot = await still.screenshot({ fullPage: true, type: "png" });
-          const fallbackShot = await fallback.screenshot({ fullPage: true, type: "png" });
-          const identical = stillShot.equals(fallbackShot);
+          const picture = async (page: typeof moving) => {
+            await page.evaluate(IMAGES_SETTLED);
+            return page.screenshot({ fullPage: true, type: "png" });
+          };
+          const identical = await drawnAlike(
+            async () => [await picture(still), await picture(fallback)],
+            async () => {
+              await load(still);
+              await load(fallback);
+            },
+          );
           const blockingFrames = longFrames.frames.filter((frame) => frame.blocking > 0);
           const maxBlocking = Math.max(0, ...longFrames.frames.map((frame) => frame.blocking));
           const where = { route, viewport: viewport.name };

@@ -10,8 +10,9 @@ Numbered Architecture Decision Records live in `docs/adr/`. That directory is th
 
 1. Domain specification: source of truth for business, audience, service area, compliance, and conversion assumptions.
 2. Website object model: generated intermediate contract.
-3. Astro implementation: client-neutral `astro_template/` materialized into
-   `build/sites/<client>/` (ADR-0007). Root `src/` is the factory, not the site.
+3. Astro implementation: compiled by the L9 semantic compiler from the client's compile request and
+   the shell in `templates/sce-gdr-02/` into `build/sites/<client>/` (ADR-0024, ADR-0007). Root `src/`
+   is the factory, not the site. The assembler that copied `astro_template/` is retired.
 4. LLM intelligence layer: `@quantum-l9/llm-router` installed from GitHub Packages, consumed via `src/services/llm.ts`.
    Stages declare capabilities; the router selects models (ADR-0003). Redesign
    page copy is SEO-Bot-owned (ADR-0002).
