@@ -74,6 +74,21 @@ jobs:
         env:
           L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
+      # The canonical product build reads the admitted Foundation from git objects at the pin. The
+      # repository is public; a revision other than the pinned one stops the run.
+      - name: Fetch the pinned semantic authority
+        run: |
+          set -euo pipefail
+          revision="$(node -p "require('./config/semantic-compiler.json').product_build.authority_revision")"
+          git init --quiet "$L9_SEMANTIC_AUTHORITY_ROOT"
+          git -C "$L9_SEMANTIC_AUTHORITY_ROOT" fetch --quiet --depth=1 https://github.com/Quantum-L9/.github "$revision"
+          fetched="$(git -C "$L9_SEMANTIC_AUTHORITY_ROOT" rev-parse FETCH_HEAD)"
+          if [[ "$fetched" != "$revision" ]]; then
+            echo "::error::semantic authority is $fetched, not the pinned $revision"
+            exit 1
+          fi
+        env:
+          L9_SEMANTIC_AUTHORITY_ROOT: ${{ runner.temp }}/l9-semantic-authority
       # Every non-plan mode renders and validates the built site in headless
       # Chromium (site-build, rendered-site-validation, site-quality-check); the
       # browser is provisioned here so the build does not fail after paid calls.
@@ -87,6 +102,7 @@ jobs:
           echo "deployment_url=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
         env:
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
+          L9_SEMANTIC_AUTHORITY_ROOT: ${{ runner.temp }}/l9-semantic-authority
           INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
           INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
           INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}

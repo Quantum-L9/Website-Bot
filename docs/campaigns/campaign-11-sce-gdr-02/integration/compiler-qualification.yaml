@@ -1,21 +1,21 @@
 # Campaign 11 (SCE-GDR-02) lane L6 part 6a: compiler qualification record.
 # Spec: ../lanes/L6-integration-qualification.md (6a). Decisions: ../DECISIONS.yaml D-09, superseded for the
-# consumed revision by D-25 and then by D-26 (2026-12-27: v0.25.0).
+# consumed revision by D-25, D-26 and then D-27 (2026-12-30: v0.26.0).
 # Reproduce: ./qualify-compiler.sh <sha> <new-work-dir> 2 (L9_SEMANTIC_COMPILER_REPO set).
 # Earlier qualifications are in this file's history and summarized under `previous`.
 schema: website-bot.compiler-qualification/v1
 campaign: wb-c11-sce-gdr-02
 lane: L6
 part: 6a
-recorded_on: 2026-12-27
-website_bot_head: 040d6bb599b9c3d88750d8420657f478184c069c
+recorded_on: 2026-12-30
+website_bot_head: 5b6b704657c3c90afa094d8c888f3c728603e020
 compiler:
   repository: Quantum-L9/l9-semantic-compiler-engine
-  pin: 3c7a6b6ae9d4f6a0193a35c94efcc37fdf258fd5
-  version: 0.25.0
-  tag: v0.25.0
+  pin: e50edfc1b969414712d7f525087c4287711cd25b
+  version: 0.26.0
+  tag: v0.26.0
   baseline_pin: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
-  commits_between: 388
+  commits_between: 425
   baseline_is_ancestor: true
   interface: public CLI `python -m l9_semantic_compiler compile <request>` (no compiler source edited, vendored or imported)
 install:
@@ -40,27 +40,32 @@ commands:
 runs:
   # file_list_digest = sha256 of the `sha256sum` listing of realized/sce-gdr-01 (31 files, both clients).
   - id: pin-run1
-    compiler: 3c7a6b6ae9d4f6a0193a35c94efcc37fdf258fd5
-    file_list_digest: sha256:16d94f7ef26340d30fab80aadc59fa14f1d1ce1edbb0a18ee880bb09cb923632
+    compiler: e50edfc1b969414712d7f525087c4287711cd25b
+    file_list_digest: sha256:4a6531c0a371c39c82aa1499ccc6236c1dea941cfd714d126bf9fa33585b9281
   - id: pin-run2
-    compiler: 3c7a6b6ae9d4f6a0193a35c94efcc37fdf258fd5
-    file_list_digest: sha256:16d94f7ef26340d30fab80aadc59fa14f1d1ce1edbb0a18ee880bb09cb923632
+    compiler: e50edfc1b969414712d7f525087c4287711cd25b
+    file_list_digest: sha256:4a6531c0a371c39c82aa1499ccc6236c1dea941cfd714d126bf9fa33585b9281
 committed:
-  file_list_digest: sha256:16d94f7ef26340d30fab80aadc59fa14f1d1ce1edbb0a18ee880bb09cb923632
+  file_list_digest: sha256:4a6531c0a371c39c82aa1499ccc6236c1dea941cfd714d126bf9fa33585b9281
   realized_tree_list_digest: sha256:24543b4f46eea501697e5e82ee109e8d79669e37ec511225be838f8f1e6509d0   # the 29 realized files, compile-result documents excluded; unchanged since the 064cbf9e witness
 comparisons:
   pin_run1_vs_pin_run2: IDENTICAL
   pin_runs_vs_committed: IDENTICAL            # all 31 files, compile-result documents included
   pin_realized_tree_vs_committed: IDENTICAL   # 29 of 29 realized files byte-equal; output_digest unchanged for both clients
-  pin_compile_result_vs_committed: IDENTICAL  # the committed compile results were re-baselined at this pin (D-26)
+  pin_compile_result_vs_committed: IDENTICAL  # the committed compile results were re-baselined at this pin (D-27)
 output_digest:
   quantumaipartners_com: {committed: sha256:8267a9850714433160e02e539e16f0145e5bd55a14158de2badb8139345bac9f, pin: sha256:8267a9850714433160e02e539e16f0145e5bd55a14158de2badb8139345bac9f}
   supplementalinsurancepros_com: {committed: sha256:d75b8c31485163b7ae12c0acb496affeeabb4b298ab77ead9ebceb4314fc9ce1, pin: sha256:d75b8c31485163b7ae12c0acb496affeeabb4b298ab77ead9ebceb4314fc9ce1}
 compile_result_digests:
-  quantumaipartners_com.compile-result.yaml: {committed: sha256:2b7bac6045f2989190f4f3c8c19542829ba7cd57da8cca691d9c77aa35cdaebc, pin: sha256:2b7bac6045f2989190f4f3c8c19542829ba7cd57da8cca691d9c77aa35cdaebc}
-  supplementalinsurancepros_com.compile-result.yaml: {committed: sha256:fe6c87765d377e0326210960367924b683018548a84eaf9f00f6db9ef025fe1e, pin: sha256:fe6c87765d377e0326210960367924b683018548a84eaf9f00f6db9ef025fe1e}
+  quantumaipartners_com.compile-result.yaml: {committed: sha256:2fff1e6192584ba04b756b1a0f356497d6f8ec2d96af57270d5984fada5707b4, pin: sha256:2fff1e6192584ba04b756b1a0f356497d6f8ec2d96af57270d5984fada5707b4}
+  supplementalinsurancepros_com.compile-result.yaml: {committed: sha256:2d564528cef4dbdf8e36f7c3e4ff5aef09ab828cdfecc3ca96efb76414f2f376, pin: sha256:2d564528cef4dbdf8e36f7c3e4ff5aef09ab828cdfecc3ca96efb76414f2f376}
 findings: []
 previous:
+  - pin: 3c7a6b6ae9d4f6a0193a35c94efcc37fdf258fd5
+    version: 0.25.0
+    recorded_on: 2026-12-27
+    overall: QUALIFIED
+    superseded_by: D-27
   - pin: d3b87e5dc3159f83d8d020faba82e8a8220f739e
     version: 0.23.0
     recorded_on: 2026-12-19
@@ -73,12 +78,13 @@ previous:
     finding: F-6A-01 (compiler_receipt_shape_change; the committed compile results stayed the 064cbf9e witness and were not re-baselined)
     superseded_by: D-25
 verdict:
-  realization_bytes: PASS          # 3c7a6b6 realizes byte-identical output to 9294e4ef and to the 064cbf9e witness, deterministically across two clean roots
+  realization_bytes: PASS          # e50edfc realizes byte-identical output to 9294e4ef and to the 064cbf9e witness, deterministically across two clean roots
   determinism: PASS                # run1 == run2 at the pin, every file
   compile_result_documents: IDENTICAL
   overall: QUALIFIED
-  reproducible_by: ./qualify-compiler.sh 3c7a6b6ae9d4f6a0193a35c94efcc37fdf258fd5 <new-work-dir> 2
-  compiler_suite: PASS             # full suite at e89ac8ee, the pull request head whose squash is the pin (same tree)
+  reproducible_by: ./qualify-compiler.sh e50edfc1b969414712d7f525087c4287711cd25b <new-work-dir> 2
+  not_run:
+    - the compiler's own test suite at the pin
 realized_file_digests:   # the committed tree; the pin produced exactly these bytes, as 9294e4ef and 064cbf9e did (tests/unit/c11-integration-inventory.test.ts re-checks them)
   quantumaipartners_com/astro.config.mjs: sha256:25f073a4d974f3bcfe456e3e178397acb8b92e115c118adb3b81f131cb5eca73
   quantumaipartners_com/package.json: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac

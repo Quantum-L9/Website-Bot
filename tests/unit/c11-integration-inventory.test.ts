@@ -30,7 +30,7 @@ import { parse } from "yaml";
 
 const ROOT = process.cwd();
 const DIR = "docs/campaigns/campaign-11-sce-gdr-02/integration";
-const PIN = "3c7a6b6ae9d4f6a0193a35c94efcc37fdf258fd5";
+const PIN = "e50edfc1b969414712d7f525087c4287711cd25b";
 const BASELINE_PIN = "9294e4ef50621e922fb3d68335c1f9d36a004a0a";
 const PLAN = "src/pipeline/FactoryExecutionPlan.ts";
 const ASSEMBLER = "src/stages/SiteAssemblerStage.ts";
@@ -383,7 +383,7 @@ test("compiler-qualification: pin, verdict and committed digests are reproducibl
   assert.equal(record.schema, "website-bot.compiler-qualification/v1");
   assert.equal(record.compiler.pin, PIN);
   assert.equal(record.compiler.baseline_pin, BASELINE_PIN);
-  assert.equal(record.compiler.version, "0.25.0");
+  assert.equal(record.compiler.version, "0.26.0");
   assert.ok(
     record.commands.some((command) => command.includes("python -m l9_semantic_compiler compile")),
   );

@@ -8,8 +8,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:0e8c44ba045be17b91f33463729d7549b21e33dc50bc448dc85bbd006cd74482",
-      "files": 45
+      "sha256": "sha256:abf124a082e17a961cba881c8962598bc0194d8c73706b448a253f641d75b377",
+      "files": 44
     },
     "expectation": {
       "kind": "semantic-spec",

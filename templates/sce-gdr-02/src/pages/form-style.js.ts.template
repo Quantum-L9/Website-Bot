@@ -1,14 +1,12 @@
 // L9_META: layer=generated_site, role=trusted_shell_form_style, status=generated (SCE-GDR-02).
 // biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
 // form-style.js, owned by the trusted shell and built only for a site whose DomainSpec sets
-// contact_form.match_site_style: an unasked site ships no script. The page loads it as a file of its
-// own origin, so the policy needs no exception.
+// contact_form.match_site_style (src/realization/formStyle.ts): an unasked site has neither this file
+// nor its route. The page loads it as a file of its own origin, so the policy needs no exception.
 //
 // Cognito's own embed protocol, as its iframe.js speaks it, without loading that script: the frame
 // greets, is answered, and from then on takes a stylesheet and reports its height. Only messages of
 // a form frame on Cognito's origin are read, and nothing a visitor types is ever in them.
-import { leadCapture } from "../data/site";
-
 const SCRIPT = `const ORIGIN = "https://www.cognitoforms.com";
 const theme = getComputedStyle(document.documentElement);
 const token = (name, other) => theme.getPropertyValue(name).trim() || other;
@@ -48,7 +46,6 @@ addEventListener("message", (event) => {
 });
 `;
 
-// A response without a body writes no file.
 export function GET(): Response {
-  return new Response(leadCapture.match_site_style ? SCRIPT : null, { headers: { "Content-Type": "text/javascript; charset=utf-8" } });
+  return new Response(SCRIPT, { headers: { "Content-Type": "text/javascript; charset=utf-8" } });
 }

@@ -321,12 +321,6 @@ outputs:
       path: templates/sce-gdr-02/src/pages/theme.css.ts.template
       digest: sha256:50d26dc9b27aa8cb992f57362a3d7ae143b3788da6cce05e21a51dbfc2e84010
     values: {}
-  - id: src/pages/form-style.js.ts
-    path: src/pages/form-style.js.ts
-    template:
-      path: templates/sce-gdr-02/src/pages/form-style.js.ts.template
-      digest: sha256:4f953cd9bbcb212ce94d2fc6412ca5229b4a925c3aaea2a892e37e10d5b3aead
-    values: {}
   - id: src/pages/sitemap-index.xml.ts
     path: src/pages/sitemap-index.xml.ts
     template:
@@ -406,8 +400,6 @@ routes:
     output: src/pages/404.astro
   - path: /theme.css
     output: src/pages/theme.css.ts
-  - path: /form-style.js
-    output: src/pages/form-style.js.ts
   - path: /sitemap-index.xml
     output: src/pages/sitemap-index.xml.ts
   - path: /sitemap-0.xml

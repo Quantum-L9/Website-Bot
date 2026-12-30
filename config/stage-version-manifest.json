@@ -604,6 +604,10 @@
           "version": "2.23.0",
           "fingerprint": "sha256:458b95156f56ba39a10e3b1af59988414c83f0d0f9c89654e506831b8747c5a5",
           "output_unchanged": "a redirect map may also lead /sitemap.xml to the site's sitemap index; every other map is judged and rendered as before"
+        },
+        {
+          "version": "2.24.0",
+          "fingerprint": "sha256:525e9d3c73b971a2463e5c7a9fa23697a62895c5bb7767bcf0bdda3ead0f6d7c"
         }
       ]
     },

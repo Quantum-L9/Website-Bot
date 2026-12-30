@@ -1,17 +1,13 @@
 {
   "schema": "website-bot.semantic-compiler-pin/v1",
   "repository": "Quantum-L9/l9-semantic-compiler-engine",
-  "sha": "3c7a6b6ae9d4f6a0193a35c94efcc37fdf258fd5",
-  "version": "0.25.0",
+  "sha": "e50edfc1b969414712d7f525087c4287711cd25b",
+  "version": "0.26.0",
   "package": "l9_semantic_compiler",
-  "qualified_by": "docs/campaigns/campaign-11-sce-gdr-02/integration/compiler-qualification.yaml (L6 6a, D-26, D-20)",
-  "package_digest": "sha256:16738397751a2cd13b9205b9df76f6698a19c23a43da40dad13523790eebb38f",
+  "qualified_by": "docs/campaigns/campaign-11-sce-gdr-02/integration/compiler-qualification.yaml (L6 6a, D-27, D-20)",
+  "package_digest": "sha256:98bf9e86e206459f3e7c09e5405a62cf0a34d8b0456a8b4359c51adea4d4389a",
   "package_digest_basis": "sha256 over src/l9_semantic_compiler at the pinned sha (git archive), __pycache__ and *.pyc excluded; computed by src/realization/semanticCompiler.ts packageDigest",
   "product_build": {
-    "authority_revision": "bd9cf6641f8cd11837c5abce220381539e862227",
-    "candidate": {
-      "revision": "36d2c7605abbff234730d7cd4df91f7b94bdce4a",
-      "gate": "l9.semantic-compiler.gate/implementation-ir-v2-pending-foundation-admission@1"
-    }
+    "authority_revision": "d00784301547a2e3fd97ff2fbb36b22093d7deff"
   }
 }

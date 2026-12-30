@@ -60,6 +60,10 @@ export interface LeadCaptureDocument {
   match_site_style?: true;
 }
 
+/** Whether a lead-capture document, as parsed, asks for the embedded forms to take the site's style. */
+export const leadCaptureAsksForStyle = (document: unknown): boolean =>
+  (document as Partial<LeadCaptureDocument> | null)?.match_site_style === true;
+
 export interface PendingInquiry {
   note: string;
   paths: { id: string; label: string; heading?: string; intro?: string }[];

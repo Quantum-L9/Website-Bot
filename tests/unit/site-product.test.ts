@@ -10,6 +10,7 @@ import test from "node:test";
 import { parse } from "yaml";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { readCompileRequest } from "../../src/realization/compileRequestSelection.js";
+import { FORM_STYLE_OUTPUT, withFormStyleOutput } from "../../src/realization/formStyle.js";
 import {
   type SiteRequest,
   servedPath,
@@ -133,4 +134,29 @@ test("a page is named by the path Astro serves it at", () => {
     ].map(servedPath),
     ["/", "/a", "/a", "/robots.txt", undefined, undefined, undefined],
   );
+});
+
+test("the form style address is declared exactly when its file is served: with the setting and without", () => {
+  const declared = (match_site_style?: true) => {
+    const request = load(PLAIN);
+    const outputs = withFormStyleOutput(
+      request.outputs,
+      { match_site_style },
+      (path) => `sha256:${sha256File(path)}`,
+    );
+    return siteProduct({ ...request, outputs }, ROOT).routes;
+  };
+  const style = { path: "/form-style.js", output: FORM_STYLE_OUTPUT };
+  const [asked, plain] = [declared(true), declared()];
+  assert.deepEqual(
+    asked.filter((route) => route.path === style.path),
+    [style],
+  );
+  assert.deepEqual(
+    plain,
+    asked.filter((route) => route.path !== style.path),
+  );
+  // As committed: no client asks today, so no committed site declares it.
+  for (const path of [PLAIN, ...Object.values(WITNESSES)])
+    assert.ok(!siteProduct(load(path), ROOT).routes.some((route) => route.path === style.path));
 });

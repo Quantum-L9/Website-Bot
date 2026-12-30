@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import {
   copyFileSync,
-  cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -21,6 +21,11 @@ import { pathToFileURL } from "node:url";
 import { downloadFindings, postvalidateDist } from "../../src/build-sandbox/postvalidate.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
+import {
+  FORM_STYLE_OUTPUT,
+  FORM_STYLE_TEMPLATE,
+  withFormStyleOutput,
+} from "../../src/realization/formStyle.js";
 import { leadCaptureDocument } from "../../src/realization/leadCapture.js";
 import { placedPicturesOf } from "../../src/realization/presentationPlacements.js";
 import { withDownloadOutputs } from "../../src/realization/runCompileRequest.js";
@@ -373,23 +378,23 @@ test("a strip can name a second picture, and one that does not places one", () =
 });
 
 test("the form style script is written only for a site that asks for it", async () => {
-  const REALIZED = "realized/sce-gdr-02/replay-plumbing";
-  const plain = (await import(`../../${REALIZED}/src/pages/form-style.js.ts`)) as {
-    GET: () => Response;
-  };
-  assert.equal(plain.GET().body, null, "a response without a body writes no file");
+  const digestOf = (path: string) => `digest of ${path}`;
+  const paths = (outputs: { path: string }[]) => outputs.map((output) => output.path);
+  const plain = [{ path: "src/pages/theme.css.ts" }, { path: "src/pages/sitemap-index.xml.ts" }];
+  const asked = withFormStyleOutput(plain, { match_site_style: true }, digestOf);
+  assert.deepEqual(paths(asked), [plain[0]?.path, FORM_STYLE_OUTPUT, plain[1]?.path]);
+  assert.deepEqual(withFormStyleOutput(asked, { match_site_style: true }, digestOf), asked);
+  // A site that does not ask, or no longer asks, has neither the file nor its route.
+  for (const capture of [undefined, null, {}, { match_site_style: "yes" }])
+    assert.deepEqual(withFormStyleOutput(asked, capture, digestOf), plain);
+  for (const site of ["replay-plumbing", "quantumaipartners_com.v1"])
+    assert.equal(existsSync(join("realized/sce-gdr-02", site, FORM_STYLE_OUTPUT)), false);
+
   const work = mkdtempSync(join(tmpdir(), "form-style-"));
   try {
-    cpSync(join(process.cwd(), REALIZED), work, { recursive: true });
-    const site = join(work, "src/data/site.ts");
-    const data = readFileSync(site, "utf8");
-    const asked = data.replace(
-      /export const leadCapture(.*?)= \{/,
-      'export const leadCapture$1= {"match_site_style":true,',
-    );
-    assert.notEqual(asked, data);
-    writeFileSync(site, asked);
-    const { GET } = (await import(join(work, "src/pages/form-style.js.ts"))) as typeof plain;
+    const file = join(work, "form-style.js.ts");
+    copyFileSync(FORM_STYLE_TEMPLATE, file);
+    const { GET } = (await import(file)) as { GET: () => Response };
     const script = await GET().text();
     new Function(script);
     assert.match(script, /event\.origin !== ORIGIN/);

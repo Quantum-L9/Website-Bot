@@ -27,6 +27,7 @@ import {
   generatePresentationEnvelope,
   validatePresentationSpec,
 } from "../../scripts/generate-presentation-envelope.js";
+import { FORM_STYLE_TEMPLATE } from "../../src/realization/formStyle.js";
 
 const ROOT = process.cwd();
 const DIR = "semantic/sce-gdr-02";
@@ -43,7 +44,7 @@ const PLUMBING_RESULT = "realized/sce-gdr-02/replay-plumbing.compile-result.yaml
 const PLUMBING_SPEC = `${DIR}/presentation/replay-plumbing.v1.presentation.yaml`;
 const CONTENT = "fixtures/replay-qap/seo-bot/04-structured-content.json";
 const DIAGNOSTICS = "docs/campaigns/campaign-11-sce-gdr-02/evidence/variation-diagnostics.json";
-const COMPILER_PIN = "3c7a6b6ae9d4f6a0193a35c94efcc37fdf258fd5";
+const COMPILER_PIN = "e50edfc1b969414712d7f525087c4287711cd25b";
 
 type Pin = { path: string; digest: string };
 type Request = {
@@ -101,11 +102,12 @@ test("templates and the compilation profile are frozen: byte-identical to both r
   const pins = pinned(v1);
   assert.deepEqual(
     [...onDisk.keys()].map((path) => `${TEMPLATES}/${path}`).sort(),
-    [...pins.keys()].sort(),
-    "no template beyond the pinned set",
+    [...pins.keys(), FORM_STYLE_TEMPLATE].sort(),
+    "no template beyond the pinned set and the one a site has to ask for",
   );
   for (const [path, bytes] of onDisk)
-    assert.equal(sha256(bytes), pins.get(`${TEMPLATES}/${path}`), `${path} changed`);
+    if (`${TEMPLATES}/${path}` === FORM_STYLE_TEMPLATE) assert.ok(!pins.has(FORM_STYLE_TEMPLATE));
+    else assert.equal(sha256(bytes), pins.get(`${TEMPLATES}/${path}`), `${path} changed`);
 });
 
 test("v1 and v2 requests differ only in the presentation input and the output root", () => {

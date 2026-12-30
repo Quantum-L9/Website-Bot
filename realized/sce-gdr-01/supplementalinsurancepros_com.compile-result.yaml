@@ -594,13 +594,13 @@ receipt:
     ref: l9.compiled-artifact-set/website-bot.domain-spec/supplementalinsurancepros_com
   producer_identity:
     compiler: l9-semantic-compiler
-    version: 0.25.0
+    version: 0.26.0
   profile:
     digest: sha256:52c877cde06cedb5962c447cc5e4fa72b1ce9678381ed095929a80033f13bf0b
     ref: website-bot.compilation/sce-gdr-01-site@1
     revision: version:1
-  receipt_digest: sha256:445de0a277c3c2953fd0422da39f1d04a7451297e956c52957e02bdd469a5f3e
-  receipt_identity: l9.receipt-instance/810e5ef15011c567b97d0f456a1c0875c1e83eda8a61358cb77997336f0b21b4
+  receipt_digest: sha256:6e3c8ea2a140155782782b8e9e130cd9e17531fbf9f123512c4406bc7c69f3df
+  receipt_identity: l9.receipt-instance/6add397d13ba757a09463890825fa1d3ca453907722b85f0ceb560cc8f43f71d
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
