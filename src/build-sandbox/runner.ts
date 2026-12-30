@@ -398,8 +398,13 @@ export class DockerSandbox {
     }
   }
 
-  /** The image id and the sha256 of the lockfile it was built from. */
-  async identity(): Promise<{ imageId: string; lockfileSha256: string; npmVersion: string }> {
+  /** The image id, the sha256 of the lockfile it was built from, and its npm and Node versions. */
+  async identity(): Promise<{
+    imageId: string;
+    lockfileSha256: string;
+    npmVersion: string;
+    nodeVersion: string;
+  }> {
     await this.ensureImage();
     const inspect = await this.docker(["image", "inspect", "--format", "{{.Id}}", this.image]);
     if (inspect.code !== 0)
@@ -422,7 +427,7 @@ export class DockerSandbox {
     const lockfileSha256 = lock.stdout.trim().split(/\s+/)[0] ?? "";
     if (lock.code !== 0 || !/^[a-f0-9]{64}$/.test(lockfileSha256))
       throw new Error(`cannot read the build sandbox lockfile digest: ${lock.stderr.trim()}`);
-    const npm = await this.docker([
+    const versions = await this.docker([
       "run",
       "--rm",
       "--network",
@@ -434,12 +439,15 @@ export class DockerSandbox {
       "node",
       this.image,
       "-p",
-      "require('/usr/local/lib/node_modules/npm/package.json').version",
+      "`${require('/usr/local/lib/node_modules/npm/package.json').version} ${process.versions.node}`",
     ]);
-    const npmVersion = npm.code === 0 ? npm.stdout.trim() : "";
-    if (!/^\d+\.\d+\.\d+/.test(npmVersion))
-      throw new Error(`cannot read the build sandbox npm version: ${npm.stderr.trim()}`);
-    return { imageId: inspect.stdout.trim(), lockfileSha256, npmVersion };
+    const [npmVersion = "", nodeVersion = ""] =
+      versions.code === 0 ? versions.stdout.trim().split(" ") : [];
+    if (!/^\d+\.\d+\.\d+/.test(npmVersion) || !/^\d+\.\d+\.\d+$/.test(nodeVersion))
+      throw new Error(
+        `cannot read the build sandbox npm and Node versions: ${versions.stderr.trim()}`,
+      );
+    return { imageId: inspect.stdout.trim(), lockfileSha256, npmVersion, nodeVersion };
   }
 
   /** Removes sandbox containers a crashed or abandoned run left behind. */

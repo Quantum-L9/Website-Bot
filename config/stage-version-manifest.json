@@ -28,6 +28,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:2cb483605a8129ccd741de9031da0095e3b70267c42f15b161fea269adeea8e9",
           "output_unchanged": "pages are captured only after their own typefaces arrive; a page already captured in its typefaces gives the same result"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:7a90ebc1d7841510d60ea5bdf30a581bf1f27c565e68c18fb048cd5502f6aa92",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -78,6 +83,10 @@
           "version": "3.3.0",
           "fingerprint": "sha256:e07d5b99234fb595c7d6a43b7b48122082a218332c1b371048fdd9f9368757a5",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "3.4.0",
+          "fingerprint": "sha256:6338108d21b37496207847ef28ea9eaf2a0b94f5b0ec1d0d4b284142681c6314"
         }
       ]
     },
@@ -329,6 +338,11 @@
           "version": "1.7.0",
           "fingerprint": "sha256:45601fb69f64270df2d4b73c9917e17d419e2a410bc38e1b15b1aec9a78cf5c1",
           "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:70651c63cadc29ec677d74c07b06e20339334b1d0ab22e1fd371165c92c0d021",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -608,6 +622,11 @@
         {
           "version": "2.24.0",
           "fingerprint": "sha256:525e9d3c73b971a2463e5c7a9fa23697a62895c5bb7767bcf0bdda3ead0f6d7c"
+        },
+        {
+          "version": "2.24.0",
+          "fingerprint": "sha256:af1924d9b13841adf8f9daaf1dd7569445214190694955100d05d5ecdb9edc7d",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -914,6 +933,11 @@
         {
           "version": "1.10.0",
           "fingerprint": "sha256:c69275979bf5cf00119b6c5945b24f60c94103be712d6f59861550e71fb0daa6"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:471163452a1ab246b0f0479ac1c26019161efdc1cdceb74921e11d0a1f8eb77d",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -1099,6 +1123,11 @@
           "version": "2.4.0",
           "fingerprint": "sha256:2f6f4cfd02e7e01fa183cd0d76de70d66d304451be52c86a5e8ae5197958a342",
           "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:b68869823818b582e49569ae5d08458d4e1f6429b94a3bdbc9ed8be84d5cb96e",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -1180,6 +1209,11 @@
           "version": "5.7.0",
           "fingerprint": "sha256:c5a3e36d9a42eb9c81297b8ed1a7f8ef81469d34fae35a50c87b8afa6cad7da5",
           "output_unchanged": "improvement snapshot read through one open file; an accepted snapshot emits the same handoff"
+        },
+        {
+          "version": "5.7.0",
+          "fingerprint": "sha256:e45b8ee614dc0b966e7dc2dbf12efed17fbcee92994d955b94f8a7a082c3cd58",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -1582,6 +1616,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:908d150a691a7323d68f94c0b106b64c97c49fbf09a590f360e01e32cb5ad9d0",
           "output_unchanged": "several form paths are verified only where contact_form.paths names them; one embed address or none is verified as before"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:2e18a9103d8390ccdc2d879837b86c1fa840df85c99a58598b4be787d3332873",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -1914,6 +1953,11 @@
         {
           "version": "2.7.4",
           "fingerprint": "sha256:86b8df5680efbef3a0ed19c6b9a742f22c79978f2a50353a0b471434bddb51e6"
+        },
+        {
+          "version": "2.7.4",
+          "fingerprint": "sha256:62f3d98fda9ea921b3f66a40d335e6ecb01eee0a10ee1561e06c75d549afd4ec",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -2068,6 +2112,11 @@
           "version": "1.3.1",
           "fingerprint": "sha256:f4be35db9960636f335403df4c4fca3f5256b9cecf5d01794710a20e9e37a72d",
           "output_unchanged": "pages are captured only after their own typefaces arrive; combined with this branch's sources"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:744b0b5fc0d7e323a96efd78a65128fccc732ad4fbe54f0d87d933ccfc658ded",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -2154,6 +2203,11 @@
           "version": "1.8.2",
           "fingerprint": "sha256:5d18d49d92423b6e68991f880c6c49016c6c3192e28a9616e3296836d2894ea6",
           "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:53892e87554ac3b58ccfb3593bb511d05b435261f5163b7213bf3caa2d4b23f5",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -2542,6 +2596,11 @@
         {
           "version": "1.11.0",
           "fingerprint": "sha256:9524e259dbb0e6f9fc2221f7be8fc3681d42631ab44cb7b9136a810b215b2ade"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:12b14f644e235bc654195f1d98042560b5bbd26072c442d3a7de771fd5b3f782",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -2649,6 +2708,11 @@
           "version": "1.5.0",
           "fingerprint": "sha256:265ea95a3f48588a649837dc9c5552ef7a8f08fcbd7e632cef5af3ef5a7bf479",
           "output_unchanged": "the service area is left out only where geography.publish_service_area is false; everything else is unchanged"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:9d5a6f5f8f6afe7bae4c36056eec55397f65c4b777e96545cade74b0cd11e0cc",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -2769,6 +2833,11 @@
           "version": "2.11.0",
           "fingerprint": "sha256:2049b43fdf948d4784ee42f18af10b5a75931c3bbc8ae0f39f9fde0b31cd09b6",
           "output_unchanged": "only a DomainSpec or presentation that uses one of the new optional settings gets a different result; without them the output is unchanged"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:a26154aa2aed43627688c016a041505c2215ac4e84824ef7a386c747c8bb21c0",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -3135,6 +3204,11 @@
           "version": "1.12.1",
           "fingerprint": "sha256:0034cdc9056ec9412f714d1f1d562ada07f72f0893bd5751e838020bffc666fd",
           "output_unchanged": "pages are captured only after their own typefaces arrive; combined with this branch's sources"
+        },
+        {
+          "version": "1.12.1",
+          "fingerprint": "sha256:310e974e83e9f1092ac655ace249bdfb6d87b546fe953cc5b92a5e28d419974d",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -3205,6 +3279,11 @@
           "version": "3.1.0",
           "fingerprint": "sha256:1fed7c6c4c6f9610b8a1732de3e2e333a1c174d4018081bac4a76c02b0a98d73",
           "output_unchanged": "the service area is left out only where geography.publish_service_area is false; everything else is unchanged"
+        },
+        {
+          "version": "3.1.0",
+          "fingerprint": "sha256:7a0d4142a5d9a35856566b498a0ae7758934c447ce3e5171c4f23b047845e33a",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -3743,6 +3822,10 @@
           "version": "5.2.0",
           "fingerprint": "sha256:cd63f2f25a5e33ea834bfcc5557ae1b34f5f8660451f368be4c8d31040dcb532",
           "output_unchanged": "the output check admits a client's pinned PDF under downloads/ and reads it through one descriptor; a site without downloads is checked as before"
+        },
+        {
+          "version": "5.3.0",
+          "fingerprint": "sha256:3a9c0929fd7606180623b406471aede6702ac4c741708d65eb62cd564922d910"
         }
       ]
     },
@@ -3874,6 +3957,11 @@
           "version": "1.11.0",
           "fingerprint": "sha256:6c573404ae03debfa36a9935a8b00ecd373c78994062101e736c9240b5198273",
           "output_unchanged": "the service area is left out only where geography.publish_service_area is false; everything else is unchanged"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:7f2f272315bc832ec481df109fc4af403359153840faf745e0caf438a9ee7901",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -4015,6 +4103,11 @@
           "version": "4.1.1",
           "fingerprint": "sha256:35e55902a122920adf6d20edb3d91fdd8b53d763a9bf5e9e8b3ef029d7af23ce",
           "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:0b3521b5e66860667dcf6b4daf94a54b4c406a9bd8928201824a8191b88c0ad9",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     },
@@ -4213,6 +4306,11 @@
           "version": "5.3.1",
           "fingerprint": "sha256:b320c60747d733006f3a5858287395cd0e5aaefff3ab1ecae84f3b91d270aac7",
           "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "5.3.1",
+          "fingerprint": "sha256:05223a833b157f3f1d26642c8b0e510ca13a736073add59b797b67c22b96b21b",
+          "output_unchanged": "EvidenceCodec names node_version, a new optional field of the build proof that only site-build writes and only client-source-publish reads"
         }
       ]
     }

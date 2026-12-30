@@ -211,7 +211,7 @@ export class SpawnCommandRunner implements CommandRunner {
 
 export class SiteBuildStage implements Stage {
   name = "site-build";
-  version = "5.2.0";
+  version = "5.3.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["assembly" as const],
     // The build refreshes the assembly manifest (install adds the lockfile) and
@@ -312,6 +312,7 @@ export class SiteBuildStage implements Stage {
       assemblySha256: assemblyRecord.sha256,
       startedAt,
       packageManagerVersion: versionResult.stdout.trim() || "Unknown",
+      nodeVersion: process.versions.node,
       installCommand,
       checkCommand,
       buildCommand,
@@ -426,6 +427,7 @@ export class SiteBuildStage implements Stage {
       assemblySha256: assemblyRecord.sha256,
       startedAt,
       packageManagerVersion: identity.npmVersion,
+      nodeVersion: identity.nodeVersion,
       installCommand: ["sandbox-image", `${sandbox.image}@${identity.imageId}`],
       checkCommand: ["docker", ...check.dockerArgs],
       buildCommand: ["docker", ...build.dockerArgs],
@@ -449,6 +451,7 @@ export class SiteBuildStage implements Stage {
       assemblySha256: string;
       startedAt: string;
       packageManagerVersion: string;
+      nodeVersion: string;
       installCommand: string[];
       checkCommand: string[];
       buildCommand: string[];
@@ -499,6 +502,7 @@ export class SiteBuildStage implements Stage {
       distDigest: dist.digest,
       packageManager: "npm",
       packageManagerVersion: details.packageManagerVersion,
+      nodeVersion: details.nodeVersion,
       installCommand: details.installCommand,
       checkCommand: details.checkCommand,
       buildCommand: details.buildCommand,

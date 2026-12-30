@@ -68,6 +68,7 @@
       "type": "string",
       "minLength": 1
     },
+    "node_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
     "install_command": {
       "type": "array",
       "minItems": 2,
