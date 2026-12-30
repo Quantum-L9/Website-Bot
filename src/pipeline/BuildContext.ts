@@ -70,6 +70,14 @@ export interface ContactFormSpec {
    */
   embed_url?: string;
   /**
+   * The client's lead form file (website-bot.lead-form/v1), a path from the repository's root. The
+   * spec loader reads paths and unbound_note from it (src/realization/leadForm.ts), so neither is
+   * written here as well.
+   */
+  lead_form?: string;
+  /** With lead_form: the published address of each path's provider form, by path code. All or none. */
+  embed_urls?: Record<string, string>;
+  /**
    * One form for each kind of inquiry, in the order the contact page offers them, in place of
    * embed_url. `id` is the fragment a link to that form carries.
    */

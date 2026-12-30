@@ -19,6 +19,7 @@ import { parseArgs } from "node:util";
 import { parse } from "yaml";
 import type { BuildContext } from "../src/pipeline/BuildContext.js";
 import { type LeadCaptureDocument, leadCaptureDocument } from "../src/realization/leadCapture.js";
+import { withLeadForm } from "../src/realization/leadForm.js";
 import { LeadEndpointVerificationStage } from "../src/stages/LeadEndpointVerificationStage.js";
 
 /**
@@ -32,8 +33,8 @@ export async function committedContext(
   const envelope = parse(readFileSync(envelopePath, "utf-8")) as {
     body?: BuildContext["domainSpec"];
   };
-  const domainSpec = envelope.body;
-  if (!domainSpec?.client_id) throw new Error(`${envelopePath}: not a DomainSpec envelope`);
+  if (!envelope.body?.client_id) throw new Error(`${envelopePath}: not a DomainSpec envelope`);
+  const domainSpec = withLeadForm(envelope.body);
   const offline = () => Promise.reject(new Error("committed input: no submission is made"));
   const ctx = {
     buildId: "committed",

@@ -594,6 +594,11 @@
           "version": "2.23.0",
           "fingerprint": "sha256:ef668fac2f3be39277afd71f121674eb3723b01d06af50e61a0f94e221b166d3",
           "output_unchanged": "only a DomainSpec or presentation that uses one of the new optional settings gets a different result; without them the output is unchanged"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:43d4668029a65e75e06343b99cf00ceee34a9e42272add40b5bfa75cb1c7b6ff",
+          "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
         }
       ]
     },
@@ -1076,6 +1081,11 @@
           "version": "2.4.0",
           "fingerprint": "sha256:6080f92650032782d63a22ae1df742af235a61217f82724ec3e9160bc0d99955",
           "output_unchanged": "the DomainSpec validator it imports also reads the new optional fields; the output for a spec without them is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:2f6f4cfd02e7e01fa183cd0d76de70d66d304451be52c86a5e8ae5197958a342",
+          "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
         }
       ]
     },
@@ -2121,6 +2131,11 @@
           "version": "1.8.2",
           "fingerprint": "sha256:f197b3a1bd60a2a2329703329d0174a9286a4391da91c2ed4b6309329d7a915f",
           "output_unchanged": "the DomainSpec validator it imports also reads the new optional fields; the output for a spec without them is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:5d18d49d92423b6e68991f880c6c49016c6c3192e28a9616e3296836d2894ea6",
+          "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
         }
       ]
     },
@@ -3968,6 +3983,11 @@
           "version": "4.1.1",
           "fingerprint": "sha256:a6c5b6a9728ba422d2474b488bd9c079b19946c31f66148e1367227bd492b306",
           "output_unchanged": "the DomainSpec validator it imports also reads the new optional fields; the output for a spec without them is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:35e55902a122920adf6d20edb3d91fdd8b53d763a9bf5e9e8b3ef029d7af23ce",
+          "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
         }
       ]
     },
