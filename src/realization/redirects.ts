@@ -219,6 +219,17 @@ const WELL_KNOWN_FILE =
   /^\/(robots\.txt|sitemap[\w.-]*\.xml|llms(-full)?\.txt|favicon\.\w+|apple-touch-icon[\w-]*\.png|manifest\.json|[\w-]+\.webmanifest)$/i;
 
 /**
+ * The one file a map may redirect: the sitemap name an old site was registered under, to the index this
+ * site writes. A search engine asks for the address it knows. Nothing is hidden: the generator writes no
+ * /sitemap.xml, and the rule ends the moment it does.
+ */
+const movesSitemap = (source: string, destination: string | undefined): boolean =>
+  source === "/sitemap.xml" &&
+  destination === "/sitemap-index.xml" &&
+  generatedFiles.has(destination) &&
+  !generatedFiles.has(source);
+
+/**
  * Whether `path` is one of the site's own files. The host applies a redirect before it looks for a
  * file, so a redirect there would hide it.
  */
@@ -229,13 +240,14 @@ function sourceProblem(
   source: string,
   address: Address | undefined,
   kind: "redirect" | "retired",
+  destination?: string,
 ): string | undefined {
   if (!address) return "is not a site path (it must start with one / and hold no space, \\ or #)";
   if (source.length > MAX_REDIRECT_LENGTH)
     return `is longer than ${MAX_REDIRECT_LENGTH} characters`;
   // A retired address renders no rule, so nothing the host reads into a rule's source concerns it.
   if (kind === "retired") return undefined;
-  if (isSiteFile(address.path))
+  if (isSiteFile(address.path) && !movesSitemap(source, destination))
     return "is a file or asset path of the new site, which the redirect would hide";
   if (PATTERN_CHARACTER.test(address.path))
     return "holds a character the host reads as a pattern; retire it here and redirect it in the host's own configuration";
@@ -272,9 +284,13 @@ export function validateRedirects(
 
   const known = routePaths(routes);
   const seen = new Map<string, Address>();
-  const claim = (source: string, kind: "redirect" | "retired"): Address | undefined => {
+  const claim = (
+    source: string,
+    kind: "redirect" | "retired",
+    destination?: string,
+  ): Address | undefined => {
     const address = parseSource(source);
-    const problem = sourceProblem(source, address, kind);
+    const problem = sourceProblem(source, address, kind, destination);
     if (problem || !address) {
       problems.push(`${kind} ${source}: ${problem}`);
       return undefined;
@@ -288,7 +304,7 @@ export function validateRedirects(
   };
   const claimed = document.redirects.map((entry) => ({
     entry,
-    address: claim(entry.source, "redirect"),
+    address: claim(entry.source, "redirect", entry.destination),
   }));
   for (const entry of document.retired) {
     claim(entry.source, "retired");
@@ -298,6 +314,7 @@ export function validateRedirects(
   for (const { entry, address } of claimed) {
     const at = `redirect ${entry.source}`;
     const { destination } = entry;
+    if (movesSitemap(entry.source, destination)) continue;
     if (
       !destination?.startsWith("/") ||
       destination.startsWith("//") ||

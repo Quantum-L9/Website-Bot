@@ -464,6 +464,16 @@ void test("a redirect never hides a file of the site: everything the generator w
     assert.deepEqual(problemsOf({ redirects: [{ source, destination: "/services" }] }), [], source);
 });
 
+void test("the old sitemap address may lead to the site's own sitemap index, and nowhere else", () => {
+  const move = (source: string, destination: string) =>
+    problemsOf({ redirects: [{ source, destination }] }).join();
+  assert.equal(move("/sitemap.xml", "/sitemap-index.xml"), "");
+  for (const destination of ["/", "/services", "/sitemap-0.xml", "/sitemap.xml", "/robots.txt"])
+    assert.match(move("/sitemap.xml", destination), /a file or asset path/, destination);
+  for (const source of ["/sitemap-index.xml", "/sitemap-0.xml", "/sitemap.xml?a=1", "/robots.txt"])
+    assert.match(move(source, "/sitemap-index.xml"), /a file or asset path/, source);
+});
+
 void test("a new host cannot redirect the old host's addresses, and the map must say what does", () => {
   const moved = run([{ url: `${OLD}/` }], { siteUrl: "https://new-name.example" });
   assert.match(redirectObligation(moved, undefined)?.refusal ?? "", /state in the redirect map/);

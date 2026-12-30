@@ -599,6 +599,11 @@
           "version": "2.23.0",
           "fingerprint": "sha256:43d4668029a65e75e06343b99cf00ceee34a9e42272add40b5bfa75cb1c7b6ff",
           "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:458b95156f56ba39a10e3b1af59988414c83f0d0f9c89654e506831b8747c5a5",
+          "output_unchanged": "a redirect map may also lead /sitemap.xml to the site's sitemap index; every other map is judged and rendered as before"
         }
       ]
     },
