@@ -1,10 +1,15 @@
 // L9_META: layer=stage, role=client_source_publisher, stage_index=9, status=active, version=2.2.0
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
+import type { BuildProof } from "../pipeline/evidence/BuildProof.js";
 import type { PublicationEvidence } from "../pipeline/evidence/PublicationEvidence.js";
+import {
+  SITE_QUALIFICATION_PATH,
+  siteQualification,
+} from "../pipeline/evidence/SiteQualification.js";
 import type { Stage, StageRunResult } from "../pipeline/PipelineRunner.js";
 import { resolveEnvRef } from "../provisioning/secret-ref.js";
 import {
@@ -113,7 +118,7 @@ interface GitTreeResponse {
 
 export class ClientSourcePublishStage implements Stage {
   name = "client-source-publish";
-  version = "3.3.0";
+  version = "3.4.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => ["publication" as const],
@@ -150,6 +155,7 @@ export class ClientSourcePublishStage implements Stage {
     const { githubRepo, sourceBranch } = deployTarget;
     this.validateTarget(githubRepo, sourceBranch);
 
+    await this.writeSiteQualification(ctx, storedBuild.value);
     const { manifestText, managedManifestDigest } = this.prepareGeneratedManifest(
       ctx,
       currentSource,
@@ -230,6 +236,19 @@ export class ClientSourcePublishStage implements Stage {
         error instanceof Error ? error.message : String(error),
       );
     }
+  }
+
+  /** States what passed, or removes an earlier statement when this run has no canonical product. */
+  private async writeSiteQualification(ctx: BuildContext, proof: BuildProof): Promise<void> {
+    const path = resolve(ctx.outputDir, SITE_QUALIFICATION_PATH);
+    const realization = await ctx.evidenceStore.readRealization();
+    const document = siteQualification(proof, realization?.value);
+    if (!document) {
+      rmSync(path, { force: true });
+      return;
+    }
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, `${JSON.stringify(document, null, 2)}\n`, "utf-8");
   }
 
   private prepareGeneratedManifest(

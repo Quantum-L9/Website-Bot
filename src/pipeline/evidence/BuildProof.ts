@@ -24,6 +24,8 @@ export interface BuildProof {
   distDigest: string;
   packageManager: "npm";
   packageManagerVersion: string;
+  /** The Node version the site was built with. Absent in proofs recorded before it was kept. */
+  nodeVersion?: string;
   installCommand: string[];
   checkCommand: string[];
   buildCommand: string[];
@@ -64,6 +66,8 @@ export function validateBuildProof(value: unknown): asserts value is BuildProof 
   }
   if (proof.packageManager !== "npm" || !proof.packageManagerVersion)
     throw new Error("build proof runtime is incomplete");
+  if (proof.nodeVersion !== undefined && !/^\d+\.\d+\.\d+$/.test(proof.nodeVersion))
+    throw new Error("build proof Node version is invalid");
   for (const command of [proof.installCommand, proof.checkCommand, proof.buildCommand]) {
     if (
       !Array.isArray(command) ||

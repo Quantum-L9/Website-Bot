@@ -64,6 +64,7 @@ const ARTIFACT_KEYS: Record<
     distDigest: "dist_digest",
     packageManager: "package_manager",
     packageManagerVersion: "package_manager_version",
+    nodeVersion: "node_version",
     installCommand: "install_command",
     checkCommand: "check_command",
     buildCommand: "build_command",
