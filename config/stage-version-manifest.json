@@ -801,6 +801,10 @@
           "version": "1.0.1",
           "fingerprint": "sha256:957a05318bce31c64045697b0bcc721798b2d80824e62497144b492dc1408e51",
           "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:406456f72390b0ccdc3fa64cfa4eef35ca700dfdcfb46a4fb651203e4af04db5"
         }
       ]
     },
@@ -1171,6 +1175,11 @@
         {
           "version": "5.7.0",
           "fingerprint": "sha256:8da4834ec67fa53624b592632aa39de8ced7809f49ce3e77ec75c3a651e5e711"
+        },
+        {
+          "version": "5.7.0",
+          "fingerprint": "sha256:c5a3e36d9a42eb9c81297b8ed1a7f8ef81469d34fae35a50c87b8afa6cad7da5",
+          "output_unchanged": "improvement snapshot read through one open file; an accepted snapshot emits the same handoff"
         }
       ]
     },
@@ -2267,6 +2276,11 @@
           "version": "1.0.2",
           "fingerprint": "sha256:af12362272706398eb25cafdfb9379192f3cc10300b2e1270026366b37387691",
           "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:87dcdf66bd8ce776300291bbee7ad887d386ebab5fe7831c2a823e52616d7c22",
+          "output_unchanged": "the first backup is created, never overwritten; the written specification is unchanged"
         }
       ]
     },
@@ -3907,6 +3921,10 @@
         {
           "version": "2.2.0",
           "fingerprint": "sha256:a8578d22577a82d82e48b8b182d38f2b09406b4e33f70c43273a1e6fe75cdd71"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:7f2b47f53c55fcb3335ce3dbd53c600d0053be3ba1abd64acb8603edcecd02fa"
         }
       ]
     },

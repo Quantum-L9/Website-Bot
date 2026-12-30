@@ -137,7 +137,7 @@ provenance:
         src/components/capabilities/RelationshipGraphIllustration.astro: sha256:a928fd88535701655d8062834c75ce288d7613e11686ea81b032109629ff9a33
         src/data/site.ts: sha256:a5fe0a0d935b9aeadbeba04a6010ff606cb808d818dceccc248c15e569969610
         src/layouts/BaseLayout.astro: sha256:a2acd68bbf40d6e6543a2c29ed3bfb4b1146b32af5354c31cf4359931892287d
-        src/lib/presentation.ts: sha256:874bc6a60c0f6255b64acb004bb134738582219b9570aa698f7422aca65caa42
+        src/lib/presentation.ts: sha256:a1090e51affce6848e9acc098b8795a77a28ce2dc5a0747e0a51648dc9fb9de3
         src/lib/siteConfig.ts: sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349
         src/lib/tones.ts: sha256:57ed2dece7f1007223d2cd766fd889c3ec53336fdf7932360e9619f5a832ec16
         src/lib/types.ts: sha256:47fd86907de9e8bdaf78cc63d4442f3d5b75f8f749be2c9723c7f914f2c524a0
@@ -190,7 +190,7 @@ provenance:
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
     stage_reuse: false
     stage_reuse_count: 0
-  output_digest: sha256:e2232f256d5a0c45e6b01b412df37518b8a874fa74863b805fc4ebca0663a300
+  output_digest: sha256:ff3e169fef2240e1c4350c4597ed18c2f11699d10505c64d061779e6c3d8ff31
   pinned_inputs:
   - digest: sha256:8b52ed9c3061975e1c0c8caaa9ce32a2adf3707a37912bcd28f39b67015c9e19
     path: templates/sce-gdr-02/package.json.template
@@ -216,7 +216,7 @@ provenance:
     path: templates/sce-gdr-02/src/data/site.ts.template
     ref: l9.pinned-input/src/data/site.ts/template
     role: template
-  - digest: sha256:874bc6a60c0f6255b64acb004bb134738582219b9570aa698f7422aca65caa42
+  - digest: sha256:a1090e51affce6848e9acc098b8795a77a28ce2dc5a0747e0a51648dc9fb9de3
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
     ref: l9.pinned-input/src/lib/presentation.ts/template
     role: template
@@ -436,10 +436,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:874bc6a60c0f6255b64acb004bb134738582219b9570aa698f7422aca65caa42
+      observed_content_digest: sha256:a1090e51affce6848e9acc098b8795a77a28ce2dc5a0747e0a51648dc9fb9de3
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:874bc6a60c0f6255b64acb004bb134738582219b9570aa698f7422aca65caa42
+      planned_content_digest: sha256:a1090e51affce6848e9acc098b8795a77a28ce2dc5a0747e0a51648dc9fb9de3
       profile_digest: null
       profile_ref: null
       relative_path: src/lib/presentation.ts
@@ -908,7 +908,7 @@ receipt:
         src/components/capabilities/RelationshipGraphIllustration.astro: sha256:a928fd88535701655d8062834c75ce288d7613e11686ea81b032109629ff9a33
         src/data/site.ts: sha256:a5fe0a0d935b9aeadbeba04a6010ff606cb808d818dceccc248c15e569969610
         src/layouts/BaseLayout.astro: sha256:a2acd68bbf40d6e6543a2c29ed3bfb4b1146b32af5354c31cf4359931892287d
-        src/lib/presentation.ts: sha256:874bc6a60c0f6255b64acb004bb134738582219b9570aa698f7422aca65caa42
+        src/lib/presentation.ts: sha256:a1090e51affce6848e9acc098b8795a77a28ce2dc5a0747e0a51648dc9fb9de3
         src/lib/siteConfig.ts: sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349
         src/lib/tones.ts: sha256:57ed2dece7f1007223d2cd766fd889c3ec53336fdf7932360e9619f5a832ec16
         src/lib/types.ts: sha256:47fd86907de9e8bdaf78cc63d4442f3d5b75f8f749be2c9723c7f914f2c524a0
@@ -1015,7 +1015,7 @@ receipt:
     path: templates/sce-gdr-02/src/data/site.ts.template
     ref: l9.pinned-input/src/data/site.ts/template
     role: template
-  - digest: sha256:874bc6a60c0f6255b64acb004bb134738582219b9570aa698f7422aca65caa42
+  - digest: sha256:a1090e51affce6848e9acc098b8795a77a28ce2dc5a0747e0a51648dc9fb9de3
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
     ref: l9.pinned-input/src/lib/presentation.ts/template
     role: template
@@ -1139,7 +1139,7 @@ receipt:
     ref: l9.requested-output/src/lib/types.ts
   - digest: sha256:2fe02042127637520c3306f7363ed910ee788c19813487c234529c00f997ae0b
     ref: l9.requested-output/src/data/site.ts
-  - digest: sha256:b0f8b66d9eb395aa15f0012366a9dc4a8476f7e529f8cdd578c9886a6d370551
+  - digest: sha256:a55d1dcd9cfc48233648bd64afccf1c656394679ae310e1aaf80e8ff94d29e1a
     ref: l9.requested-output/src/lib/presentation.ts
   - digest: sha256:547500f664ad0f816dd63da5e801ea4457f556ed6bdccc51943cca5c47bb67cb
     ref: l9.requested-output/src/lib/tones.ts
@@ -1195,7 +1195,7 @@ receipt:
     ref: l9.requested-output/public/fonts/OFL-inter.txt
   operation: rendering
   output:
-    digest: sha256:e2232f256d5a0c45e6b01b412df37518b8a874fa74863b805fc4ebca0663a300
+    digest: sha256:ff3e169fef2240e1c4350c4597ed18c2f11699d10505c64d061779e6c3d8ff31
     ref: l9.compiled-artifact-set/website-bot.domain-spec/replay-plumbing
   producer_identity:
     compiler: l9-semantic-compiler
@@ -1204,8 +1204,8 @@ receipt:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:11c701416a74ecf033ce0cf411716043eefbe16e223054a03aa83cad8ed65256
-  receipt_identity: l9.receipt-instance/37c5630352f3de08f20c2fa7c9fdf4e62b099a9e5598c41fff0c978b72a38ec5
+  receipt_digest: sha256:972eae85e19af649eaffd6b90c2f2526447cd05723481c43f191a5e2588d8a73
+  receipt_identity: l9.receipt-instance/5fff196c523e9974c0934b5f69aca1e60946604bd788330302d0e3d3f97b98ab
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
@@ -1319,7 +1319,7 @@ receipt:
         relative_path: src/data/site.ts
         target: templated-text
       - artifact_ref: src/lib/presentation.ts
-        observed_content_digest: sha256:874bc6a60c0f6255b64acb004bb134738582219b9570aa698f7422aca65caa42
+        observed_content_digest: sha256:a1090e51affce6848e9acc098b8795a77a28ce2dc5a0747e0a51648dc9fb9de3
         reason: target_semantic_projection_unavailable
         relative_path: src/lib/presentation.ts
         target: templated-text
@@ -1553,10 +1553,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:874bc6a60c0f6255b64acb004bb134738582219b9570aa698f7422aca65caa42
+        observed_content_digest: sha256:a1090e51affce6848e9acc098b8795a77a28ce2dc5a0747e0a51648dc9fb9de3
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:874bc6a60c0f6255b64acb004bb134738582219b9570aa698f7422aca65caa42
+        planned_content_digest: sha256:a1090e51affce6848e9acc098b8795a77a28ce2dc5a0747e0a51648dc9fb9de3
         profile_digest: null
         profile_ref: null
         relative_path: src/lib/presentation.ts

@@ -60,7 +60,7 @@ export interface DesignReferenceAcquisitionDeps {
 
 export class DesignReferenceAcquisitionStage implements Stage {
   name = "design-reference-acquisition";
-  version = "1.0.1";
+  version = "1.0.2";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],

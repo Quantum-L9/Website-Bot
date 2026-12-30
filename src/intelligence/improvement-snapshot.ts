@@ -9,13 +9,16 @@
 // written by a model or taken from the web, so it is shown as text and never passed to a model.
 import { createHash, randomUUID } from "node:crypto";
 import {
+  closeSync,
+  constants,
   existsSync,
+  fstatSync,
   mkdirSync,
+  openSync,
   readFileSync,
   realpathSync,
   renameSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -212,12 +215,29 @@ export function writeImprovementSnapshot(
   return `${IMPROVEMENT_SNAPSHOT_DIR}/${snapshot.client_id}/${name}`;
 }
 
+/** The text of one regular file: what is judged and what is read are the same open file. */
+function snapshotText(path: string, shown: string): string {
+  let descriptor: number;
+  try {
+    descriptor = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  } catch {
+    return refuse(`${shown} does not exist`);
+  }
+  try {
+    const stat = fstatSync(descriptor);
+    if (!stat.isFile()) refuse(`${shown} does not exist`);
+    if (stat.size > MAX_FILE_BYTES) refuse(`${shown} is too large to be one`);
+    return readFileSync(descriptor, "utf-8");
+  } finally {
+    closeSync(descriptor);
+  }
+}
+
 function readSnapshotFile(path: string, shown: string): ImprovementSnapshot {
-  if (!existsSync(path) || !statSync(path).isFile()) refuse(`${shown} does not exist`);
-  if (statSync(path).size > MAX_FILE_BYTES) refuse(`${shown} is too large to be one`);
+  const text = snapshotText(path, shown);
   let value: unknown;
   try {
-    value = JSON.parse(readFileSync(path, "utf-8"));
+    value = JSON.parse(text);
   } catch {
     // The parser's message quotes the file; the path is enough.
     refuse(`${shown} is not valid JSON`);
@@ -236,9 +256,15 @@ export function readImprovementSnapshot(
   const path = resolve(root, file);
   if (isAbsolute(file) || !isInside(root, path))
     refuse(`${shown} must be a path inside the repository`);
-  if (existsSync(path) && !isInside(root, realpathSync(path)))
-    refuse(`${shown} leads out of the repository`);
-  return readSnapshotFile(path, shown);
+  // The file a link leads to is the one checked, and the one read.
+  let real: string;
+  try {
+    real = realpathSync(path);
+  } catch {
+    return refuse(`${shown} does not exist`);
+  }
+  if (!isInside(root, real)) refuse(`${shown} leads out of the repository`);
+  return readSnapshotFile(real, shown);
 }
 
 /** The bare host a proposal's `site` is compared with, or undefined when the value names none. */

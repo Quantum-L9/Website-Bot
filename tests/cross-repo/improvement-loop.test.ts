@@ -1047,10 +1047,19 @@ describe("the improvement loop, both bots", { skip }, () => {
       asked(page),
       edited.faqs.map((faq) => faq.question),
     );
-    const html = readFileSync(join(dist, page, "index.html"), "utf8").replace(
-      /<script[\s\S]*?<\/script>/g,
-      "",
+    // The page without its scripts: after each opening, only what follows the closing tag.
+    const [before, ...scripts] = readFileSync(join(dist, page, "index.html"), "utf8").split(
+      /<script\b/i,
     );
+    const html = [
+      before,
+      ...scripts.map((part) =>
+        part
+          .split(/<\/script\b/i)
+          .slice(1)
+          .join(""),
+      ),
+    ].join("");
     for (const text of [draft.question, draft.answer]) assert.ok(html.includes(text), text);
     for (const route of routes)
       if (route.path !== page) assert.ok(!asked(route.path).includes(draft.question), route.path);

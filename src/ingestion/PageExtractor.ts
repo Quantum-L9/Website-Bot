@@ -52,14 +52,15 @@ export interface ExtractedPage {
 const ABOVE_FOLD_BYTES = 24_000;
 const BODY_TEXT_CHARS = 8_000;
 
+/** `&amp;` is decoded last: what a page writes as `&amp;lt;` is the text `&lt;`, not a `<`. */
 function decodeEntities(value: string): string {
   return value
-    .replaceAll("&amp;", "&")
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
     .replaceAll("&quot;", '"')
     .replaceAll("&#39;", "'")
     .replaceAll("&nbsp;", " ")
+    .replaceAll("&amp;", "&")
     .trim();
 }
 
@@ -77,24 +78,12 @@ function attr(tag: string, name: string): string | undefined {
   return decodeEntities(bare[1]);
 }
 
+/** The web address a link names, or nothing: a script, a mailbox or a phone number is no address. */
 function absolute(href: string | undefined, baseUrl: string): string | undefined {
-  if (!href) return undefined;
-  const trimmed = href.trim();
-  if (
-    !trimmed ||
-    trimmed.startsWith("#") ||
-    trimmed.startsWith("data:") ||
-    trimmed.startsWith("javascript:") ||
-    trimmed.startsWith("mailto:") ||
-    trimmed.startsWith("tel:")
-  ) {
-    return undefined;
-  }
-  try {
-    return new URL(trimmed, baseUrl).toString();
-  } catch {
-    return undefined;
-  }
+  const trimmed = href?.trim();
+  if (!trimmed || trimmed.startsWith("#") || !URL.canParse(trimmed, baseUrl)) return undefined;
+  const url = new URL(trimmed, baseUrl);
+  return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : undefined;
 }
 
 /** Parse a srcset attribute into its candidate URLs (widths/densities dropped). */
@@ -204,7 +193,7 @@ function collectImageNode(node: unknown, baseUrl: string, urls: string[]): void 
 function collectStructuredDataImages(html: string, baseUrl: string): string[] {
   const urls: string[] = [];
   const blocks = html.matchAll(
-    /<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+    /<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\b[^>]*>/gi,
   );
   for (const block of blocks) {
     try {
@@ -344,7 +333,7 @@ const MIN_PARAGRAPH_CHARS = 20;
 function stripElements(html: string, names: readonly string[]): string {
   let out = html;
   for (const name of names) {
-    out = out.replace(new RegExp(`<${name}\\b[\\s\\S]*?<\\/${name}>`, "gi"), " ");
+    out = out.replace(new RegExp(`<${name}\\b[\\s\\S]*?<\\/${name}\\b[^>]*>`, "gi"), " ");
   }
   return out;
 }
@@ -411,11 +400,11 @@ export function extractPage(html: string, baseUrl: string): ExtractedPage {
   const images = collectImages(html, baseUrl, headingPositions, ogImage);
 
   const stripped = html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<header[\s\S]*?<\/header>/gi, " ")
-    .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
-    .replace(/<footer[\s\S]*?<\/footer>/gi, " ");
+    .replace(/<script[\s\S]*?<\/script\b[^>]*>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style\b[^>]*>/gi, " ")
+    .replace(/<header[\s\S]*?<\/header\b[^>]*>/gi, " ")
+    .replace(/<nav[\s\S]*?<\/nav\b[^>]*>/gi, " ")
+    .replace(/<footer[\s\S]*?<\/footer\b[^>]*>/gi, " ");
   const bodyText = stripTags(stripped).slice(0, BODY_TEXT_CHARS) || undefined;
   const textExcerpt = bodyText ? bodyText.slice(0, 500) : undefined;
   const phones = extractPhones(html);

@@ -61,7 +61,7 @@ source_surfaces:
       - path: site-realization.yaml
         semantic_role: site_realization_contract
         coordinate: website-bot.site/scrapmanagement_com.contract/site-realization@1
-        digest: sha256:63a84aa86c6b275702b076d29815efc6556f490e1cfdd4c1265537833faea9b8
+        digest: sha256:c2b73666da2715fab9f7509fe8019ee0142b7f1e0a6d4ab17cc3c1821a76ee12
   derived:
     - realized/
 repository_structure:
@@ -88,7 +88,7 @@ provenance:
   repository: Quantum-L9/Website-Bot
   source_revision: sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
   product_topology_digest: sha256:6d3b88ab4f0c9e13c8aa0fc57ea6451ef09cc038268d4bc71a0d32ae9af759f0
-  current_revision: website-bot.site/scrapmanagement_com/repository-spec@sha256:63a84aa86c6b275702b076d29815efc6556f490e1cfdd4c1265537833faea9b8
+  current_revision: website-bot.site/scrapmanagement_com/repository-spec@sha256:c2b73666da2715fab9f7509fe8019ee0142b7f1e0a6d4ab17cc3c1821a76ee12
 unknowns:
   material: []
   non_material: []
