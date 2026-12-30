@@ -45,6 +45,7 @@ export class JsonStore {
     writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, {
       encoding: "utf-8",
       flag: "wx",
+      mode: 0o600,
     });
     renameSync(temporary, target);
   }

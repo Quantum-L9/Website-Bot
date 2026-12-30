@@ -3,7 +3,9 @@
 // cases map the pack's stress-and-disconfirm matrix onto the real modules.
 
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
+import { mkdtempSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import type { ReleaseReceipt } from "../../../src/pipeline/evidence/ReleaseReceipt.js";
 import type { PEPack } from "../../../src/recursive/contracts/types.js";
@@ -149,6 +151,19 @@ test("a path beside the store is outside it, even when its name starts like the 
   assert.throws(() => store.pathFor("../campaign-other/state.json"), /escapes store root/);
   assert.equal(store.pathFor("wave/state.json"), "/srv/campaign/wave/state.json");
   assert.equal(store.pathFor("."), "/srv/campaign");
+});
+
+test("the store's files are for their owner alone", () => {
+  const root = mkdtempSync(join(tmpdir(), "store-mode-"));
+  try {
+    const store = new JsonStore(root);
+    store.write("wave/state.json", { step: 1 });
+    store.write("wave/state.json", { step: 2 });
+    assert.deepEqual(store.read("wave/state.json"), { step: 2 });
+    assert.equal(statSync(store.pathFor("wave/state.json")).mode & 0o777, 0o600);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("stale fenced worker cannot commit state", () => {
