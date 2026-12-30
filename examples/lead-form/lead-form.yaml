@@ -9,7 +9,7 @@ route: /contact
 status: draft
 paths:
   field: intent_path
-  label: How can we help?
+  label: Choose your side
   control: segmented
   required: true
   options:
@@ -112,7 +112,7 @@ fields:
 - id: services
   path: become_partner
   label: Services your company offers
-  help: Select all that apply.
+  help: Choose as many as fit.
   # Buttons take several answers unless multiple is false.
   control: buttons
   multiple: true
@@ -136,12 +136,12 @@ fields:
   cognito_name: Email
 - id: more_details
   path: start_project
-  label: Add details
+  label: More about the project
   help: Dates, access and other notes
   # Optional questions fold away behind a toggle; `under` puts them there.
   control: toggle
   required: false
-  cognito_name: AddDetails
+  cognito_name: MoreDetails
 - id: notes
   path: start_project
   label: Notes
@@ -152,9 +152,9 @@ fields:
   under: more_details
 assurance: A person reads every request.
 states:
-  upload: Take photos with your phone or choose them from your files. Up to 6.
+  upload: Add up to 6 photos from this device.
   uploading: Adding your files
-  missing: Please complete this field
+  missing: This one is needed
   photo_missing: Please add at least one photo
   file_type: Please choose one of the listed file types
   sending: Sending
@@ -164,5 +164,5 @@ states:
 hidden_fields:
 - cognito_name: RouteSource
   path: null
-  purpose: The page the visitor came from
+  purpose: Where the visit started
   value: Set by the website
