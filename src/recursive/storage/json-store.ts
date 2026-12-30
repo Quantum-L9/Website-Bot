@@ -9,7 +9,7 @@ import {
   renameSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, resolve, sep } from "node:path";
 
 /**
  * Durable JSON persistence for recursive-run state, matching the repo's
@@ -24,7 +24,8 @@ export class JsonStore {
 
   pathFor(relativePath: string): string {
     const absolute = resolve(this.root, relativePath);
-    if (!absolute.startsWith(resolve(this.root)))
+    const root = resolve(this.root);
+    if (absolute !== root && !absolute.startsWith(root + sep))
       throw new Error(`path escapes store root: ${relativePath}`);
     return absolute;
   }
@@ -41,7 +42,11 @@ export class JsonStore {
     const target = this.pathFor(relativePath);
     mkdirSync(dirname(target), { recursive: true });
     const temporary = `${target}.${randomBytes(6).toString("hex")}.tmp`;
-    writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, "utf-8");
+    writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, {
+      encoding: "utf-8",
+      flag: "wx",
+      mode: 0o600,
+    });
     renameSync(temporary, target);
   }
 

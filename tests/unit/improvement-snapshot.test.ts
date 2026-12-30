@@ -198,13 +198,13 @@ test("a build is admitted with proposals of its client, its site, its contract a
 
 test("proposals for another site are refused with the reason: they would never be measured", () => {
   for (const [siteUrl, named] of [
-    ["https://other.example.com", "other\\.example\\.com"],
-    ["", "a site it does not name"],
-  ])
-    assert.throws(
-      () => admit(snapshotOf(), { siteUrl }),
-      refusal(new RegExp(`are for ci-test\\.example\\.com.*builds ${named}.*never be measured`)),
-    );
+    [
+      "https://other.example.com",
+      /are for ci-test\.example\.com.*builds other\.example\.com.*never be measured/,
+    ],
+    ["", /are for ci-test\.example\.com.*builds a site it does not name.*never be measured/],
+  ] as const)
+    assert.throws(() => admit(snapshotOf(), { siteUrl }), refusal(named));
   assert.equal(siteHostOf("WWW.Example.com/path"), "example.com");
   assert.equal(siteHostOf("not a url"), undefined);
 });

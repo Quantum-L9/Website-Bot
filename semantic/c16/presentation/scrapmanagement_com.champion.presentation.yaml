@@ -1,0 +1,590 @@
+schema: website-bot.presentation-spec/v1
+spec_id: scrapmanagement_com.v0
+client_id: scrapmanagement_com
+domain_spec:
+  ref: website-bot.domain-spec/scrapmanagement_com
+  revision: sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
+visual_system:
+  palette:
+    scheme: light
+    roles:
+      ground: "#F5F2EA"
+      surface: "#FFFFFF"
+      text: "#111111"
+      accent: "#09B70E"
+      accent_strong: "#06750A"
+      accent_soft: "#E3F2E3"
+    text_emphasis: three_level
+    rule_tone: accent
+    focus_tone: accent_strong
+  type:
+    roles:
+      display: Archivo
+      body: Inter
+      statement: Space Grotesk
+    scale:
+      base: large
+      contrast: standard
+    tracking:
+      display: tight
+      eyebrow: wide
+    eyebrow_case: uppercase
+    balanced_headings: true
+    weight:
+      display: semibold
+      statement: regular
+  space:
+    gutter: normal
+    content_width: wide
+    default_rhythm: normal
+  surfaces:
+    separator: hairline
+    radius: square
+  brand_mark:
+    asset: global:logo
+    ground: paper
+  motifs:
+    glyph: none
+    field: none
+    horizon: none
+  imagery:
+    medium: photograph
+    light: daylight
+    grade: natural
+  motion:
+    policy: none
+    page_transition: none
+navigation:
+  placement: top_bar
+  material: solid
+  active_state: underline
+  progress_indicator: false
+  narrow:
+    pattern: disclosure
+    show_current_route: true
+    label: Menu
+footer:
+  composition: sign_off
+  align: start
+  tone: inverse
+actions:
+  primary: filled
+  secondary: outline
+  persistent: none
+exclusions:
+  - card_grid
+  - ui_screenshot
+  - logo_wall
+  - chat_chip
+  - repeated_cta_band
+  - sticky_top_bar
+  - top_left_badge_logo
+routes:
+  - route: /
+    fold:
+      - heading
+      - lede
+      - primary_action
+    sections:
+      - content:
+          - hero
+        intent: introduce
+        arrangement:
+          layout: overlay
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          heading_treatment: luminous
+          measure: normal
+          lede: large
+        actions: primary
+        image:
+          role: hero
+          picture: mixed-rigid-bales
+          treatment: backdrop
+          narrow: cover
+          focus: center
+      - content:
+          - materials
+        intent: explain
+        arrangement:
+          layout: split
+          align: start
+          ratio: narrow_wide
+          copy_side: start
+        hierarchy:
+          focal: list
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        list_style: ruled
+        actions: none
+        image:
+          role: material
+          picture: hdpe-bottle-bales
+          treatment: beside
+          narrow: stack
+          aspect: landscape
+          focus: center
+          edge: bleed
+      - content:
+          - how-it-works
+        intent: process
+        arrangement:
+          layout: sequence
+          align: start
+        hierarchy:
+          focal: list
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        list_style: numbered_caps
+        actions: none
+        ground:
+          field: lines
+          intensity: low
+      - content:
+          - approach
+        intent: explain
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          measure: narrow
+        actions: none
+        tone: surface
+      - content:
+          - testimonial
+        intent: approve
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: statement
+          heading_scale: h2
+          heading_role: statement
+          measure: normal
+        block_roles:
+          - section: testimonial
+            block: 0
+            role: pull_quote
+          - section: testimonial
+            block: 1
+            role: caption
+        actions: none
+      - content:
+          - final-cta
+        intent: invite
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          measure: normal
+        actions: primary
+        tone: inverse
+      - content:
+          - faqs
+        intent: answer
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        faq_presentation: disclosure
+        label: Questions
+        actions: none
+  - route: /sell-scrap-plastic
+    fold:
+      - heading
+      - lede
+      - primary_action
+    sections:
+      - content:
+          - hero
+        intent: introduce
+        arrangement:
+          layout: overlay
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          heading_treatment: luminous
+          measure: normal
+          lede: large
+        actions: primary
+        image:
+          role: hero
+          picture: plastic-pallets-yard
+          treatment: backdrop
+          narrow: cover
+          focus: center
+      - content:
+          - film
+        intent: explain
+        arrangement:
+          layout: split
+          align: start
+          ratio: equal
+          copy_side: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        actions: none
+        image:
+          role: material
+          picture: ldpe-film-bales
+          treatment: beside
+          narrow: stack
+          aspect: landscape
+          focus: center
+          edge: bleed
+      - content:
+          - rigids
+        intent: explain
+        arrangement:
+          layout: split
+          align: start
+          ratio: equal
+          copy_side: start
+        hierarchy:
+          focal: list
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        list_style: numerals
+        actions: none
+        image:
+          role: material
+          picture: hdpe-drum-bale
+          treatment: beside
+          narrow: stack
+          aspect: landscape
+          focus: center
+          edge: bleed
+      - content:
+          - photos
+        intent: process
+        arrangement:
+          layout: spine
+          align: start
+        hierarchy:
+          focal: list
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        list_style: numbered_caps
+        actions: none
+        ground:
+          field: lines
+          intensity: low
+      - content:
+          - prices
+        intent: invite
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          measure: normal
+        actions: primary
+        tone: surface
+      - content:
+          - faqs
+        intent: answer
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        faq_presentation: disclosure
+        label: Questions
+        actions: none
+  - route: /industrial-plastic-recycling
+    fold:
+      - heading
+      - lede
+      - primary_action
+    sections:
+      - content:
+          - hero
+        intent: introduce
+        arrangement:
+          layout: overlay
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          heading_treatment: luminous
+          measure: normal
+          lede: large
+        actions: primary
+        image:
+          role: hero
+          picture: blue-hdpe-regrind
+          treatment: backdrop
+          narrow: cover
+          focus: center
+      - content:
+          - operations
+        intent: explain
+        arrangement:
+          layout: split
+          align: start
+          ratio: equal
+          copy_side: start
+        hierarchy:
+          focal: list
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        list_style: ruled
+        actions: none
+        image:
+          role: material
+          picture: pet-strapping-bale
+          treatment: beside
+          narrow: stack
+          aspect: landscape
+          focus: center
+          edge: bleed
+      - content:
+          - environment
+        intent: explain
+        arrangement:
+          layout: split
+          align: end
+          ratio: equal
+          copy_side: end
+        hierarchy:
+          focal: list
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        list_style: ruled
+        actions: none
+        image:
+          role: material
+          picture: black-pellets-in-hand
+          treatment: beside
+          narrow: stack
+          aspect: square
+          focus: center
+          edge: bleed
+      - content:
+          - integration
+        intent: explain
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          measure: narrow
+        list_style: bullet
+        actions: none
+        ground:
+          field: lines
+          intensity: low
+      - content:
+          - execution
+        intent: process
+        arrangement:
+          layout: sequence
+          align: start
+        hierarchy:
+          focal: list
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        list_style: numbered_caps
+        actions: none
+      - content:
+          - final-cta
+        intent: invite
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          measure: normal
+        actions: primary
+        tone: inverse
+      - content:
+          - faqs
+        intent: answer
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        faq_presentation: disclosure
+        label: Questions
+        actions: none
+  - route: /our-advantage
+    fold:
+      - heading
+      - lede
+    sections:
+      - content:
+          - hero
+        intent: introduce
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          measure: normal
+          lede: large
+        actions: none
+        ground:
+          field: lines
+          intensity: medium
+      - content:
+          - markets
+        intent: explain
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: list
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        list_style: ruled
+        actions: none
+        tone: surface
+      - content:
+          - programs
+        intent: process
+        arrangement:
+          layout: spine
+          align: start
+        hierarchy:
+          focal: list
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        list_style: numbered_caps
+        actions: none
+      - content:
+          - difference
+        intent: compare
+        arrangement:
+          layout: split
+          align: start
+          ratio: equal
+          copy_side: start
+        hierarchy:
+          focal: list
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        list_style: numerals
+        actions: none
+        image:
+          role: material
+          picture: pp-tubs-and-lids
+          treatment: beside
+          narrow: stack
+          aspect: landscape
+          focus: center
+          edge: bleed
+      - content:
+          - values
+        intent: state
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          measure: narrow
+        actions: none
+        tone: surface
+      - content:
+          - final-cta
+        intent: invite
+        arrangement:
+          layout: stack
+          align: center
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          measure: normal
+        actions: primary
+        tone: inverse
+  - route: /contact
+    fold:
+      - heading
+      - lede
+    sections:
+      - content:
+          - contact
+        intent: contact
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: display
+          heading_role: display
+          measure: normal
+          lede: large
+        actions: none
+        tone: surface
+      - content:
+          - send
+        intent: inform
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: list
+          heading_scale: h2
+          heading_role: display
+          measure: normal
+        list_style: bullet
+        actions: none
+      - content:
+          - office
+        intent: contact
+        arrangement:
+          layout: stack
+          align: start
+        hierarchy:
+          focal: heading
+          heading_scale: h2
+          heading_role: display
+          measure: narrow
+        actions: none
+        tone: surface

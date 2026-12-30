@@ -168,8 +168,9 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   }
   const bands = [];
   const main = document.querySelector("main") || document.body;
-  const sections = [...main.querySelectorAll(":scope > section, :scope > * > section")];
-  const unitSelector = "h1, h2, h3, h4, p, li, blockquote, figure, img, svg, a, button, summary, dl, form, table";
+  // Every outermost section, however deep the page groups them: beside a menu they stand in a column.
+  const sections = [...main.querySelectorAll("section")].filter((el) => !el.parentElement.closest("section"));
+  const unitSelector = "h1, h2, h3, h4, p, li, blockquote, figure, img, svg, a, button, summary, dl, form, table, iframe";
   sections.forEach((section, index) => {
     for (const el of section.querySelectorAll(unitSelector)) {
       if (el.closest("[aria-hidden='true']") || !visible(el)) continue;
@@ -179,7 +180,7 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   });
   // How each section of main uses its width: its running text, and the columns its grids declare.
   const columns = [];
-  const contentSelector = "h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, figcaption, summary, img, svg, video, a, button, input, textarea, select, label, table";
+  const contentSelector = "h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, figcaption, summary, img, svg, video, a, button, input, textarea, select, label, table, iframe";
   sections.forEach((section, index) => {
     const ss = getComputedStyle(section);
     const outer = box(section);
@@ -471,10 +472,10 @@ export async function measureLayout(
             waitUntil: "load",
             timeout: 45_000,
           });
-          const measured = await measurePageLayout(page);
+          let measured = await measurePageLayout(page);
           // Once per page: these screens do not depend on the viewport the page was opened at.
           if (viewport === viewports.at(-1)) {
-            Object.assign(measured, await measureOverruns(page));
+            measured = { ...measured, ...(await measureOverruns(page)) };
             await page.setViewportSize({ width: viewport.width, height: viewport.height });
           }
           models.push({

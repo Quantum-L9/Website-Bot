@@ -1,0 +1,94 @@
+schema: l9.repository-semantics/v1
+repository:
+  id: website-bot
+  name: Website-Bot
+  canonical_repository: Quantum-L9/Website-Bot
+  status: current
+identity:
+  repo: Quantum-L9/Website-Bot
+  class: l9.repository-class/l9@1
+  semantic_owner: Quantum-L9/Website-Bot
+product_binding:
+  product_ref: website-bot.site/scrapmanagement_com
+  topology:
+    schema_ref: l9.product-topology/v1
+    source_path: product-topology.yaml
+    revision_ref: website-bot.site/scrapmanagement_com/product-topology@sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
+    digest: sha256:6d3b88ab4f0c9e13c8aa0fc57ea6451ef09cc038268d4bc71a0d32ae9af759f0
+  exact_binding_required: true
+  stale_topology_binding_policy: fail_closed
+  inherit:
+    - product_identity
+    - product_kind
+    - product_purpose
+    - semantic_boundary
+    - capabilities
+    - product_contracts
+    - admission_semantics
+    - lifecycle
+    - conformance_requirements
+ownership:
+  owns:
+    - repository_scoped_semantic_source
+  does_not_own:
+    - global_l9_semantics
+    - ProductTopology_semantics
+    - ProductKind_semantics
+    - product_admission_authority
+    - semantic_compiler
+    - deployment_authority
+authority_order:
+  - global_admitted_l9_semantics
+  - exact_bound_product_topology
+  - product_owned_workflow_semantics
+  - repository_spec_for_repository_scoped_semantics
+  - derived_repository_projections
+source_surfaces:
+  authoritative:
+    product:
+      - path: product-topology.yaml
+        semantic_role: product_contract
+        authority_source: product_semantic_owner
+    workflow:
+      - path: workflow-spec.yaml
+        semantic_role: product_workflow_contract
+        authority_source: product_semantic_owner
+    repository:
+      - path: repository-spec.yaml
+        semantic_role: repository_contract
+        authority_source: repository_owner
+    domain:
+      - path: site-realization.yaml
+        semantic_role: site_realization_contract
+        coordinate: website-bot.site/scrapmanagement_com.contract/site-realization@1
+        digest: sha256:c2b73666da2715fab9f7509fe8019ee0142b7f1e0a6d4ab17cc3c1821a76ee12
+  derived:
+    - realized/
+repository_structure:
+  semantic_roots: []
+  implementation_roots: []
+  validation_roots: []
+  fixture_roots: []
+  documentation_roots: []
+  generated_roots: []
+capabilities:
+  source: product_topology
+  independently_declared_here: false
+  expected_product_capability_refs:
+    - website-bot.site/scrapmanagement_com.capability/public-site
+projection_compilation:
+  semantic_inputs:
+    required:
+      - repository_spec
+      - product_topology
+    exact_digest_binding_required: true
+  outputs: []
+provenance:
+  semantic_owner: Quantum-L9/Website-Bot
+  repository: Quantum-L9/Website-Bot
+  source_revision: sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
+  product_topology_digest: sha256:6d3b88ab4f0c9e13c8aa0fc57ea6451ef09cc038268d4bc71a0d32ae9af759f0
+  current_revision: website-bot.site/scrapmanagement_com/repository-spec@sha256:c2b73666da2715fab9f7509fe8019ee0142b7f1e0a6d4ab17cc3c1821a76ee12
+unknowns:
+  material: []
+  non_material: []

@@ -1,7 +1,7 @@
 // L9_META: layer=script, role=c15_logo_renditions, status=active, version=1.0.0
 //
 // Campaign 15 wave 3: make the narrower renditions of a client-provided logo with the same function
-// image planning uses (providedLogoRenditions), for a committed compiled site whose logo is an input
+// image planning uses (providedImageRenditions), for a committed compiled site whose logo is an input
 // file. The client file is never rewritten (build contract T08); each rendition is written beside
 // the other inputs and described as a delivered-images variant that names the file it was made from.
 //
@@ -15,7 +15,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { variantFileName } from "../../src/pipeline/evidence/ImageAssetManifest.js";
-import { providedLogoRenditions } from "../../src/services/images/ImageOptimizer.js";
+import { providedImageRenditions } from "../../src/services/images/ImageOptimizer.js";
 
 export interface LogoRendition {
   src: string;
@@ -38,7 +38,7 @@ export async function logoRenditions(
 ): Promise<LogoRendition[]> {
   const original = readFileSync(input);
   const derivedFrom = sha256(original);
-  const made = await providedLogoRenditions(original, { id: name, placement: "global:logo" });
+  const made = await providedImageRenditions(original, { id: name, placement: "global:logo" });
   return made.map((rendition) => {
     const fileName = variantFileName(`${name}.${rendition.extension}`, rendition.width);
     return {

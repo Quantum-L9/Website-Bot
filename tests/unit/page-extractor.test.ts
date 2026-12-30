@@ -71,3 +71,19 @@ void test("extracts display phones and compact header nav from the live HTML", (
   assert.ok(page.nav.some((item) => item.href === "/services/roof-repair"));
   assert.ok((page.bodyText?.length ?? 0) > 20);
 });
+
+void test("text written as an entity stays text, and only web addresses count as links", () => {
+  const page = extractPage(
+    `<html><head><title>Write &amp;lt;b&amp;gt; &amp; go</title></head><body><main>
+      <script>first("never copy")</script >
+      <h2>Services we offer to homeowners</h2>
+      <p>A paragraph that is long enough to be kept as copy.</p>
+      <a href="JavaScript:alert(1)">a</a><a href="vbscript:x">b</a><a href=" DATA:text/html,x">c</a>
+      <a href="MAILTO:a@acme.example">d</a><a href="HTTPS://acme.example/kept">e</a>
+    </main></body></html>`,
+    "https://acme.example/",
+  );
+  assert.equal(page.title, "Write &lt;b&gt; & go");
+  assert.ok(!JSON.stringify(page).includes("never copy"), "a script's text is no copy");
+  assert.deepEqual(page.links, ["https://acme.example/kept"]);
+});

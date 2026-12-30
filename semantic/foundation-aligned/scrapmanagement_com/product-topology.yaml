@@ -1,0 +1,166 @@
+schema: l9.product-topology/v1
+product:
+  id: website-bot.site/scrapmanagement_com
+  kind: website
+  archetype_ref: l9.website-archetype/static-client-site@1
+  kind_exception_ref: null
+  name: Scrap Management
+  versioning_family: website-bot.site/scrapmanagement_com
+  status: candidate
+identity:
+  semantic_owner: Quantum-L9/Website-Bot
+  semantic_scope: scrapmanagement_com
+  canonical_repository: Quantum-L9/Website-Bot
+  dimensions:
+    product:
+      identity_ref: website-bot.site/scrapmanagement_com
+      authority_source: product_semantic_owner
+      dynamic: false
+    release:
+      identity_ref: website-bot.site/scrapmanagement_com.release
+      authority_source: product_release_admission
+      dynamic: false
+  resolution:
+    contract_ref: l9.contract/identity-resolution@1
+    assertion_schema_ref: l9.schema/identity-assertion@1
+    unknown_policy: fail_closed
+    evidence_source_refs: []
+  identity_contract_refs:
+    - l9.contract/identity-topology@1
+    - l9.contract/identity-resolution@1
+  predecessor_refs: []
+purpose:
+  statement: Purchase and recycling of baled industrial scrap plastic.
+  capability_refs:
+    - website-bot.site/scrapmanagement_com.capability/public-site
+  primary_responsibility: A price within 24 hours, pickup in a 53-foot trailer,
+    and payment once the mill has received the load.
+  objectives:
+    - Tell a plant or distribution manager in seconds that this company buys
+      truckloads of scrap plastic, and get them to ask for a quote.
+    - Show which materials are bought and how to photograph them for a price.
+    - Explain the recycling programs to an operations or sustainability lead.
+    - Give reasons to trust the company with a waste stream.
+    - Take the quote request.
+  non_goals: []
+boundary:
+  owns:
+    - the DomainSpec and presentation of scrapmanagement_com
+    - the public routes /, /sell-scrap-plastic, /industrial-plastic-recycling,
+      /our-advantage, /contact
+  does_not_own:
+    - production deployment, which is preview-first and outside this topology
+  authority_boundary_refs:
+    - l9.contract/authority-boundary@1
+requirements:
+  invariant_refs:
+    - L9-OWNER-001
+    - L9-AUTH-001
+    - L9-PROV-001
+    - L9-UNKNOWN-001
+    - L9-VALIDATION-001
+    - L9-CORRECTNESS-001
+    - L9-EVIDENCE-001
+  contract_refs:
+    - l9.contract/product-topology@1
+    - l9.contract/product-kind@1
+    - l9.contract/authority-boundary@1
+    - l9.contract/semantic-ownership@1
+    - l9.contract/provenance-and-coordinate@1
+    - l9.contract/identity-topology@1
+    - l9.contract/identity-resolution@1
+    - l9.contract/derived-artifact@1
+    - l9.contract/validation-and-correctness@1
+    - l9.contract/unknown-and-degradation@1
+    - l9.contract/evidence-and-receipt@1
+    - l9.contract/hard-constraint@1
+  hard_constraints:
+    - a_claim_page_or_asset_without_a_declared_semantic_input_is_never_published
+    - Not open to the public.
+    - No fixed or guaranteed prices.
+capabilities:
+  provides:
+    - id: website-bot.site/scrapmanagement_com.capability/public-site
+      semantic_owner: Quantum-L9/Website-Bot
+      semantic_scope: scrapmanagement_com
+      purpose: Present Scrap Management on the public routes of
+        https://scrapmanagement.com.
+      effect_class: read_only
+      requires:
+        capabilities: []
+        contracts:
+          - l9.contract/provenance-and-coordinate@1
+          - l9.contract/derived-artifact@1
+      authorization_requirements: []
+      capability_ref: website-bot.site/scrapmanagement_com.capability/public-site
+      contract_refs:
+        - website-bot.site/scrapmanagement_com.contract/site-realization@1
+  requires: []
+consumption:
+  model: public_web_retrieval
+  public_entry_modes:
+    - https://scrapmanagement.com
+deployment:
+  model: published_site_artifact
+  artifact_forms:
+    - static site source
+contracts:
+  public:
+    - website-bot.site/scrapmanagement_com.contract/site-realization@1
+  consumed: []
+  produced: []
+  schemas:
+    - urn:quantum-l9:website-bot:domain-spec:v1
+    - website-bot.presentation-spec/v1
+architecture:
+  required_pattern_refs: []
+relationships:
+  products: []
+admission:
+  subject: exact_product_topology
+  authority_ref: l9.authority/product-admission
+  requirements:
+    - valid_ProductTopology
+    - exact_source_revision
+    - required_contracts_resolve
+    - no_material_unknowns
+  kind_specific_requirements: []
+  evidence_requirement_refs: []
+  decision_ref: null
+lifecycle:
+  family_ref: product_topology
+  applicable_state_refs:
+    - candidate
+conformance:
+  profile_refs: []
+  required_classes:
+    - core
+  final_conformance_required: true
+distribution:
+  release_contract_refs:
+    - l9.contract/product-release@1
+build:
+  compilation_profile_ref: l9.compilation/product-build@1
+  target_binding_refs:
+    - l9.binding/astro-static-website@2
+  source_owned_surfaces:
+    - ProductTopology
+    - RepositorySpec
+    - WorkflowSpec
+provenance:
+  authority_ref: Quantum-L9/Website-Bot
+  source_revision: sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
+  source_refs:
+    - website-bot.domain-spec/scrapmanagement_com@sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
+  current_revision: website-bot.site/scrapmanagement_com/product-topology@sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
+unknowns:
+  material: []
+  non_material: []
+  resolution_requirement_refs:
+    - l9.contract/product-kind@1
+    - l9.contract/unknown-and-degradation@1
+communication:
+  constellation_boundary_required: false
+providers:
+  provider_independence_required: true
+  allowed: []

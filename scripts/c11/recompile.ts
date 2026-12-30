@@ -15,7 +15,8 @@
 //              clean root elsewhere differs from the committed tree in any byte
 //
 // A request also gains the shell outputs and inputs every sce-gdr-02 site carries (SHELL_OUTPUTS,
-// REDIRECTS below), so a site cannot be left without one of them.
+// REDIRECTS below), so a site cannot be left without one of them. The form style script is there
+// exactly when the site's lead-capture document asks for it (src/realization/formStyle.ts).
 import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -24,6 +25,8 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { parse, stringify } from "yaml";
 import { compilerPipeline } from "../../src/campaigns/compiler-pipeline.js";
+import { withFormStyleOutput } from "../../src/realization/formStyle.js";
+import { LEAD_CAPTURE_REF_PREFIX } from "../../src/realization/leadCapture.js";
 import {
   COMPILER_ROOT_ENV,
   ExecFileProcessRunner,
@@ -119,6 +122,14 @@ export function refreshRequest(root: string, request: Request): Request {
       values: {},
     });
   }
+  const capture = next.semantic_inputs.find((input) =>
+    input.ref.startsWith(LEAD_CAPTURE_REF_PREFIX),
+  );
+  next.outputs = withFormStyleOutput(
+    next.outputs,
+    capture && JSON.parse(readFileSync(join(root, capture.path), "utf-8")),
+    (path) => digestOf(root, path),
+  );
   // A document this repository generates has its digest as its revision, as every request writes it;
   // an input with a revision of its own (a spec, a content package) keeps it.
   const ownRevision = (input: Input) =>

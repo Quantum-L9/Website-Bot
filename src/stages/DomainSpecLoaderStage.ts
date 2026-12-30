@@ -6,6 +6,7 @@ import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { validateDomainSpec } from "../pipeline/validateDomainSpec.js";
+import { withLeadForm } from "../realization/leadForm.js";
 
 const logger = createModuleLogger("stage:domain-spec-loader");
 
@@ -35,7 +36,7 @@ export class DomainSpecLoaderStage implements Stage {
         `YAML parse error in ${this.specPath}: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-    const spec = validateDomainSpec(parsed, this.specPath);
+    const spec = withLeadForm(validateDomainSpec(parsed, this.specPath));
     if (ctx.clientId && ctx.clientId !== spec.client_id) {
       throw new BuildError(
         "EVIDENCE_IDENTITY_MISMATCH",

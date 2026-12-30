@@ -326,3 +326,76 @@ test("a built section picture carries srcset and sizes that cover it, and a phon
     rmSync(work, { recursive: true, force: true });
   }
 });
+
+test("a phone is told the width a backdrop is drawn at there, not a full screen of it", async () => {
+  const lib = (await import(REALIZED_LIB)) as {
+    pictureSizes: (
+      image: { treatment: string; narrow?: string; narrow_aspect?: string },
+      file: { width: number; height: number },
+      layout?: string,
+    ) => string;
+  };
+  const file = { width: 1800, height: 1200 };
+  const backdrop = (image = {}, layout?: string) =>
+    lib.pictureSizes({ treatment: "backdrop", ...image }, file, layout);
+  const screen = "max(100vw, 150vh)";
+  // Above the copy, in a 4:3 box or in the box its own narrow aspect names.
+  assert.equal(backdrop(), `(max-width: 52rem) calc(100vw * 1.125), ${screen}`);
+  assert.equal(backdrop({ narrow_aspect: "wide" }), `(max-width: 52rem) 100vw, ${screen}`);
+  // Below the copy, in a band of a set height, where the section opens with its copy.
+  assert.match(backdrop({ narrow: "cover" }, "stack"), /^\(max-width: 52rem\) max\(100vw, .*38vh/);
+  // Behind the copy: the section is as tall as its copy, so it keeps the allowance of a screen.
+  assert.equal(backdrop({ narrow: "cover" }), screen);
+});
+
+test("a built backdrop never understates its width, and a phone is not sent the original", {
+  timeout: 900_000,
+}, async () => {
+  const work = mkdtempSync(join(tmpdir(), "c15-backdrop-"));
+  try {
+    for (const narrow of ["stack", "cover"]) {
+      const tree = join(work, narrow);
+      cpSync(join(ROOT, "realized/sce-gdr-02/replay-plumbing"), tree, { recursive: true });
+      mkdirSync(join(tree, "public/images"), { recursive: true });
+      const file = (suffix: string, width: number) => {
+        const src = `/images/hero${suffix}.webp`;
+        copyFileSync(
+          join(ROOT, `inputs/l9-showcase/assets/home-background${suffix}.webp`),
+          join(tree, "public", src),
+        );
+        return { src, width, height: (width * 9) / 16, sha256: "0".repeat(64) };
+      };
+      const image = {
+        ...file("", 1280),
+        id: "hero",
+        placement: "/:hero",
+        alt: "The hero picture",
+        source: "generated",
+        variants: [file("-480w", 480), file("-800w", 800)],
+      };
+      const site = join(tree, "src/data/site.ts");
+      let data = readFileSync(site, "utf8");
+      for (const [from, to] of [
+        [
+          "export const images: DeliveredImage[] = [];",
+          `export const images: DeliveredImage[] = ${JSON.stringify([image])};`,
+        ],
+        [
+          '"image":{"role":"hero","treatment":"inset"}',
+          `"image":{"role":"hero","treatment":"backdrop","narrow":"${narrow}"}`,
+        ],
+      ] as const) {
+        assert.ok(data.includes(from), `the compiled tree has ${from}`);
+        data = data.replace(from, to);
+      }
+      writeFileSync(site, data);
+      const dist = await build(tree, join(work, `${narrow}-site`));
+      const { hero } = await measure(dist, { hero: ".picture-backdrop img" });
+      assertNeverUnderstated(hero, narrow);
+      const phone = hero.find((row) => row.viewport === "390x844@1");
+      assert.notEqual(phone?.file, "/images/hero.webp", `${narrow}: ${JSON.stringify(phone)}`);
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});

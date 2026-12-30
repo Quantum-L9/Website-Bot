@@ -69,6 +69,36 @@ export interface ContactFormSpec {
    * Absent until the operator supplies it; the contact page then offers email.
    */
   embed_url?: string;
+  /**
+   * The client's lead form file (website-bot.lead-form/v1), a path from the repository's root. The
+   * spec loader reads paths and unbound_note from it (src/realization/leadForm.ts), so neither is
+   * written here as well.
+   */
+  lead_form?: string;
+  /** With lead_form: the published address of each path's provider form, by path code. All or none. */
+  embed_urls?: Record<string, string>;
+  /**
+   * One form for each kind of inquiry, in the order the contact page offers them, in place of
+   * embed_url. `id` is the fragment a link to that form carries.
+   */
+  paths?: ContactFormPath[];
+  /**
+   * What the contact page says in place of the forms while no path has an embed_url: the paths are
+   * decided, and their provider is not connected yet. Never shown beside a working form.
+   */
+  unbound_note?: string;
+  /** True: an embedded form takes the site's colours and corners, and its frame the form's height. */
+  match_site_style?: boolean;
+}
+
+export interface ContactFormPath {
+  id: string;
+  label: string;
+  /** Every path has one, or none has. */
+  embed_url?: string;
+  /** Shown over the note while the path has no form. */
+  heading?: string;
+  intro?: string;
 }
 
 export interface SeoContract {
@@ -105,8 +135,19 @@ export interface ValuePropositionContract {
   boundaries: string[];
 }
 
+/** One heading of the footer and the routes under it. */
+export interface FooterGroup {
+  label: string;
+  routes: string[];
+}
+
 export interface ConversionAuthority {
   primary_action: string;
+  /**
+   * The label of an action that serves every kind of visitor: it leads to the contact page as a whole.
+   * The navigation shows it in place of the primary action.
+   */
+  contact_label?: string;
   secondary_actions: string[];
   cta_library: string[];
 }
@@ -131,7 +172,20 @@ export interface ProvidedImageSpec {
   id: string;
   path: string;
   altText?: string;
+  /** What a visitor has to be told about the picture wherever it is shown. */
+  disclosure?: string;
   intendedPlacement?: string;
+}
+
+/** A file a visitor can download, published byte for byte under /downloads/. */
+export interface DownloadSpec {
+  id: string;
+  path: string;
+  /** The words of its link; they name the file type. */
+  label: string;
+  /** Where the link stands: a route and one content section of it. */
+  route: string;
+  section: string;
 }
 
 /** A desired image position on the generated site, and how to fill it. */
@@ -173,6 +227,7 @@ export interface ImageSlotSpec {
 export interface AssetSpec {
   sourceSite?: SourceSiteSpec;
   providedImages?: ProvidedImageSpec[];
+  downloads?: DownloadSpec[];
   imageSlots?: ImageSlotSpec[];
   generation?: {
     enabled: boolean;
@@ -193,6 +248,8 @@ export interface DomainSpec {
     primary_state: string;
     /** Offices the operator declared, never derived from the states or service areas. */
     physical_locations?: Array<{ city: string; state: string }>;
+    /** False: where the business works is not confirmed, so the site's structured data omits it. */
+    publish_service_area?: boolean;
   };
   design: {
     status: "resolved" | "pending";
@@ -217,6 +274,8 @@ export interface DomainSpec {
   /** First-party commercial authority compiled from the rich source. */
   value_proposition?: ValuePropositionContract;
   conversion_authority?: ConversionAuthority;
+  /** The footer's routes under headings; every route the footer lists stands in exactly one. */
+  footer_groups?: FooterGroup[];
   content_guardrails?: ContentGuardrails;
   semantic_provenance?: SemanticProvenance;
   wom_flags?: Array<{ key: string; value: string; severity: "error" | "warning" | "info" }>;
@@ -373,6 +432,13 @@ export interface ContactActionCheck {
   httpStatus?: number;
 }
 
+/** One of several forms on the contact page, as its provider served it to this run. */
+export interface VerifiedFormPath {
+  id: string;
+  label: string;
+  embedUrl: string;
+}
+
 /**
  * LeadEndpointVerificationStage's record of the contact action the contact
  * route may render: a provider-hosted embedded form, else a mailto address.
@@ -389,6 +455,8 @@ export interface ContactActionVerification {
   route?: string;
   provider?: ContactFormSpec["provider"];
   embedUrl?: string;
+  /** The forms of a contact page that offers one for each kind of inquiry; every one answered. */
+  paths?: VerifiedFormPath[];
   email?: string;
   checks: ContactActionCheck[];
   reason: string;

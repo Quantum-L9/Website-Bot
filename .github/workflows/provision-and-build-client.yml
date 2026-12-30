@@ -101,6 +101,22 @@ jobs:
         env:
           L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
+      # The canonical product build reads the admitted Foundation from git objects at the pin. The
+      # repository is public; a revision other than the pinned one stops the run.
+      - name: Fetch the pinned semantic authority
+        if: inputs.action == 'provision-and-build'
+        run: |
+          set -euo pipefail
+          revision="$(node -p "require('./config/semantic-compiler.json').product_build.authority_revision")"
+          git init --quiet "$L9_SEMANTIC_AUTHORITY_ROOT"
+          git -C "$L9_SEMANTIC_AUTHORITY_ROOT" fetch --quiet --depth=1 https://github.com/Quantum-L9/.github "$revision"
+          fetched="$(git -C "$L9_SEMANTIC_AUTHORITY_ROOT" rev-parse FETCH_HEAD)"
+          if [[ "$fetched" != "$revision" ]]; then
+            echo "::error::semantic authority is $fetched, not the pinned $revision"
+            exit 1
+          fi
+        env:
+          L9_SEMANTIC_AUTHORITY_ROOT: ${{ runner.temp }}/l9-semantic-authority
       # The end-to-end build renders and validates the site in headless Chromium,
       # and its build database is better-sqlite3, whose native module
       # `npm ci --ignore-scripts` leaves unbuilt.
@@ -114,6 +130,7 @@ jobs:
         run: npm run pipeline:end-to-end -- --spec="${SPEC_PATH}" --compile-request="${COMPILE_REQUEST}" --improvements="${IMPROVEMENTS}" --provision --auto-register-seo-bot
         env:
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
+          L9_SEMANTIC_AUTHORITY_ROOT: ${{ runner.temp }}/l9-semantic-authority
           INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
           INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
           INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}

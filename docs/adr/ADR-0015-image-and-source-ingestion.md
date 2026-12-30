@@ -30,6 +30,8 @@ source website → crawl/extract → asset inventory → map to placements
    (home is `/:hero`).
 3. **Stages:** `source-site-ingestion` → `image-asset-planning` →
    `image-generation` (only `generated` plan entries) → `image-validation`.
+   *(2026-12-30: `SiteAssemblerStage` is retired by ADR-0024. The compile request ships each image as
+   a pinned output, and the templates place it.)*
    `SiteAssemblerStage` copies client-owned resolved images into
    `public/images/` and exposes them on `siteConfig.images`.
 4. **Image evidence is outside the mandatory release chain.** Absence of an
@@ -84,6 +86,37 @@ byte-identical" for logos only, and amends T08 accordingly.
   images keep the 2026-11-20 rule: byte-identical, with no renditions.
 - **Why.** The 348,237-byte locked logo was 72.5% of a QAP-v1 page, drawn at 38 px in the
   navigation (ADR-0025 correction, 2026-12-23). A phone now fetches its 5,630-byte rendition.
+
+## Amendment (2026-12-27) — renditions of a client-provided photo
+Operator decision, 2026-12-27: Website-Bot may ship smaller copies of client photos, keeping the
+originals untouched. This ends the last part of the 2026-11-20 bullet "Client-provided images stay
+byte-identical" that the 2026-12-23 amendment kept, "Photos and other provided images", and extends
+T08 in the same way.
+- **The client file is unchanged.** It is published byte for byte under its own name, T08 pins it, and
+  it stays the widest `srcset` candidate.
+- **Every client-provided raster gains copies**, made by `providedImageRenditions`: the widths its slot
+  already uses for other pictures, plus the widest the slot is drawn at (hero 640, 960, 1280 and
+  1920 px; content 480, 800 and 1280 px). Logo widths do not change. The share card has one size and
+  gains none. Each copy is the whole picture scaled down, never cropped, and never as wide as the file.
+- **T08 covers them** with the same `renditionFindings` as logos.
+- **Measured on Scrap Management.** `/our-advantage` went from breaching to
+  within budget: 328 KB and 1.6 s. The three pages that open with a photo still breach:
+  702 to 908 KB against 512 KB, and 4.9 to 6.1 s against 1.8 s. The opening photo is a `backdrop`,
+  whose `sizes` asks for a full-screen cover on a phone, where the stylesheet draws it at the width of
+  the screen. So the phone is still sent the original. Correcting that is a change to the template
+  every client shares, and is not made here.
+
+## Amendment (2026-12-29) — a phone is told the width a backdrop is drawn at
+The 2026-12-27 amendment left the opening photo's `sizes` open. The shared template now states, below
+52rem, the box the stylesheet draws a backdrop in: above the copy, or the band under copy that opens
+its section. A backdrop behind its copy keeps the allowance of a full screen, because its height
+follows the copy. `tests/unit/c15-responsive-images.test.ts` measures both boxes in a browser.
+- **Measured on the Scrap Management champion**, one run under ADR-0025's conditions. Home went from
+  896 to 434 KB and from 6.1 to 3.4 s. The other two pages that open with a photo went from 694 to
+  645 KB and from 712 to 641 KB, and from 5.0 to 4.7 s and from 5.1 to 4.7 s.
+- **All three still breach 1.8 s, and two still breach 512 KB.** The browser now picks the right
+  copy; what is left is the weight of the chosen photos and the two fonts preloaded ahead of them.
+  No budget was changed.
 
 ## Consequences
 - Image work cannot block a text-only factory run.

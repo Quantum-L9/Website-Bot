@@ -276,10 +276,111 @@ function validateContactAction(
       `seo_contract.contact_form.embed_url is not a Cognito Forms embed address: ${problem}`,
     );
   }
+  if (form.lead_form !== undefined || form.embed_urls !== undefined)
+    validateLeadFormReference(form, check);
+  if (form.paths !== undefined) validateFormPaths(form, check);
   check(
     contract.contact_route !== undefined,
     "seo_contract.contact_route is required when seo_contract.contact_form is present",
   );
+}
+
+/** contact_form.lead_form: the file is read where the spec is loaded; here only how it is named. */
+function validateLeadFormReference(
+  form: Record<string, unknown>,
+  check: (ok: boolean, message: string) => void,
+): void {
+  const where = "seo_contract.contact_form";
+  check(
+    typeof form.lead_form === "string" &&
+      /^[\w@-][\w@./-]*\.ya?ml$/.test(form.lead_form) &&
+      !form.lead_form.split("/").includes(".."),
+    `${where}.lead_form must be the path of a YAML file in this repository`,
+  );
+  check(
+    form.paths === undefined && form.embed_url === undefined,
+    `${where}.lead_form gives the paths; leave paths and embed_url out`,
+  );
+  check(
+    form.match_site_style === undefined || typeof form.match_site_style === "boolean",
+    `${where}.match_site_style must be true or false`,
+  );
+  check(
+    form.unbound_note === undefined || isNonEmptyString(form.unbound_note),
+    `${where}.unbound_note must be a non-empty string`,
+  );
+  if (form.embed_urls === undefined) return;
+  if (!isObject(form.embed_urls)) {
+    check(false, `${where}.embed_urls must give each path code its address`);
+    return;
+  }
+  for (const [code, address] of Object.entries(form.embed_urls)) {
+    const problem =
+      typeof address === "string" ? cognitoFormsEmbedProblem(address) : "it is not a string";
+    check(
+      problem === undefined,
+      `${where}.embed_urls.${code} is not a Cognito Forms embed address: ${problem}`,
+    );
+  }
+}
+
+/** Ids the shell gives other parts of the contact page; a form path takes none of them. */
+const RESERVED_FORM_PATH_IDS = new Set(["main", "quote"]);
+
+function validateFormPaths(
+  form: Record<string, unknown>,
+  check: (ok: boolean, message: string) => void,
+): void {
+  const where = "seo_contract.contact_form.paths";
+  check(form.embed_url === undefined, `${where} takes the place of embed_url; give one of them`);
+  const paths = Array.isArray(form.paths) ? form.paths : [];
+  check(paths.length >= 2 && paths.length <= 3, `${where} must list two or three forms`);
+  check(
+    form.match_site_style === undefined || typeof form.match_site_style === "boolean",
+    "seo_contract.contact_form.match_site_style must be true or false",
+  );
+  const ids = paths.map((path) => (isObject(path) ? path.id : undefined));
+  const bound = paths.filter((path) => isObject(path) && path.embed_url !== undefined).length;
+  check(
+    bound === 0 || bound === paths.length,
+    `${where} gives an embed_url to every path or to none`,
+  );
+  check(
+    bound > 0 || isNonEmptyString(form.unbound_note),
+    "seo_contract.contact_form.unbound_note must say what a visitor can do while no path has a form",
+  );
+  check(new Set(ids).size === ids.length, `${where} repeats an id`);
+  for (const [index, path] of paths.entries()) {
+    const at = `${where}[${index}]`;
+    if (!isObject(path)) {
+      check(false, `${at} must be an object`);
+      continue;
+    }
+    check(
+      typeof path.id === "string" &&
+        /^[a-z][a-z0-9-]{0,39}$/.test(path.id) &&
+        !RESERVED_FORM_PATH_IDS.has(path.id),
+      `${at}.id must be a short lower-case fragment of its own`,
+    );
+    check(
+      typeof path.label === "string" && path.label.trim() !== "",
+      `${at}.label must be a non-empty string`,
+    );
+    for (const key of ["heading", "intro"])
+      check(
+        path[key] === undefined || isNonEmptyString(path[key]),
+        `${at}.${key} must be a non-empty string`,
+      );
+    if (path.embed_url === undefined) continue;
+    const problem =
+      typeof path.embed_url === "string"
+        ? cognitoFormsEmbedProblem(path.embed_url)
+        : "it is not a string";
+    check(
+      problem === undefined,
+      `${at}.embed_url is not a Cognito Forms embed address: ${problem}`,
+    );
+  }
 }
 
 function collectRouteSlugs(routes: unknown): Set<string> {
@@ -447,6 +548,11 @@ function validateConversionAuthority(
     !hasPlaceholder(value.primary_action),
     "conversion_authority.primary_action must not contain unresolved {{PLACEHOLDER}} text",
   );
+  if (value.contact_label !== undefined)
+    check(
+      isNonEmptyString(value.contact_label) && !hasPlaceholder(value.contact_label),
+      "conversion_authority.contact_label must be a non-empty string without {{PLACEHOLDER}} text",
+    );
   // ConversionAuthority declares all three fields; the compiler always emits
   // the lists even when empty, so a missing one means a hand-edited IR.
   for (const field of ["secondary_actions", "cta_library"] as const) {
@@ -459,6 +565,33 @@ function validateConversionAuthority(
       !entry.some(hasPlaceholder),
       `conversion_authority.${field} must not contain unresolved {{PLACEHOLDER}} text`,
     );
+  }
+}
+
+/** footer_groups: headings over declared routes, no route twice. The shell checks that none is left out. */
+function validateFooterGroups(
+  value: unknown,
+  routes: unknown,
+  check: (condition: boolean, message: string) => void,
+): void {
+  if (value === undefined) return;
+  const groups = Array.isArray(value) ? value : [];
+  check(groups.length >= 2 && groups.length <= 5, "footer_groups must list two to five groups");
+  const slugs = collectRouteSlugs(routes);
+  const seen = new Set<string>();
+  for (const [index, group] of groups.entries()) {
+    const at = `footer_groups[${index}]`;
+    const named = isObject(group) && isStringList(group.routes) ? group.routes : [];
+    check(
+      isObject(group) && isNonEmptyString(group.label) && !hasPlaceholder(group.label),
+      `${at}.label must be a non-empty string without {{PLACEHOLDER}} text`,
+    );
+    check(named.length > 0, `${at}.routes must list routes of the spec`);
+    for (const slug of named) {
+      check(slugs.has(slug), `${at}.routes names ${slug}, which is not a declared route`);
+      check(!seen.has(slug), `footer_groups names ${slug} twice`);
+      seen.add(slug);
+    }
   }
 }
 
@@ -526,6 +659,7 @@ function validateSemanticAuthority(
 ): void {
   validateValueProposition(root.value_proposition, errors, check);
   validateConversionAuthority(root.conversion_authority, errors, check);
+  validateFooterGroups(root.footer_groups, root.routes, check);
   validateContentGuardrails(root.content_guardrails, errors, check);
   validateSemanticProvenance(root.semantic_provenance, errors, check);
 }
@@ -623,6 +757,11 @@ function validateProvidedImages(
       `assets.providedImages[${index}].altText, when present, must be a non-empty string`,
     );
     check(
+      image.disclosure === undefined ||
+        (typeof image.disclosure === "string" && image.disclosure.trim().length > 0),
+      `assets.providedImages[${index}].disclosure, when present, must be a non-empty string`,
+    );
+    check(
       image.intendedPlacement === undefined ||
         (typeof image.intendedPlacement === "string" && image.intendedPlacement.trim().length > 0),
       `assets.providedImages[${index}].intendedPlacement, when present, must be a non-empty string`,
@@ -632,6 +771,35 @@ function validateProvidedImages(
         errors.push(`assets.providedImages contains duplicate id ${image.id}`);
       seen.add(image.id);
     }
+  });
+}
+
+/** assets.downloads: complete entries, one file name each, on a route the site declares. */
+function validateDownloads(downloads: unknown, routes: unknown, errors: string[]): void {
+  if (!Array.isArray(downloads)) {
+    errors.push("assets.downloads must be an array");
+    return;
+  }
+  const slugs = Array.isArray(routes) ? routes.map((route) => isObject(route) && route.slug) : [];
+  const names = new Set<string>();
+  downloads.forEach((download, index) => {
+    const at = `assets.downloads[${index}]`;
+    if (!isObject(download)) {
+      errors.push(`${at} must be an object`);
+      return;
+    }
+    for (const key of ["id", "path", "label", "route", "section"])
+      if (typeof download[key] !== "string" || download[key].trim() === "")
+        errors.push(`${at}.${key} must be a non-empty string`);
+    if (typeof download.path === "string") {
+      const name = download.path.split("/").at(-1) ?? "";
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*\.pdf$/.test(name))
+        errors.push(`${at}.path must name a PDF in lower case words joined by hyphens`);
+      if (names.has(name)) errors.push(`${at}.path repeats the file name ${name}`);
+      names.add(name);
+    }
+    if (typeof download.route === "string" && !slugs.includes(download.route))
+      errors.push(`${at}.route ${download.route} is not a declared route`);
   });
 }
 
@@ -757,6 +925,7 @@ function validateAssets(
   }
 
   if (assets.sourceSite !== undefined) validateSourceSite(assets.sourceSite, errors, check);
+  if (assets.downloads !== undefined) validateDownloads(assets.downloads, root.routes, errors);
   if (assets.providedImages !== undefined)
     validateProvidedImages(assets.providedImages, errors, check);
   if (assets.imageSlots !== undefined) validateImageSlots(assets.imageSlots, errors, check);
@@ -781,6 +950,11 @@ function validateGeography(
   check(
     typeof geography.primary_state === "string" && geography.primary_state.trim().length > 0,
     "geography.primary_state must be a non-empty string",
+  );
+  check(
+    geography.publish_service_area === undefined ||
+      typeof geography.publish_service_area === "boolean",
+    "geography.publish_service_area must be true or false",
   );
 }
 

@@ -22,7 +22,7 @@ const SCALE = {
   contrast: { restrained: "1.2", standard: "1.333", dramatic: "1.5", extreme: "1.618" },
   gutter: { compact: "1rem", normal: "1.5rem", generous: "clamp(1.25rem, 4vw, 3rem)" },
   width: { narrow: "48rem", normal: "64rem", wide: "76rem", full: "90rem" },
-  radius: { square: "0", soft: "0.5rem", round: "1.25rem" },
+  radius: { square: "0", soft: "0.5rem", round: "1.25rem", graded: "1.125rem" },
   tracking: { tight: "-0.02em", normal: "0", wide: "0.14em" },
   weight: { light: "300", regular: "400", medium: "500", semibold: "600", bold: "700", black: "850" },
   aspect: { square: "1", portrait: "0.8", landscape: "1.5", wide: "1.7778", cinema: "2.3333" },
@@ -65,9 +65,10 @@ export function themeVariables(): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const [role, value] of Object.entries(roles)) vars[`color-${role.replaceAll("_", "-")}`] = value;
   vars["color-rule"] = roles[(vs.palette.rule_tone ?? "accent") as keyof Palette];
+  if (vs.palette.rule_strength === "quiet") vars["color-rule"] = `color-mix(in srgb, ${vars["color-rule"]} 26%, ${roles.ground})`;
   vars["color-focus"] = roles[(vs.palette.focus_tone ?? "accent") as keyof Palette];
   vars["color-scheme"] = vs.palette.scheme;
-  vars["font-display"] = fontStack(vs.type.roles.display, "system-ui, sans-serif");
+  vars["font-display"] = fontStack(vs.type.roles.display, /\bserif\b/i.test(vs.type.roles.display ?? "") ? "Georgia, serif" : "system-ui, sans-serif");
   vars["font-body"] = fontStack(vs.type.roles.body, "system-ui, sans-serif");
   vars["font-statement"] = fontStack(vs.type.roles.statement ?? vs.type.roles.display, "Georgia, serif");
   vars["type-base"] = pick(SCALE.base, vs.type.scale?.base, "medium");
@@ -77,7 +78,7 @@ export function themeVariables(): Record<string, string> {
   vars["weight-display"] = pick(SCALE.weight, vs.type.weight?.display, "bold");
   vars["weight-statement"] = pick(SCALE.weight, vs.type.weight?.statement, "regular");
   vars["mark-ground"] = vs.palette.scheme === "light" ? roles.text : roles.ground;
-  Object.assign(vars, pageColours(roles, vs.palette.scheme));
+  for (const [name, value] of Object.entries(pageColours(roles, vs.palette.scheme))) vars[name] = value;
   vars.gutter = pick(SCALE.gutter, vs.space?.gutter, "normal");
   vars["content-width"] = pick(SCALE.width, vs.space?.content_width, "normal");
   vars.radius = pick(SCALE.radius, vs.surfaces?.radius, "soft");
@@ -111,6 +112,9 @@ export function documentClasses(): string[] {
     vs.palette.text_emphasis ? `emphasis-${vs.palette.text_emphasis}` : "",
     vs.type.eyebrow_case ? `eyebrow-${vs.type.eyebrow_case}` : "",
     vs.type.balanced_headings ? "balanced-headings" : "",
+    vs.type.figures === "tabular" ? "figures-tabular" : "",
+    presentation.actions.shape === "square" ? "actions-square" : "",
+    vs.surfaces?.radius === "graded" ? "corners-graded" : "",
     vs.surfaces?.separator ? `separator-${vs.surfaces.separator}` : "",
     vs.motion?.policy ? `motion-${vs.motion.policy}` : "",
     ...Object.entries(vs.motifs ?? {}).map(([motif, value]) => `motif-${motif}-${value}`),
@@ -121,6 +125,12 @@ export function documentClasses(): string[] {
 
 export function routePresentation(path: string): PresentationRoute | undefined {
   return presentation.routes.find((route) => route.route === path);
+}
+
+/** Whether a page opens with a picture on a site that asks for it to load ahead of the typefaces. */
+export function opensWithPicture(path: string): boolean {
+  if (presentation.visual_system.type.loading !== "picture_first") return false;
+  return routePresentation(path)?.sections[0]?.image !== undefined;
 }
 
 export function routeContent(path: string): ContentRoute | undefined {
@@ -196,9 +206,13 @@ export function sectionClasses(declared: PresentationSection, pictureDelivered =
     section.image?.overlap === "previous" ? "picture-overlaps" : "",
     section.image?.treatment === "backdrop" ? `backdrop-narrow-${section.image.narrow ?? "stack"}` : "",
     section.image ? `has-picture-${section.image.treatment.replaceAll("_", "-")}` : "",
-    section.image?.treatment === "backdrop" && ["stack", "overlay"].includes(a.layout) && !["numerals", "ruled"].includes(section.list_style ?? "") ? "backdrop-opens" : "",
+    backdropOpens(section) ? "backdrop-opens" : "",
   ].filter(Boolean);
 }
+
+/** Whether a backdrop's section opens with its copy, which decides where a phone draws the picture. */
+export const backdropOpens = (section: PresentationSection): boolean =>
+  section.image?.treatment === "backdrop" && ["stack", "overlay"].includes(section.arrangement.layout) && !["numerals", "ruled"].includes(section.list_style ?? "");
 
 /**
  * The delivered image for a section's declared role. Placements follow the image plan's keys:
@@ -218,7 +232,7 @@ export function sectionImage(route: string, role: string, sectionIds: string[]):
 /** The picture roles a section shows: its own, and those of its scene's planes. */
 function sectionRoles(section: PresentationSection): string[] {
   const planes = (section.scene?.layers ?? []).map((layer) => (layer.source === "image" ? layer.role : undefined));
-  return [section.image?.role, ...planes].filter((role): role is string => role !== undefined);
+  return [section.image?.role, section.image?.scenes_picture && "material", ...planes].filter((role): role is string => Boolean(role));
 }
 
 /**
@@ -261,9 +275,11 @@ const COLUMN_LAYOUTS = ["split", "pair", "sequence"];
  * advertised about a quarter wider than it is drawn, which can cost a desktop one rendition step and
  * costs a phone nothing. Everything else, and every picture below the breakpoint, is advertised at
  * the viewport width.
+ *
+ * A backdrop's `layout` is given only where its section opens with the copy (backdropOpens).
  */
 export function pictureSizes(
-  image: { treatment: string; aspect?: string; narrow_aspect?: string; edge?: string },
+  image: { treatment: string; aspect?: string; narrow_aspect?: string; narrow?: string; edge?: string; scenes?: number },
   file: { width: number; height: number },
   layout?: string,
 ): string {
@@ -275,8 +291,27 @@ export function pictureSizes(
   };
   const narrow = enlarged(image.narrow_aspect ?? image.aspect, "100vw");
   const { treatment } = image;
+  // A strip is drawn whole at the content's width; a tablet sets its scenes in threes, and a phone
+  // beside or above their names (global.css .journey-scene).
+  if (treatment === "strip") {
+    const scenes = image.scenes ?? 1;
+    return `(min-width: 64rem) 100vw, (min-width: 40rem) ${Math.ceil((scenes * 100) / 3)}vw, (min-width: 23.4375rem) ${scenes * 7.75}rem, ${scenes * 14}rem`;
+  }
   // A backdrop covers the section, whose height follows its copy: this allows for a screen of it.
-  if (treatment === "backdrop") return `max(100vw, ${Number(((file.width / file.height) * 100).toFixed(2))}vh)`;
+  if (treatment === "backdrop") {
+    const ratio = file.width / file.height;
+    const screen = `max(100vw, ${Number((ratio * 100).toFixed(2))}vh)`;
+    // Below 52rem global.css draws it in a box of its own: above the copy, 4:3 unless a narrow aspect
+    // says otherwise, or as a band of clamp(14rem, 38svh, 22rem) under copy that opens the section.
+    if (image.narrow === "cover") {
+      if (!layout) return screen;
+      const times = Number(ratio.toFixed(3));
+      return `(max-width: 52rem) max(100vw, calc(${times} * clamp(${pageRem(14)}, 38vh, ${pageRem(22)}))), ${screen}`;
+    }
+    const factor = Number((ratio / (4 / 3)).toFixed(3));
+    const box = image.narrow_aspect ? enlarged(image.narrow_aspect, "100vw") : factor > 1 ? `calc(100vw * ${factor})` : "100vw";
+    return `(max-width: 52rem) ${box}, ${screen}`;
+  }
   if (treatment === "inset") return `(min-width: ${pageRem(44)}) ${enlarged(image.aspect, pageRem(44))}, ${narrow}`;
   // A picture that bleeds is as tall as its section, so a landscape one is drawn wider than its half.
   if (image.edge === "bleed") return `(min-width: 52.0625rem) max(66vw, ${Number(((file.width / file.height) * 90).toFixed(2))}vh), ${narrow}`;
@@ -475,7 +510,34 @@ export function headingLevel(
 /** The parts of a page a link can name: its content, and the lead form where a visitor can submit one. */
 function pageAnchors(path: string): string[] {
   const form = leadFormRoute();
-  return hasLiveForm() && form !== null && canonicalPath(form) === canonicalPath(path) ? ["main", "quote"] : ["main"];
+  const parts = ["main", ...pageIndex(path).map((entry) => entry.id)];
+  const pending = leadCapture.pending_inquiry?.paths ?? [];
+  return (hasLiveForm() || pending.length > 0) && form !== null && canonicalPath(form) === canonicalPath(path) ? [...parts, "quote", ...[...formPaths(), ...pending].map((entry) => entry.id)] : parts;
+}
+
+/**
+ * The menu of a page's own parts: each entry the presentation names, under the heading that part
+ * carries. An entry that names nothing the page shows is an error, so no dead link can ship.
+ */
+export function pageIndex(path: string): { id: string; label: string }[] {
+  const route = routePresentation(path);
+  return (route?.page_index ?? []).map((id) => {
+    const section = route?.sections.find((candidate) => candidate.content.includes(id));
+    const heading = routeContent(path)?.sections.find((candidate) => candidate.section_id === id)?.heading;
+    const label = heading ?? (id === "faqs" ? section?.label : undefined);
+    if (!section || !label) throw new Error(`${path}: page_index names ${id}, which the page does not show under a heading`);
+    return { id, label };
+  });
+}
+
+/** The columns of a matrix, from the names of its first row's items; every row names the same ones. */
+export function matrixColumns(rows: ContentSection[]): string[] {
+  const names = (row: ContentSection) => row.blocks.flatMap((block) => (block.items ?? []).map((item) => itemParts(item).name ?? ""));
+  const columns = rows[0] ? names(rows[0]) : [];
+  for (const row of rows)
+    if (columns.length === 0 || columns.includes("") || names(row).join("|") !== columns.join("|"))
+      throw new Error(`matrix row ${row.section_id} does not name the columns ${columns.join(", ")}`);
+  return columns;
 }
 
 /**
@@ -489,7 +551,7 @@ export function leadsNowhere(href: string, path: string): boolean {
   const page = new URL(`${siteConfig.siteUrl || "https://site.invalid"}${canonicalPath(path)}`);
   if (!URL.canParse(href, page.href)) return false;
   const target = new URL(href, page.href);
-  if (target.protocol === "javascript:") return true;
+  if (["javascript:", "data:", "vbscript:"].includes(target.protocol)) return true;
   const host = (url: URL) => url.host.replace(/^www\./, "");
   if (!/^https?:$/.test(target.protocol) || host(target) !== host(page)) return false;
   const place = served(target.pathname);
@@ -512,6 +574,29 @@ export function primaryAction(path: string): { label: string; href: string } | n
   return contact ? { label: action.label, href: contact.href } : null;
 }
 
+/**
+ * The action that stays in the navigation: the primary action, or under a label of its own the contact
+ * page as a whole, which serves every kind of visitor.
+ */
+export function persistentNavAction(path: string): { label: string; href: string } | null {
+  if (presentation.actions.persistent !== "navigation") return null;
+  const label = spec.conversion_authority?.contact_label;
+  const route = leadFormRoute();
+  if (!label || !route) return primaryAction(path);
+  const href = hasLiveForm() || leadCapture.pending_inquiry ? `${route}#quote` : route;
+  return leadsNowhere(href, path) ? null : { label, href };
+}
+
+/** The footer's groups with their routes; every route the footer lists stands in exactly one. */
+export function footerGroups<Route extends { slug: string }>(routes: readonly Route[]): { label: string; routes: Route[] }[] {
+  const groups = spec.footer_groups;
+  if (!groups) return [];
+  const named = groups.flatMap((group) => group.routes);
+  const listed = routes.map((route) => route.slug);
+  if ([...named].sort().join() !== [...listed].sort().join()) throw new Error(`the footer groups name ${named.join(", ")}, and the footer lists ${listed.join(", ")}`);
+  return groups.map((group) => ({ label: group.label, routes: group.routes.flatMap((slug) => routes.filter((route) => route.slug === slug)) }));
+}
+
 /** The screens, in rem, from which the stylesheet can show the navigation's routes in one row. */
 const NAVIGATION_SCREENS = [52, 64, 80, 85, 100] as const;
 
@@ -523,8 +608,12 @@ const NAVIGATION_SCREENS = [52, 64, 80, 85, 100] as const;
  */
 export function navigationFit(labels: readonly string[], action: string | undefined): number | "none" {
   const letters = (text: string) => text.length * 0.55;
-  const routes = letters(labels.join("")) * 0.9 + labels.length * 1.45;
-  const rem = 7 + routes + letters(siteConfig.businessName) + (action ? letters(action) + 4 : 0);
+  // A floating bar sets its routes a size smaller and closer together.
+  const floating = presentation.navigation.placement === "floating_bar";
+  const routes = letters(labels.join("")) * (floating ? 0.82 : 0.9) + labels.length * (floating ? 1.15 : 1.45);
+  // A matched name is drawn at up to 2.25rem (global.css .nav-name-matched).
+  const name = letters(siteConfig.businessName) * (presentation.visual_system.brand_mark?.name === "matched" ? (floating ? 1.7 : 2) : 1);
+  const rem = (floating ? 5 : 7) + routes + name + (action ? letters(action) + 4 : 0);
   const base = Number.parseFloat(pick(SCALE.base, presentation.visual_system.type.scale?.base, "medium"));
   return NAVIGATION_SCREENS.find((screen) => rem * base <= screen) ?? "none";
 }
@@ -542,6 +631,11 @@ export function leadFormRoute(): string | null {
 export function embeddedForm(): string | null {
   const contact = leadCapture.contact_action;
   return !leadCapture.form_action && contact?.kind === "embedded_form" ? (contact.embedUrl ?? null) : null;
+}
+
+/** The forms of a contact page that offers one for each kind of inquiry; none where it has one form. */
+export function formPaths(): { id: string; label: string; embedUrl: string }[] {
+  return embeddedForm() ? (leadCapture.contact_action?.paths ?? []) : [];
 }
 
 /** Whether a visitor can submit a form here: this run verified a form action or an embedded form. */
@@ -792,8 +886,11 @@ export function routeFold(path: string): FoldPlan | undefined {
   const page = routeContent(path);
   if (!semantics || !page) return undefined;
   const markAsset = presentation.visual_system.brand_mark?.asset;
+  // A page whose first section leads with its content's own action shows that one in the fold.
+  const first = semantics.sections[0];
+  const lead = page.sections.filter((section) => first?.content.includes(section.section_id));
   return foldPlan(semantics, page, {
-    primary: primaryAction(path),
+    primary: first?.actions === "section_primary" ? secondaryAction(lead, path) : primaryAction(path),
     contactEmail: leadCapture.email_action?.label,
     markAsset,
     hasMarkImage: images.some((image) => image.placement === markAsset),

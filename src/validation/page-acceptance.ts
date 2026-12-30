@@ -170,7 +170,7 @@ export function ownPageFragment(
   );
   if (!URL.canParse(href, page.href)) return null;
   const target = new URL(href, page.href);
-  if (target.protocol === "javascript:") return "";
+  if (["javascript:", "data:", "vbscript:"].includes(target.protocol)) return "";
   const host = (url: URL) => url.host.replace(/^www\./, "");
   if (!/^https?:$/.test(target.protocol) || host(target) !== host(page)) return null;
   const place = served(target.pathname);

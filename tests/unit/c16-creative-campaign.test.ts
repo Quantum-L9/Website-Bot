@@ -837,8 +837,8 @@ void test("a call whose bill never came, or that was cut off by a kill, counts a
     await assert.rejects(bound().strategize(task, "s", "u"), /TimeoutError/);
     assert.ok(duringCall > 0);
     assert.ok(Math.abs(ledger.spentUsd - duringCall) < 1e-6);
-    assert.ok(!existsSync(inFlight));
-    writeFileSync(inFlight, JSON.stringify({ reserved_usd: 0.01 }));
+    // "wx" fails if the file is still there.
+    writeFileSync(inFlight, JSON.stringify({ reserved_usd: 0.01 }), { flag: "wx" });
     bound();
     assert.ok(Math.abs(ledger.spentUsd - duringCall - 0.01) < 1e-6);
     const refused = () => bound().strategize(task, "s", "u");

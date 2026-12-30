@@ -27,6 +27,7 @@ import {
 } from "../pipeline/evidence/RealizationEvidence.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { assertNoPretendInquiry } from "../realization/leadCapture.js";
+import { AUTHORITY_ROOT_ENV, buildSiteProduct } from "../realization/productBuild.js";
 import { requireOldAddresses } from "../realization/redirects.js";
 import { buildRunRequest, type RunRequestTemplate } from "../realization/runCompileRequest.js";
 import {
@@ -42,6 +43,7 @@ import {
 } from "../realization/semanticCompiler.js";
 import { shellPolicyDocument } from "../realization/shellPolicyInput.js";
 import { compilerSiteConfig } from "../realization/siteConfig.js";
+import type { SiteRequest } from "../realization/siteProduct.js";
 import { digestDirectory, sha256Bytes, sha256Text } from "../services/hashing.js";
 import {
   buildAssemblyManifest,
@@ -110,6 +112,11 @@ export interface CompilerRealizationOptions {
   workspaceRoot?: string;
   /** Compiler git checkout at the pin. Default: $L9_SEMANTIC_COMPILER_ROOT. */
   compilerRoot?: string;
+  /**
+   * Clone of the authority repository; with it the run's site is also built through the canonical
+   * product compiler and must match. Default: $L9_SEMANTIC_AUTHORITY_ROOT; unset means not asked for.
+   */
+  authorityRoot?: string;
   runner?: ProcessRunner;
   now?: () => Date;
   /** Test seam only: the pin to verify against. Default: config/semantic-compiler.json. */
@@ -126,7 +133,7 @@ const sha256Of = (bytes: Buffer | string) =>
 
 export class CompilerRealizationStage implements Stage {
   name = "compiler-realization";
-  version = "2.22.0";
+  version = "2.24.0";
   evidence = {
     // Same image-evidence dependency as the assembler it replaces.
     inputs: (ctx: BuildContext): EvidenceKind[] =>
@@ -143,11 +150,15 @@ export class CompilerRealizationStage implements Stage {
   private readonly workspaceRoot: string;
   private readonly runner: ProcessRunner;
   private readonly now: () => Date;
+  /** Undefined when the canonical build is not asked for. */
+  private readonly authorityRoot: string | undefined;
 
   constructor(private readonly options: CompilerRealizationOptions) {
     this.workspaceRoot = resolve(options.workspaceRoot ?? process.cwd());
     this.runner = options.runner ?? new ExecFileProcessRunner();
     this.now = options.now ?? (() => new Date());
+    const authority = (options.authorityRoot ?? process.env[AUTHORITY_ROOT_ENV])?.trim();
+    this.authorityRoot = authority ? resolve(authority) : undefined;
   }
 
   /**
@@ -155,6 +166,8 @@ export class CompilerRealizationStage implements Stage {
    * every pin still matches its file (I04: changed material input invalidates the evidence).
    */
   async canResume(ctx: BuildContext): Promise<boolean> {
+    // A requested canonical build always runs: its pin and authority are not in the checkpoint.
+    if (this.authorityRoot) return false;
     const stored = await ctx.evidenceStore.readRealization();
     if (!stored) return false;
     const requestText = readFileSync(this.confinedRequestFile(), "utf-8");
@@ -246,6 +259,17 @@ export class CompilerRealizationStage implements Stage {
             .join("; ")}`,
         );
 
+      const productBuild = this.authorityRoot
+        ? await buildSiteProduct(run.request as unknown as SiteRequest, realized, {
+            installation,
+            pin,
+            runner: this.runner,
+            authorityRoot: this.authorityRoot,
+            workspaceRoot: this.workspaceRoot,
+            work: join(work, "canonical"),
+          })
+        : undefined;
+
       const manifest = buildAssemblyManifest(
         realized,
         ctx.buildId,
@@ -265,6 +289,7 @@ export class CompilerRealizationStage implements Stage {
         outcome,
         realized,
       );
+      if (productBuild) record.product_build = productBuild;
 
       mkdirSync(dirname(outputDir), { recursive: true });
       rmSync(backupRoot, { recursive: true, force: true });
@@ -304,6 +329,7 @@ export class CompilerRealizationStage implements Stage {
           compiler: installation.sha,
           outputDigest: record.output_digest,
           sourceDigest: manifest.sourceDigest,
+          productBuild: productBuild?.binding_admission ?? "not requested",
         },
         "Site realized by the semantic compiler",
       );

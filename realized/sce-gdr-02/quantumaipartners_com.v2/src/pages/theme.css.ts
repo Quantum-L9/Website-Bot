@@ -4,7 +4,8 @@
 // properties on the document, and one @font-face per type-role family whose font file the compile
 // request shipped under public/fonts. It is a stylesheet file, built once, so the page carries no
 // inline style attribute and no inline <style> element (trusted-shell policy, R-03).
-import { themeVariables, toneRules, transitionRules, typeFaces } from "../lib/presentation";
+import { presentation } from "../data/site";
+import { opensWithPicture, themeVariables, toneRules, transitionRules, typeFaces } from "../lib/presentation";
 
 export function GET(): Response {
   const variables = Object.entries(themeVariables())
@@ -14,9 +15,11 @@ export function GET(): Response {
   // not declared, so no request is made for a missing file.
   const shipped = new Set(Object.keys(import.meta.glob("/public/fonts/*.woff2")).map((path) => path.replace(/^\/public/, "")));
   // font-display is optional: a preloaded face is used from the first paint and is never swapped
-  // in afterwards, so type never shifts the layout once the page has rendered.
+  // in afterwards, so type never shifts the layout once the page has rendered. A site with a page that
+  // opens with a picture does not preload there, so its faces are swapped in when they arrive.
+  const display = presentation.routes.some((route) => opensWithPicture(route.route)) ? "swap" : "optional";
   const faces = typeFaces()
     .filter((face) => shipped.has(face.file))
-    .map((face) => `@font-face { font-family: '${face.family}'; font-style: normal; font-weight: 100 900; font-display: optional; src: url('${face.file}') format('woff2'); }`);
+    .map((face) => `@font-face { font-family: '${face.family}'; font-style: normal; font-weight: 100 900; font-display: ${display}; src: url('${face.file}') format('woff2'); }`);
   return new Response(`${[`:root { ${variables} }`, ...toneRules(), ...faces, ...transitionRules()].join("\n")}\n`, { headers: { "Content-Type": "text/css; charset=utf-8" } });
 }

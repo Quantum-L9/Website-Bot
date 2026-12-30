@@ -7,6 +7,7 @@
 // treatment only; the file, its alt text and its size come from the run's delivered images
 // (D-23 Q3), found by placement. A role the run delivered no image for renders nothing: the image
 // plan, not this component, decides whether a missing image stops the build.
+import { spec } from "../data/site";
 import { pictureSizes, sectionImage, srcsetFor } from "../lib/presentation";
 import type { SectionImage } from "../lib/types";
 
@@ -16,7 +17,7 @@ interface Props {
   sectionIds: string[];
   /** Set on the first section of a route: the picture is in or near the first viewport. */
   lead?: boolean;
-  /** The section's layout: how wide a picture beside the copy is drawn depends on it. */
+  /** The section's layout: how wide a picture beside the copy, or a backdrop that opens, is drawn depends on it. */
   layout?: string;
 }
 
@@ -33,13 +34,21 @@ const classes = [
   image.aspect && image.aspect !== "natural" ? `aspect-${image.aspect}` : "",
   image.narrow_aspect ? `narrow-aspect-${image.narrow_aspect}` : "",
   image.focus ? `focus-${image.focus}` : "",
+  image.frame === "exhibit" ? "picture-exhibit" : "",
 ].filter(Boolean);
+// What the client has to say about its own picture (assets.providedImages[].disclosure).
+const disclosure = delivered?.source === "provided" ? spec.assets?.providedImages?.find((picture) => picture.id === image.picture)?.disclosure : undefined;
 // Campaign 15 L3: the delivered renditions, so a phone is not sent the desktop file.
 const srcset = delivered ? srcsetFor(delivered) : undefined;
 const sizes = delivered && srcset ? pictureSizes(image, delivered, layout) : undefined;
 ---
 {delivered && (
   <figure class={classes.join(" ")} data-section-for={owner}>
-    <img src={delivered.src} srcset={srcset} sizes={sizes} alt={delivered.alt} width={delivered.width} height={delivered.height} data-image-slot={delivered.placement} loading={lead ? "eager" : "lazy"} fetchpriority={lead ? "high" : undefined} decoding="async" />
+    {image.open === "full_size" ? (
+      <a class="picture-open" href={delivered.src}><img src={delivered.src} srcset={srcset} sizes={sizes} alt={delivered.alt} width={delivered.width} height={delivered.height} data-image-slot={delivered.placement} loading={lead ? "eager" : "lazy"} fetchpriority={lead ? "high" : undefined} decoding="async" /></a>
+    ) : (
+      <img src={delivered.src} srcset={srcset} sizes={sizes} alt={delivered.alt} width={delivered.width} height={delivered.height} data-image-slot={delivered.placement} loading={lead ? "eager" : "lazy"} fetchpriority={lead ? "high" : undefined} decoding="async" />
+    )}
+    {disclosure && <figcaption class="picture-disclosure">{disclosure}</figcaption>}
   </figure>
 )}

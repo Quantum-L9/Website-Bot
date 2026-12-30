@@ -15,6 +15,8 @@ import test from "node:test";
 import { compilerPipeline } from "../../src/campaigns/compiler-pipeline.js";
 import { mutationsFor } from "../../src/campaigns/presentation-mutations.js";
 import {
+  DRAWS,
+  drawnAlike,
   judgeScene,
   MAX_BLOCKING_FRAMES,
   MAX_BLOCKING_MS,
@@ -72,6 +74,39 @@ test("the new checks are declared, budgeted and each has a bounded repair", () =
     css.match(SCROLL_TIMELINE_SUPPORT),
     "the shell gates motion on scroll-timeline support",
   );
+});
+
+test("a page drawn twice is not called different before it is drawn again", async () => {
+  const [one, other] = [Buffer.from("one"), Buffer.from("other")];
+  const compare = async (drawings: [Buffer, Buffer][]) => {
+    let drawn = 0;
+    let redrawn = 0;
+    const alike = await drawnAlike(
+      async () => drawings[Math.min(drawn++, drawings.length - 1)] as [Buffer, Buffer],
+      async () => {
+        redrawn += 1;
+      },
+    );
+    return { alike, drawn, redrawn };
+  };
+  assert.deepEqual(await compare([[one, one]]), { alike: true, drawn: 1, redrawn: 0 });
+  assert.deepEqual(
+    await compare([
+      [one, other],
+      [other, other],
+    ]),
+    {
+      alike: true,
+      drawn: 2,
+      redrawn: 1,
+    },
+  );
+  // A page that really differs never matches, however often it is drawn.
+  assert.deepEqual(await compare([[one, other]]), {
+    alike: false,
+    drawn: DRAWS,
+    redrawn: DRAWS - 1,
+  });
 });
 
 test("the committed Replay Plumbing site: the fallback is the reduced-motion page, and no frame blocks", {

@@ -1,0 +1,168 @@
+# Starter for a two-sided lead form. Copy it to the client's inputs, then change every word a visitor
+# reads. Every kind of question the builder knows is used once below; delete what the client does not
+# ask. How to use it: examples/lead-form/README.md.
+schema: website-bot.lead-form/v1
+schema_version: 1.0.0
+client_id: example_com
+provider: cognito_forms
+route: /contact
+status: draft
+paths:
+  field: intent_path
+  label: Choose your side
+  control: segmented
+  required: true
+  options:
+  - code: start_project
+    label: Start a project
+    heading: Start your project
+    intro: Share a few details and a specialist prepares your next step.
+    submit: Send my project
+    cognito_action: Submit
+  - code: become_partner
+    label: Become a partner
+    heading: Partner with us
+    intro: Tell us about your company and the work you take on.
+    submit: Send partner request
+    cognito_action: Submit
+included:
+  label: Included with every project
+  path: start_project
+  items:
+  - One point of contact
+  - A written summary
+fields:
+- id: project_photos
+  path: start_project
+  label: Photos of the site
+  help: One close-up and one overall view.
+  control: upload
+  required: true
+  cognito_name: ProjectPhotos
+  accept: [jpg, jpeg, png, heic, webp]
+  count: {min: 1, max: 6}
+- id: project_type
+  path: start_project
+  label: Type of project
+  control: radio
+  required: true
+  cognito_name: ProjectType
+  options:
+  - {code: new_work, label: New work}
+  - {code: upgrade, label: Upgrade}
+  - {code: not_sure, label: Not sure}
+- id: schedule
+  path: start_project
+  label: How often is the work needed?
+  control: select
+  required: true
+  cognito_name: Schedule
+  options:
+  - {code: one_time, label: One time}
+  - {code: monthly, label: Every month}
+  - {code: not_sure, label: Not sure}
+- id: size
+  path: start_project
+  label: Size of the work
+  control: select
+  required: true
+  cognito_name: WorkSize
+  # The label follows an earlier answer. The label above is used until there is one.
+  label_by:
+    field: schedule
+    one_time: Total size of the work
+    monthly: Size of the work each month
+  options:
+  - {code: small, label: Small}
+  - {code: medium, label: Medium}
+  - {code: large, label: Large}
+  - {code: not_sure, label: Not sure}
+- id: has_plan
+  path: start_project
+  label: Is there a written plan?
+  control: radio
+  required: true
+  cognito_name: HasPlan
+  options:
+  - {code: 'yes', label: 'Yes'}
+  - {code: 'no', label: 'No'}
+- id: plan_file
+  path: start_project
+  label: Upload the plan
+  control: upload
+  required: false
+  cognito_name: PlanFile
+  # Asked only after this answer.
+  show_if: {field: has_plan, equals: 'yes'}
+  accept: [pdf, jpg, png]
+  count: {min: 0, max: 3}
+- id: site_zip
+  path: start_project
+  label: Site ZIP code
+  control: text
+  required: true
+  cognito_name: SiteZip
+  validation: {pattern: '^[0-9]{5}$', inputmode: numeric}
+- id: company_name
+  path: become_partner
+  label: Company
+  control: text
+  required: true
+  cognito_name: CompanyName
+- id: services
+  path: become_partner
+  label: Services your company offers
+  help: Choose as many as fit.
+  # Buttons take several answers unless multiple is false.
+  control: buttons
+  multiple: true
+  required: true
+  cognito_name: Services
+  options:
+  - {code: design, label: Design}
+  - {code: installation, label: Installation}
+  - {code: maintenance, label: Maintenance}
+- id: phone
+  path: become_partner
+  label: Phone number
+  control: tel
+  required: false
+  cognito_name: Phone
+# A question without a path is asked on both sides.
+- id: email
+  label: Work email
+  control: email
+  required: true
+  cognito_name: Email
+- id: more_details
+  path: start_project
+  label: More about the project
+  help: Dates, access and other notes
+  # Optional questions fold away behind a toggle; `under` puts them there.
+  control: toggle
+  required: false
+  cognito_name: MoreDetails
+- id: notes
+  path: start_project
+  label: Notes
+  control: textarea
+  required: false
+  cognito_name: Notes
+  placeholder: Anything that helps us prepare
+  under: more_details
+assurance: A person reads every request.
+states:
+  upload: Add up to 6 photos from this device.
+  uploading: Adding your files
+  missing: This one is needed
+  photo_missing: Please add at least one photo
+  file_type: Please choose one of the listed file types
+  sending: Sending
+  sent: Thank you. Your request has arrived.
+  failed: Your message is still here. Please send it again.
+  unbound: Online requests open soon. Please call or email us today.
+hidden_fields:
+- cognito_name: RouteSource
+  path: null
+  purpose: Where the visit started
+  value: Set by the website

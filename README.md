@@ -195,7 +195,9 @@ Do not call the site launch-ready until all are true:
 
 - `src/`: factory pipeline (stages, evidence store, intelligence ports). Not the
   generated Astro site.
-- `astro_template/`: client-neutral Astro scaffold the assembler copies per build.
+- `templates/sce-gdr-02/`: the Astro shell every site is compiled from.
+- `astro_template/`: the retired assembler's scaffold. No build copies it; its font catalog and
+  structural checks are still used.
 - `build/sites/<client>/`: materialized per-client Astro source (gitignored).
 - `scripts/`: verification and deployment automation.
 - `validation/`: generated launch-env reports (per-run artifacts, gitignored). Historical

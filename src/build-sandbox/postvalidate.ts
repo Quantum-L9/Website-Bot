@@ -29,7 +29,15 @@
 // Scanning is linear over the markup; no regular expression here runs over
 // unbounded attacker-controlled spans with nested quantifiers.
 
-import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
+import {
+  closeSync,
+  constants,
+  existsSync,
+  lstatSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+} from "node:fs";
 import { extname, join, relative } from "node:path";
 import { parseAttributes } from "../discoverability/html.js";
 import { HASHED_ASSET_SOURCE, vercelHeaderRules } from "./shell-policy.js";
@@ -182,6 +190,39 @@ export function shellProjection(html: string): string {
   return range ? html.slice(0, range[0]) + html.slice(range[1]) : html;
 }
 
+/** Names that make a PDF do something when it is opened, rather than be read. */
+const ACTIVE_PDF = /\/(?:JavaScript|JS|Launch|SubmitForm|ImportData|RichMedia)\b/;
+
+/**
+ * A client's download (DomainSpec assets.downloads): a PDF standing directly in downloads/, that is a
+ * PDF by its first bytes, declares no active content and carries no attachment other than its content
+ * credentials (C2PA, a signed note of how the file was made). Its bytes are pinned by the compile request.
+ * A PDF anywhere else is refused, as any other file type is.
+ */
+export function downloadFindings(file: string, bytes: Buffer): PostvalidateFinding[] {
+  if (!/^downloads[\\/][a-z0-9]+(?:-[a-z0-9]+)*\.pdf$/.test(file))
+    return [{ file, rule: "extension", detail: ".pdf outside downloads/" }];
+  if (bytes.subarray(0, 5).toString("latin1") !== "%PDF-")
+    return [{ file, rule: "download-type", detail: "not a PDF" }];
+  const text = bytes.toString("latin1");
+  const active = ACTIVE_PDF.exec(text);
+  if (active) return [{ file, rule: "download-active-content", detail: active[0] }];
+  const count = (pattern: RegExp) => [...text.matchAll(pattern)].length;
+  return count(/\/Type\s*\/EmbeddedFile\b/g) > count(/\/AFRelationship\s*\/C2PA_Manifest\b/g)
+    ? [{ file, rule: "download-attachment", detail: "a file is attached to the PDF" }]
+    : [];
+}
+
+/** A file's bytes through one descriptor, refused where its name has become a symbolic link. */
+function regularBytes(path: string): Buffer {
+  const descriptor = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    return readFileSync(descriptor);
+  } finally {
+    closeSync(descriptor);
+  }
+}
+
 function walkDist(
   distDir: string,
   findings: PostvalidateFinding[],
@@ -205,7 +246,9 @@ function walkDist(
         findings.push({ file, rule: "file-type", detail: "special file in dist" });
         continue;
       }
-      if (!DIST_EXTENSIONS.has(extname(name).toLowerCase()))
+      const extension = extname(name).toLowerCase();
+      // A PDF is judged by its bytes, where the walked files are read.
+      if (extension !== ".pdf" && !DIST_EXTENSIONS.has(extension))
         findings.push({ file, rule: "extension", detail: extname(name) || "(none)" });
       files.push(file);
       bytes += stat.size;
@@ -346,6 +389,8 @@ export function postvalidateDist(options: PostvalidateOptions): PostvalidateRepo
   const { files, bytes } = walkDist(distDir, findings);
   for (const file of files) {
     const extension = extname(file).toLowerCase();
+    if (extension === ".pdf")
+      findings.push(...downloadFindings(file, regularBytes(join(distDir, file))));
     if (!TEXT_EXTENSIONS.has(extension)) continue;
     const text = readFileSync(join(distDir, file), "utf8");
     findings.push(...externalReferenceFindings(file, text, allowed));

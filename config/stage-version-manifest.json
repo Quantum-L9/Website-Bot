@@ -570,6 +570,44 @@
         {
           "version": "2.22.0",
           "fingerprint": "sha256:81afb78a1c6bdb57a36c1bf522e06daff997c62b0757a65218f77f77be28c668"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:a1e73a944d487dbd1d9486286bed6d1c1194e59fb485b7cac9d9c76521953cf8"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:f12ed3741f8a2c17b95eff8b9af20a240d3ed81afc210e30d9ce156baeb79e41",
+          "output_unchanged": "unreleased 2.23.0: resume and refusals of the product build tightened; realized output unchanged"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:d98073e753fb01544efd59c241db4e6169642156dfc460073eced44ecf55e158",
+          "output_unchanged": "Object.assign became named fields and a spread; site:product --check and the compile outputs were identical"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:b1833fa0c3bee31481967cb5533e17b0ac93a63d78752a2ccef5d6f1c3860819",
+          "output_unchanged": "only a DomainSpec or presentation that uses one of the new optional settings gets a different result; without them the output is unchanged"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:ef668fac2f3be39277afd71f121674eb3723b01d06af50e61a0f94e221b166d3",
+          "output_unchanged": "only a DomainSpec or presentation that uses one of the new optional settings gets a different result; without them the output is unchanged"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:43d4668029a65e75e06343b99cf00ceee34a9e42272add40b5bfa75cb1c7b6ff",
+          "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
+        },
+        {
+          "version": "2.23.0",
+          "fingerprint": "sha256:458b95156f56ba39a10e3b1af59988414c83f0d0f9c89654e506831b8747c5a5",
+          "output_unchanged": "a redirect map may also lead /sitemap.xml to the site's sitemap index; every other map is judged and rendered as before"
+        },
+        {
+          "version": "2.24.0",
+          "fingerprint": "sha256:525e9d3c73b971a2463e5c7a9fa23697a62895c5bb7767bcf0bdda3ead0f6d7c"
         }
       ]
     },
@@ -763,6 +801,10 @@
           "version": "1.0.1",
           "fingerprint": "sha256:957a05318bce31c64045697b0bcc721798b2d80824e62497144b492dc1408e51",
           "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:406456f72390b0ccdc3fa64cfa4eef35ca700dfdcfb46a4fb651203e4af04db5"
         }
       ]
     },
@@ -1047,6 +1089,16 @@
           "version": "2.4.0",
           "fingerprint": "sha256:77060cf419129fe1eaac83c65e261ae6710833803fb9a4ec1c4fddb2b4ff92a3",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:6080f92650032782d63a22ae1df742af235a61217f82724ec3e9160bc0d99955",
+          "output_unchanged": "the DomainSpec validator it imports also reads the new optional fields; the output for a spec without them is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:2f6f4cfd02e7e01fa183cd0d76de70d66d304451be52c86a5e8ae5197958a342",
+          "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
         }
       ]
     },
@@ -1123,6 +1175,11 @@
         {
           "version": "5.7.0",
           "fingerprint": "sha256:8da4834ec67fa53624b592632aa39de8ced7809f49ce3e77ec75c3a651e5e711"
+        },
+        {
+          "version": "5.7.0",
+          "fingerprint": "sha256:c5a3e36d9a42eb9c81297b8ed1a7f8ef81469d34fae35a50c87b8afa6cad7da5",
+          "output_unchanged": "improvement snapshot read through one open file; an accepted snapshot emits the same handoff"
         }
       ]
     },
@@ -1240,6 +1297,15 @@
           "version": "2.14.0",
           "fingerprint": "sha256:8217e866bcdc90cabe8fd7941a1e2dfd4a0bb7fd7760894c13ad9913e2219b7c",
           "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.15.0",
+          "fingerprint": "sha256:c6b1d00d8a0ddc0a8f53150705688704225559f481aba0944640bac346a86ef4"
+        },
+        {
+          "version": "2.15.0",
+          "fingerprint": "sha256:07b0d2bfc327fa1b14c8b259d12b1a6746fdc912f5e950b76247909d3779237b",
+          "output_unchanged": "only a DomainSpec or presentation that uses one of the new optional settings gets a different result; without them the output is unchanged"
         }
       ]
     },
@@ -1378,6 +1444,16 @@
           "version": "2.5.0",
           "fingerprint": "sha256:40c715ff56d4cf97038d52b4408b2e70aaf39654b15b0ef8668b64c4727dc168",
           "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:9a71efdff2bde57e3eff9034027065bd9a0360e2e5d6b3a5bed89afc6b5ff032",
+          "output_unchanged": "ADR-0015 amendment 2026-12-27: image planning gives client photos smaller copies; what generation produces for a slot is unchanged"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:97d35ffc266e697810cf9042fe90378304e94e5001eb368b756feba9d162033a",
+          "output_unchanged": "only a DomainSpec or presentation that uses one of the new optional settings gets a different result; without them the output is unchanged"
         }
       ]
     },
@@ -1424,6 +1500,11 @@
           "version": "2.3.1",
           "fingerprint": "sha256:33d16c0468187d3b7340ea4f2b4cf2dc0f350f360f0726e5847b8df725503acd",
           "output_unchanged": "link facts, the link contract and the picture a presentation may name meet here; this stage uses none that changes its result, so its output is that of the version recorded before"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:77696a8184af3550cd9d1bbb65f8f8a8b669135fd96b0a7519a7bab4f2d36232",
+          "output_unchanged": "ADR-0015 amendment 2026-12-27: image planning gives client photos smaller copies; what validation checks and records is unchanged"
         }
       ]
     },
@@ -1496,6 +1577,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:4d79f442f3679ae2678d8e60ae4d25e1f4eada845535b9f4a1ed2b150377379b",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:908d150a691a7323d68f94c0b106b64c97c49fbf09a590f360e01e32cb5ad9d0",
+          "output_unchanged": "several form paths are verified only where contact_form.paths names them; one embed address or none is verified as before"
         }
       ]
     },
@@ -2057,6 +2143,21 @@
         {
           "version": "1.8.2",
           "fingerprint": "sha256:ab18485408b1dcd92f392e30f088ea89423f6c041641e10bd56ef4a3cf5c6ce8"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:0e41378d1cf0809c500acba78fbe8156cef5c3ba84ac04ad4ad120fc59b0d733",
+          "output_unchanged": "ADR-0015 amendment 2026-12-27: image planning gives client photos smaller copies; only the shared image module it imports changed, not what it authors"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:f197b3a1bd60a2a2329703329d0174a9286a4391da91c2ed4b6309329d7a915f",
+          "output_unchanged": "the DomainSpec validator it imports also reads the new optional fields; the output for a spec without them is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:5d18d49d92423b6e68991f880c6c49016c6c3192e28a9616e3296836d2894ea6",
+          "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
         }
       ]
     },
@@ -2179,6 +2280,11 @@
           "version": "1.0.2",
           "fingerprint": "sha256:af12362272706398eb25cafdfb9379192f3cc10300b2e1270026366b37387691",
           "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:87dcdf66bd8ce776300291bbee7ad887d386ebab5fe7831c2a823e52616d7c22",
+          "output_unchanged": "the first backup is created, never overwritten; the written specification is unchanged"
         }
       ]
     },
@@ -2542,6 +2648,11 @@
         {
           "version": "1.5.0",
           "fingerprint": "sha256:dff0cacfef8ccde86454f278548bc064a0340110910ab5bcde66ea21ce27e732"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:265ea95a3f48588a649837dc9c5552ef7a8f08fcbd7e632cef5af3ef5a7bf479",
+          "output_unchanged": "the service area is left out only where geography.publish_service_area is false; everything else is unchanged"
         }
       ]
     },
@@ -2647,6 +2758,21 @@
           "version": "2.11.0",
           "fingerprint": "sha256:cb631f32e7890ac82b621927ffae578f5fcda596eacaaf80d3dab377bb690759",
           "output_unchanged": "merge of W3's new qualification field (2.11.0, above) and P1's changes to shared sources (2.10.0, recorded above as unchanged); the receipt is the one 2.11.0 writes"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:89afaa5ecd8c76648387f0409560c5c8bfd6fd132a6addccaa713c92c90190bf",
+          "output_unchanged": "a shared evidence type gained an optional product build record; the receipt is unchanged"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:6a571152a0f00c28b3d6bd337c2f665a9413f1a65511be94bc82c97c3321d166",
+          "output_unchanged": "a shared evidence type gained an optional product build record; the receipt is unchanged"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:2049b43fdf948d4784ee42f18af10b5a75931c3bbc8ae0f39f9fde0b31cd09b6",
+          "output_unchanged": "only a DomainSpec or presentation that uses one of the new optional settings gets a different result; without them the output is unchanged"
         }
       ]
     },
@@ -2706,6 +2832,16 @@
         {
           "version": "1.7.0",
           "fingerprint": "sha256:f24236fbfc1156be3a5a92c6643a5edfa8439ed713e0ba5b5e90ba57fc64da36"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:60f41be1e38784b87d14b10cc6c1d26ecaebb9f596f3b631417ba5bfb769f5c0",
+          "output_unchanged": "a shared evidence type gained an optional product build record; the receipt is unchanged"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:ac0ed28c2d5d7f91472b12f580801361b67daf8f08f8a9883f8e18242ee4626b",
+          "output_unchanged": "a shared evidence type gained an optional product build record; the receipt is unchanged"
         }
       ]
     },
@@ -3068,6 +3204,11 @@
         {
           "version": "3.1.0",
           "fingerprint": "sha256:d8c140dbedc1bb08f01ff37008e65b03f2b365cd8541240155b87c8025e4db4b"
+        },
+        {
+          "version": "3.1.0",
+          "fingerprint": "sha256:1fed7c6c4c6f9610b8a1732de3e2e333a1c174d4018081bac4a76c02b0a98d73",
+          "output_unchanged": "the service area is left out only where geography.publish_service_area is false; everything else is unchanged"
         }
       ]
     },
@@ -3596,6 +3737,16 @@
         {
           "version": "5.2.0",
           "fingerprint": "sha256:b5483125b62424f887267aa7903b332f3637737f410bef6d19c1ecf82aafb4ad"
+        },
+        {
+          "version": "5.2.0",
+          "fingerprint": "sha256:0ea379ff8421936ccca7daf82101112ec6fe397e89b4292c899c38441b26f444",
+          "output_unchanged": "the output check also admits a client's pinned PDF under downloads/; a site without downloads is checked as before"
+        },
+        {
+          "version": "5.2.0",
+          "fingerprint": "sha256:cd63f2f25a5e33ea834bfcc5557ae1b34f5f8660451f368be4c8d31040dcb532",
+          "output_unchanged": "the output check admits a client's pinned PDF under downloads/ and reads it through one descriptor; a site without downloads is checked as before"
         }
       ]
     },
@@ -3722,6 +3873,11 @@
           "version": "1.11.0",
           "fingerprint": "sha256:521ab5980a83a49d0c9193b6401d23e00838ea85835bf119494ac9769c2c35f3",
           "output_unchanged": "faqRenderingRoutes, the only import from the schema serializer, is unchanged; the quality check reads the same routes"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:6c573404ae03debfa36a9935a8b00ecd373c78994062101e736c9240b5198273",
+          "output_unchanged": "the service area is left out only where geography.publish_service_area is false; everything else is unchanged"
         }
       ]
     },
@@ -3769,6 +3925,10 @@
         {
           "version": "2.2.0",
           "fingerprint": "sha256:a8578d22577a82d82e48b8b182d38f2b09406b4e33f70c43273a1e6fe75cdd71"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:7f2b47f53c55fcb3335ce3dbd53c600d0053be3ba1abd64acb8603edcecd02fa"
         }
       ]
     },
@@ -3849,6 +4009,16 @@
           "version": "4.1.1",
           "fingerprint": "sha256:d7c331d224c100698e6131ae06d447472600d758b746e09d6954862df141cc37",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:a6c5b6a9728ba422d2474b488bd9c079b19946c31f66148e1367227bd492b306",
+          "output_unchanged": "the DomainSpec validator it imports also reads the new optional fields; the output for a spec without them is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:35e55902a122920adf6d20edb3d91fdd8b53d763a9bf5e9e8b3ef029d7af23ce",
+          "output_unchanged": "a DomainSpec that names a lead form file gets its paths from it; without one the output is unchanged"
         }
       ]
     },
