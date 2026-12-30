@@ -1331,13 +1331,13 @@ receipt:
     ref: l9.compiled-artifact-set/website-bot.domain-spec/l9-showcase
   producer_identity:
     compiler: l9-semantic-compiler
-    version: 0.25.0
+    version: 0.26.0
   profile:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:72bf4f1239bf61c954bd2633fb2450043a8c6a87c1bcc701c5e1fb4e3a82df5a
-  receipt_identity: l9.receipt-instance/c9cbaa7fd0f8af6ef78a601c3adc22a4ecf763e48b7a66085b02d1cc8c82b444
+  receipt_digest: sha256:5501522ec8302e0c1ff95fd13e742a587d44c0a6d44a3be6d7e9d2ade27aeab2
+  receipt_identity: l9.receipt-instance/ab1191dd54cfd374d047aa60f8eabb9b04234609fbc07cfda2a3248baf5687db
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
