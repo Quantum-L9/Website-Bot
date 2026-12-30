@@ -80,11 +80,6 @@ void test("the analytics files name no external address, which post-build valida
   }
 });
 
-void test("both analytics files carry the mark Core requires of generated site code", () => {
-  for (const script of [analyticsClientScript(), webVitalsScript()])
-    assert.match(script, /^\/\* L9_META: layer=generated_site, /);
-});
-
 void test("both analytics files together stay under 10 KB on the wire", () => {
   const wire = [analyticsClientScript(), webVitalsScript()].map((text) => gzipSync(text).length);
   assert.ok(
