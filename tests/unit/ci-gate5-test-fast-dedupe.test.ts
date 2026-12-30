@@ -10,7 +10,7 @@
 // build-and-validate.yml. This test fails if a run is lost or doubled, or if a
 // step that runs these suites loses its compiler root.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
@@ -141,4 +141,13 @@ void test("the executor's ci profile still runs the whole local suite, blocking"
   const checks = await new WebsiteBotAdapter().discoverPreflightChecks("ci");
   const suite = checks.find((check) => check.command === "npm run site:test:local");
   assert.equal(suite?.blocking, true);
+});
+
+void test("no workflow calls a reusable workflow of the CI SDK", () => {
+  // The SDK keeps its Biome workflow for itself since 2026-10-15; Core runs Biome here.
+  const directory = resolve(import.meta.dirname, "../../.github/workflows");
+  const callers = readdirSync(directory).filter((file) =>
+    readFileSync(resolve(directory, file), "utf8").includes("l9-ci-sdk/.github/workflows/"),
+  );
+  assert.deepEqual(callers, []);
 });
