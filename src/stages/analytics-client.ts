@@ -332,7 +332,8 @@ export function webVitalsScript(): string {
     throw new Error(
       `web-vitals is not the pinned collector (expected sha256 ${WEB_VITALS_SHA256}, installed ${digest}); run npm ci, or accept the new release in src/stages/analytics-client.ts`,
     );
-  return `/* web-vitals 6.2.3, Copyright Google LLC, SPDX-License-Identifier: Apache-2.0 */
+  return `/* L9_META: layer=generated_site, role=web_vitals_collector, status=generated, version=1.0.0 */
+/* web-vitals 6.2.3, Copyright Google LLC, SPDX-License-Identifier: Apache-2.0 */
 (function () {
 ${library.replace(/^\/\/# sourceMappingURL=.*$/m, "").trim()}
   function report(metric) {
