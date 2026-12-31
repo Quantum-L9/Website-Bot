@@ -49,6 +49,15 @@ function failingTapTests(stdout: string): string[] {
   return names;
 }
 
+/** One line for each failing test in a TAP report, cut at a bound and counted past it. */
+export function failingTestCauses(stdout: string): string[] {
+  const failing = failingTapTests(stdout);
+  const causes = failing.slice(0, MAX_NAMED_FAILING_TESTS).map((name) => `Failing test: ${name}`);
+  const unnamed = failing.length - MAX_NAMED_FAILING_TESTS;
+  if (unnamed > 0) causes.push(`${unnamed} more failing tests`);
+  return causes;
+}
+
 /**
  * PreflightEngine implements Step 4 of the validation specification:
  * "Execute Complete Preflight Suite"
@@ -241,7 +250,7 @@ export class PreflightEngine {
 
     // A test runner that names a failing test has said why it failed. The words
     // below would label it from any other line of its log.
-    if (failingTapTests(stdout).length > 0) {
+    if (failingTestCauses(stdout).length > 0) {
       return { status: "Failed", classification: "PreflightFailure" };
     }
 
@@ -302,14 +311,7 @@ export class PreflightEngine {
   ): string[] {
     const causes = terminationCauses(exitCode, termination);
 
-    if (exitCode !== 0) {
-      const failing = failingTapTests(stdout);
-      causes.push(
-        ...failing.slice(0, MAX_NAMED_FAILING_TESTS).map((name) => `Failing test: ${name}`),
-      );
-      const unnamed = failing.length - MAX_NAMED_FAILING_TESTS;
-      if (unnamed > 0) causes.push(`${unnamed} more failing tests`);
-    }
+    if (exitCode !== 0) causes.push(...failingTestCauses(stdout));
 
     const errorOutput = stderr.toLowerCase();
     if (errorOutput.includes("warning")) {

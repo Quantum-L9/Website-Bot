@@ -17,33 +17,35 @@ by itself with exit code 1, under its limit. The report named no test, so the ca
 Removing that match alone gives another false label. The same log contains "enoent", "config", "invalid" and
 "network", so the next word match would have reported a `DependencyFailure`.
 
+`E2EEngine.classifyTestResult` had the same match for end-to-end results. For the failing suite it reported
+`DependencyFailure`. These were the only two places in the executor that read a timeout from text.
+
 ## Change
 
-In `packages/validation-executor/src/core/PreflightEngine.ts`:
+In `PreflightEngine.ts` and `E2EEngine.ts` (`packages/validation-executor/src/core/`):
 
-- A check is a `Timeout` only when the runner stopped it (`timedOut`) or it exited with 124, the code
+- A result is a `Timeout` only when the runner stopped it (`timedOut`) or it exited with 124, the code
   `timeout(1)` uses. No caller has only text: both adapters run commands through `executeAdapterCommand`,
   which reports `timedOut`.
-- A check whose node:test TAP output marks a test as failed is a `PreflightFailure`, before any word is matched.
-  Tests marked todo or skip do not count.
+- A result whose node:test TAP output marks a test as failed is a `PreflightFailure` for a check and an
+  `AssertionFailure` for an end-to-end test, before any word is matched. Tests marked todo or skip do not count.
 - `contributing_causes` names the failing tests, at most 10, then the number left.
 
 Which failures block, the time limits and the report schema do not change. No existing assertion changes.
 
 ## Left as they are
 
-- **`classifyResult`, output that is not TAP.** `DependencyFailure`, `ConfigurationDefect`, `CredentialFailure` and
-  `EnvironmentFailure` still come from single words such as "config" or "network" anywhere in the output.
-- **`E2EEngine.classifyTestResult`.** It has the same text match for timeouts and the same kind of word matches.
-  It is outside this lane's paths.
+- **Output that is not TAP.** In both functions the dependency, configuration, credential and environment labels
+  still come from single words such as "config" or "network" anywhere in the output. In `E2EEngine` so do the
+  assertion and runtime labels, and the causes "flaky", "slow", "warning" and "deprecated".
 - **The spec reporter.** Failing tests are read from TAP, which Node 22 prints to a pipe. Another reporter's
   output names no test and falls to the word matches.
 
 ## Acceptance
 
-1. `test/unit/failure-label.test.ts`: a failed command that prints "timeout" is not a `Timeout`. It fails on main
-   and passes on the branch.
-2. The same file: a command the runner really stops for time is a `Timeout`, whatever it printed.
+1. `test/unit/failure-label.test.ts`: a failed command that prints "timeout" is not a `Timeout`, for a check and
+   for an end-to-end test. Both fail on main and pass on the branch.
+2. The same file, for both: a command the runner really stops for time is a `Timeout`, whatever it printed.
 3. The executor's existing tests pass with their assertions unchanged.
 4. Every check at the pull request's head is green.
 

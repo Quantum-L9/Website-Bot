@@ -9,6 +9,7 @@ import type {
 import { createLogger } from "../utils/logger.js";
 import { type TerminationDetail, terminationCauses } from "../utils/termination.js";
 import type { EvidenceCollector } from "./EvidenceCollector.js";
+import { failingTestCauses } from "./PreflightEngine.js";
 
 /**
  * E2EEngine implements Step 5 of the validation specification:
@@ -211,6 +212,23 @@ export class E2EEngine {
       return { status: "Passed", classification: null, assertionError: null };
     }
 
+    // timeout(1) exits 124 when it stops a command. The word "timeout" in the
+    // output proves nothing: a suite prints it in the names of passing tests.
+    if (exitCode === 124) {
+      return { status: "Timeout", classification: "Timeout", assertionError: null };
+    }
+
+    // A test runner that names a failing test has said why it failed. The text
+    // matches below would label it from any other line of its log.
+    const [firstFailingTest] = failingTestCauses(stdout);
+    if (firstFailingTest) {
+      return {
+        status: "Failed",
+        classification: "AssertionFailure",
+        assertionError: firstFailingTest,
+      };
+    }
+
     // Analyze output for specific failure types
     const combinedOutput = `${stdout}\n${stderr}`.toLowerCase();
 
@@ -261,15 +279,6 @@ export class E2EEngine {
       combinedOutput.includes("command not found")
     ) {
       return { status: "Failed", classification: "DependencyFailure", assertionError: null };
-    }
-
-    // Timeout detection
-    // Output text counts only for a command that exited with a status.
-    if (
-      exitCode !== null &&
-      (combinedOutput.includes("timeout") || combinedOutput.includes("timed out"))
-    ) {
-      return { status: "Timeout", classification: "Timeout", assertionError: null };
     }
 
     // Configuration defects
@@ -363,6 +372,7 @@ export class E2EEngine {
     termination: TerminationDetail,
   ): string[] {
     const causes = terminationCauses(exitCode, termination);
+    if (exitCode !== 0) causes.push(...failingTestCauses(stdout));
 
     const output = `${stdout}\n${stderr}`.toLowerCase();
 

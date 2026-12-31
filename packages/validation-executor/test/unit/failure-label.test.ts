@@ -1,14 +1,15 @@
 /**
- * A failed check is labelled from what the runner knows, not from a word in its output. The local
+ * A failed check or end-to-end test is labelled from what the runner knows, not from a word in its output. The local
  * site-factory suite prints "timeout" and "ENOENT" in the names of passing tests, so one failing
  * test was reported as a Timeout and the report did not name it (run 52915299687).
  */
 
 import { deepStrictEqual, ok, strictEqual } from "node:assert";
 import { describe, test } from "node:test";
+import { E2EEngine } from "../../src/core/E2EEngine.js";
 import { EvidenceCollector } from "../../src/core/EvidenceCollector.js";
 import { PreflightEngine } from "../../src/core/PreflightEngine.js";
-import type { PreflightCheck } from "../../src/types/index.js";
+import type { E2ETestResult, PreflightCheck } from "../../src/types/index.js";
 import { executeCommandSecurely } from "../../src/utils/secureExecution.js";
 import { createTestEnvironment, MockRepositoryAdapter } from "../setup.js";
 
@@ -53,6 +54,38 @@ async function runCheck(result: AdapterResult): Promise<PreflightCheck> {
     ]);
     ok(check);
     return check;
+  } finally {
+    await env.cleanup();
+  }
+}
+
+async function runE2E(result: AdapterResult): Promise<E2ETestResult> {
+  const env = await createTestEnvironment();
+  try {
+    const adapter = new FixedResultAdapter(result);
+    const engine = new E2EEngine(adapter, await EvidenceCollector.create(adapter, env.evidenceDir));
+    const [test] = await engine.executeAll([
+      {
+        suite_id: "evidence",
+        suite_name: "evidence",
+        test_id: "evidence-test",
+        test_name: "evidence-test",
+        attempt: 1,
+        command_or_invocation: "true",
+        status: "Unknown",
+        started_at: "",
+        ended_at: "",
+        duration: 0,
+        assertion_or_error: null,
+        exit_code_or_runner_result: null,
+        primary_failure_classification: null,
+        contributing_causes: [],
+        root_cause_group: null,
+        evidence_references: [],
+      },
+    ]);
+    ok(test);
+    return test;
   } finally {
     await env.cleanup();
   }
@@ -126,5 +159,40 @@ describe("PreflightEngine failure label", () => {
     const check = await runCheck(exited(0, "not ok 1 - open # TODO later\nok 2 - fine"));
     strictEqual(check.status, "Passed");
     deepStrictEqual(check.contributing_causes, []);
+  });
+});
+
+describe("E2EEngine failure label", () => {
+  test("a failed command that prints the word timeout is not a Timeout", async () => {
+    for (const word of ["timeout", "timed out"]) {
+      const result = await runE2E(exited(1, `checked the ${word} handling\n2 problems`));
+      strictEqual(result.status, "Failed", word);
+      strictEqual(result.primary_failure_classification, "Unknown", word);
+      strictEqual(result.exit_code_or_runner_result, 1);
+    }
+  });
+
+  test("a command the runner stops for time is a Timeout, whatever it printed", async () => {
+    const stopped = executeCommandSecurely("sleep 5", { timeout: 300 });
+    strictEqual(stopped.timedOut, true);
+    const result = await runE2E({ ...stopped, stdout: FAILING_SUITE });
+    strictEqual(result.status, "Timeout");
+    strictEqual(result.primary_failure_classification, "Timeout");
+    strictEqual(result.exit_code_or_runner_result, null);
+  });
+
+  test("exit code 124, timeout(1)'s own, is a Timeout without any text", async () => {
+    const result = await runE2E(exited(124, ""));
+    strictEqual(result.status, "Timeout");
+    strictEqual(result.primary_failure_classification, "Timeout");
+  });
+
+  test("a failing test suite is an AssertionFailure that names the failing test", async () => {
+    const result = await runE2E(exited(1, FAILING_SUITE));
+    const name = "post-assembly-mutations: shape, classification and citations";
+    strictEqual(result.status, "Failed");
+    strictEqual(result.primary_failure_classification, "AssertionFailure");
+    strictEqual(result.assertion_or_error, `Failing test: ${name}`);
+    deepStrictEqual(result.contributing_causes, ["Non-zero exit code: 1", `Failing test: ${name}`]);
   });
 });
