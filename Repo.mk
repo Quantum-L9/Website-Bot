@@ -93,6 +93,7 @@ repo-check: ## Static checks: TypeScript (main and provisioning projects)
 #   presentation vocabulary (WB-CREATIVE-INTELLIGENCE-01): vocabulary-realization
 #   art-directed pictures (WB-CREATIVE-INTELLIGENCE-01): image-art-direction
 #   blind preference and the benchmark (ADR-0028): c16-creative-campaign, pre-deploy-blind-judge, judge-views
+#   line citations of the Campaign 11 inventories, so a change that moves a cited line fails here: c11-integration-inventory
 # L9_MEMORY_MODE and --test-timeout match what run-site-factory-tests.mjs sets
 # for the local scope.
 repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
@@ -111,6 +112,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	# On-accent contrast and fictional-figure disclosure (Campaign 11, L4-G6 and L4-G7 fixed at the L3 templates).
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-l4-on-accent-disclosure.test.ts
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m5-retirement-plan.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-integration-inventory.test.ts
 
 	# Detector tightenings kept from the SonarCloud S8786 rewrites (PR 442, CTO decision on auditor finding S1).
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/sonar-detector-tightening.test.ts

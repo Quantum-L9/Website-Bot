@@ -36,8 +36,11 @@ The inventory test stops at its first wrong citation. Behind `M-05[1]`, `M-09[0]
   `npm run c11:shift-citations`, and the line numbers in its prose.
 - `legacy-responsibilities.yaml` and `seam-design.md`: the line numbers of `SiteBuildStage.ts` that #582
   moved. No test checks that these name the right code.
+- `Repo.mk`: `make test-fast` runs the inventory test. #582 passed its own checks because the test ran only in
+  the whole suite, so the next moved line would have turned main red again. The test needs no compiler,
+  browser or network, and takes about 2 seconds or less.
 
-No source file, test, timeout or workflow changes.
+No source file, test file, timeout or workflow changes.
 
 ## Acceptance
 
@@ -49,5 +52,6 @@ No source file, test, timeout or workflow changes.
 
 ## Not yet proven
 
-The pull request runs the bounded suite, which does not include the inventory test. These show only after
-merge: the next scheduled `ci.yml` and `build-and-validate.yml` runs, and Core's next nightly run (#584).
+The pull request's Gate 5 check runs the inventory test, so it proves the repair of that test. The whole suite
+runs only after merge: the next scheduled `ci.yml` and `build-and-validate.yml` runs, and Core's next nightly
+run (#584), show whether main is green. For `build-and-validate.yml` they also settle the inferred cause.
