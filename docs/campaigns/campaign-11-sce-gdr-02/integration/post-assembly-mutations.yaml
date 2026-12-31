@@ -112,7 +112,7 @@ mutations:
       Install is part of the trusted build. node_modules is outside the source digest
       (hashing.ts:38-48). The lockfile it may add is re-digested by refreshAssemblyManifest
       (SiteBuildStage.ts:283). Its provenance record is the build proof's installCommand and
-      sourceDigest (SiteBuildStage.ts:498-502).
+      sourceDigest (SiteBuildStage.ts:501-506).
     compiler_path_status: >-
       Unchanged, but the host path is only legal for plan and local-proof (SiteBuildStage.ts:46,56). On
       the compiler path, package-lock.json should be a pinned input (M-05), so this step never adds it.
@@ -122,18 +122,18 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 463, anchor: "new SiteBuildStage()"}
     writes: package-lock.json (sandbox path, overwritten with the sandbox image's lockfile)
     citations:
-      - {path: src/stages/SiteBuildStage.ts, line: 360, line_end: 364, anchor: "sandboxLockfileFor(packageJson)"}
-      - {path: src/stages/SiteBuildStage.ts, line: 349, line_end: 350, anchor: "identity.lockfileSha256 !== committedLock"}
+      - {path: src/stages/SiteBuildStage.ts, line: 361, line_end: 365, anchor: "sandboxLockfileFor(packageJson)"}
+      - {path: src/stages/SiteBuildStage.ts, line: 350, line_end: 351, anchor: "identity.lockfileSha256 !== committedLock"}
     inputs: [package.json dependencies and overrides, build-sandbox image lockfile (committed, digest-checked)]
     classification: pinned_compiler_input
     rationale: >-
       The written lockfile is a pure function of the committed sandbox lockfile and package.json, and
-      the image identity is checked against the committed lock first (SiteBuildStage.ts:349-355).
+      the image identity is checked against the committed lock first (SiteBuildStage.ts:350-356).
       Pinning that lockfile as a compile-request template input makes the realized tree identical to
       the published source, with no post-realization rewrite.
     compiler_path_status: >-
       Until pinned, the overwrite changes the source digest after realization. The stage's
-      refreshAssemblyManifest (SiteBuildStage.ts:368) re-digests it, so the compiler output_digest and
+      refreshAssemblyManifest (SiteBuildStage.ts:369) re-digests it, so the compiler output_digest and
       the assembly sourceDigest diverge by exactly this file. The realization evidence record must name it.
   - id: M-06
     stage: site-build
@@ -142,7 +142,7 @@ mutations:
     writes: .l9/assembly-manifest.json (rewritten; re-runs validateGeneratedSite)
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 283, anchor: "ctx.assemblyManifest = refreshAssemblyManifest("}
-      - {path: src/stages/SiteBuildStage.ts, line: 368, anchor: "ctx.assemblyManifest = refreshAssemblyManifest("}
+      - {path: src/stages/SiteBuildStage.ts, line: 369, anchor: "ctx.assemblyManifest = refreshAssemblyManifest("}
       - {path: src/validation/validate-generated-site.ts, line: 250, line_end: 269, anchor: "writeAssemblyManifest(root, manifest)"}
       - {path: src/validation/validate-generated-site.ts, line: 203, anchor: "validateGeneratedSite(root, routes)"}
     inputs: [the realized source tree, routes, templateVersion, templateDigest]
@@ -162,13 +162,13 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 463, anchor: "new SiteBuildStage()"}
     writes: dist/** (astro build output, copied out of the sandbox)
     citations:
-      - {path: src/stages/SiteBuildStage.ts, line: 403, line_end: 404, anchor: "copyOut(build.stdout, distDir)"}
-      - {path: src/stages/SiteBuildStage.ts, line: 488, line_end: 489, anchor: "digestDirectory(distDir)"}
+      - {path: src/stages/SiteBuildStage.ts, line: 404, line_end: 405, anchor: "copyOut(build.stdout, distDir)"}
+      - {path: src/stages/SiteBuildStage.ts, line: 491, line_end: 492, anchor: "digestDirectory(distDir)"}
     inputs: [realized source tree, sandbox image]
     classification: qualified_deterministic_transformation
     rationale: >-
       The build. Its provenance is the build proof: sourceDigest and distDigest bound together in
-      proofSeed (SiteBuildStage.ts:489). dist is outside the source digest (hashing.ts:43).
+      proofSeed (SiteBuildStage.ts:492). dist is outside the source digest (hashing.ts:43).
     compiler_path_status: Unchanged; consumes the realized tree as-is.
   - id: M-08
     stage: site-build
@@ -176,8 +176,8 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 463, anchor: "new SiteBuildStage()"}
     writes: .l9/build-proof.json, .l9/build-sandbox.json
     citations:
-      - {path: src/stages/SiteBuildStage.ts, line: 517, line_end: 519, anchor: "writeFileSync(proofPath"}
-      - {path: src/stages/SiteBuildStage.ts, line: 523, line_end: 524, anchor: ".l9/build-sandbox.json"}
+      - {path: src/stages/SiteBuildStage.ts, line: 521, line_end: 523, anchor: "writeFileSync(proofPath"}
+      - {path: src/stages/SiteBuildStage.ts, line: 527, line_end: 528, anchor: ".l9/build-sandbox.json"}
     inputs: [build proof, isolation and presentation evidence]
     classification: qualified_deterministic_transformation
     rationale: >-
@@ -191,14 +191,14 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 498, anchor: "new ClientSourcePublishStage()"}
     writes: .l9/generated-manifest.json (publish-proof and end-to-end only)
     citations:
-      - {path: src/stages/ClientSourcePublishStage.ts, line: 25, anchor: ".l9/generated-manifest.json"}
-      - {path: src/stages/ClientSourcePublishStage.ts, line: 258, line_end: 260, anchor: "writeFileSync(manifestPath"}
-      - {path: src/stages/ClientSourcePublishStage.ts, line: 208, anchor: "digestDirectory(ctx.outputDir"}
+      - {path: src/stages/ClientSourcePublishStage.ts, line: 30, anchor: ".l9/generated-manifest.json"}
+      - {path: src/stages/ClientSourcePublishStage.ts, line: 277, line_end: 279, anchor: "writeFileSync(manifestPath"}
+      - {path: src/stages/ClientSourcePublishStage.ts, line: 214, anchor: "digestDirectory(ctx.outputDir"}
     inputs: [realized source tree, build proof]
     classification: qualified_deterministic_transformation
     rationale: >-
       The publication manifest of managed paths. It first re-digests the source tree and so detects any
-      byte that changed after the build proof (ClientSourcePublishStage.ts:208).
+      byte that changed after the build proof (ClientSourcePublishStage.ts:214).
     compiler_path_status: Unchanged; out of scope for local-proof runs.
   - id: M-10
     stage: vercel-deploy
