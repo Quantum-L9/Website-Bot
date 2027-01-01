@@ -7,8 +7,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
+import { Socket } from "node:net";
 import { join } from "node:path";
-import test from "node:test";
+import test, { after, before, mock } from "node:test";
 import { loadCheckContract } from "../../src/discoverability/contract.js";
 import { parseSiteSpec } from "../../src/discoverability/site-spec.js";
 import { directorySource, urlSource } from "../../src/discoverability/source.js";
@@ -33,6 +34,19 @@ import {
 } from "../helpers/discoverabilityFixtures.js";
 
 const contract = loadCheckContract();
+
+// Nothing here may reach a real address: on a CI runner each attempt waits out a 10-second timeout.
+const outside: string[] = [];
+const connect = Socket.prototype.connect;
+before(() => {
+  mock.method(Socket.prototype, "connect", function (this: Socket, ...args: unknown[]) {
+    const first = Array.isArray(args[0]) ? args[0][0] : args[0];
+    const host = (first as { host?: string } | undefined)?.host;
+    if (host && !/^(127\.|localhost$)/.test(host)) outside.push(host);
+    return Reflect.apply(connect, this, args);
+  });
+});
+after(() => assert.deepEqual(outside, [], "addresses outside this machine were contacted"));
 
 function statusOf(report: DiscoverabilityReport, checkId: string, subject?: string): string[] {
   return report.checks
@@ -420,6 +434,10 @@ test("an unreachable site is NOT_RUN and fails, never passes", async () => {
   const offline = urlSource("http://127.0.0.1:9", {
     allowLoopbackForTests: true,
     fetchImpl: () => Promise.reject(new Error("connect ECONNREFUSED")),
+    transport: {
+      certificate: () => Promise.reject(new Error("connect ECONNREFUSED")),
+      redirects: () => Promise.reject(new Error("connect ECONNREFUSED")),
+    },
   });
   const report = await validateDiscoverability(offline, goodSpec(), contract);
   assert.equal(report.status, "FAIL");
@@ -520,6 +538,7 @@ async function guardedRobots(
         fetchImpl: recording,
         allowedHosts: aliases?.(base) ?? [],
         resolveHost: () => Promise.resolve(["93.184.216.34"]),
+        transport: transportProbe(),
       }),
       goodSpec(),
       contract,
@@ -573,6 +592,7 @@ test("URL mode refuses plain http and forbidden addresses outside the loopback t
   const report = await validateDiscoverability(
     urlSource("http://www.example-client.com", {
       resolveHost: () => Promise.resolve(["93.184.216.34"]),
+      transport: transportProbe(),
     }),
     goodSpec(),
     contract,
@@ -584,6 +604,7 @@ test("URL mode refuses plain http and forbidden addresses outside the loopback t
   const rebinding = await validateDiscoverability(
     urlSource("https://www.example-client.com", {
       resolveHost: () => Promise.resolve(["10.1.2.3"]),
+      transport: transportProbe(),
     }),
     goodSpec(),
     contract,
