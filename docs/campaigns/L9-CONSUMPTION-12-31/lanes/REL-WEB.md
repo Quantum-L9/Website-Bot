@@ -34,6 +34,9 @@ SEO-Bot has nothing to do for this release.
 - `tests/unit/posthog-snippet-browser.test.ts`: the measured page of this browser test now puts its text area last. In the trial's
   image Chromium lays the text area out again, 20 pixels wider and 6 less high, while the page is being left. That moved the
   fields beside it, so the page reported a layout shift of 0.0001 where the test requires 0. The assertion is unchanged.
+- `tests/e2e-replay/replay-harness.ts` and `qap-replay.test.ts` also pass on `XDG_CACHE_HOME`. The release skill sets it, and
+  Playwright installs its browsers there. Without it the replayed pipeline found no browser, took no screenshot and
+  stopped, and seven tests failed in the trial. `src/pipeline/child-env.ts` already passes it on.
 - This file.
 
 Nothing in the package reads the excluded files. `scripts/c16/champion-request.ts` writes three of them, from evidence

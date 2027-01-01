@@ -16,6 +16,8 @@ export const PASSTHROUGH = [
   "HOME",
   "TMPDIR",
   "LANG",
+  // Playwright looks for its browsers here unless PLAYWRIGHT_BROWSERS_PATH names them.
+  "XDG_CACHE_HOME",
   "PLAYWRIGHT_BROWSERS_PATH",
   "L9_SEMANTIC_COMPILER_ROOT",
   "DOCKER_HOST",
