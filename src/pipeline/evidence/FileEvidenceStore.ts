@@ -6,6 +6,7 @@ import {
   copyFileSync,
   existsSync,
   fsyncSync,
+  linkSync,
   mkdirSync,
   openSync,
   readdirSync,
@@ -15,6 +16,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { hostname } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import {
@@ -105,27 +107,70 @@ const SCHEMAS: Record<EvidenceKind, string> = {
   failure: "website-bot.stage-failure/v2",
 };
 
-/** Locks older than this with no readable holder are abandoned (a writer killed before it wrote its pid). */
+const LOCK_NAME = ".evidence-index.lock";
+
+/**
+ * Locks older than this with no readable holder are abandoned: a writer killed after it created the
+ * lock and before it wrote its pid. takeLock leaves one only where there are no hard links.
+ */
 const ORPHAN_LOCK_MS = 30_000;
+
+/** What link(2) answers on a file system without hard links, such as exFAT. */
+const NO_HARD_LINKS = new Set(["EPERM", "ENOTSUP", "EOPNOTSUPP", "ENOSYS"]);
+
+/** The index locks this process holds now. */
+const heldLocks = new Set<string>();
+
+/**
+ * Create the lock with this process's pid and host already in it, or throw EEXIST. The file is
+ * written under a name of its own and then linked, so a writer killed at any moment leaves either no
+ * lock or one that names it. An empty lock names nobody, and a resume cannot tell it from a writer
+ * that is about to write its pid. Without hard links the lock is created first and filled second.
+ * The pid stays the first line: that is all an older version reads.
+ */
+function takeLock(lockPath: string): void {
+  const own = `${lockPath}.${process.pid}.${randomUUID()}.tmp`;
+  const holder = `${process.pid}\n${hostname()}\n`;
+  const create = { encoding: "utf-8", flag: "wx", mode: 0o600 } as const;
+  try {
+    writeFileSync(own, holder, create);
+    try {
+      linkSync(own, lockPath);
+    } catch (error) {
+      if (!NO_HARD_LINKS.has((error as NodeJS.ErrnoException).code ?? "")) throw error;
+      writeFileSync(lockPath, holder, create);
+    }
+    heldLocks.add(lockPath);
+  } finally {
+    rmSync(own, { force: true });
+  }
+}
 
 /**
  * Remove the index lock when its holder is gone: the recorded pid is not a
- * live process, or no pid was written and the lock is older than
- * ORPHAN_LOCK_MS. A lock held by a live process is never broken.
+ * live process, or is this process's own on this host although it holds no
+ * such lock (a killed run had the same pid, as in a restarted container), or
+ * no pid was written and the lock is older than ORPHAN_LOCK_MS. A lock held by
+ * a live process of this host is never broken, nor one with this process's pid
+ * and another host name: two containers can both run as process 1.
  */
 function breakStaleLock(lockPath: string): boolean {
   let holder: number | undefined;
+  let host: string | undefined;
   let ageMs: number;
   try {
-    const recorded = Number.parseInt(readFileSync(lockPath, "utf-8").trim(), 10);
+    const lines = readFileSync(lockPath, "utf-8").split("\n");
+    const recorded = Number.parseInt(lines[0], 10);
+    host = lines[1];
     holder = Number.isInteger(recorded) && recorded > 0 ? recorded : undefined;
     ageMs = Date.now() - statSync(lockPath).mtimeMs;
   } catch {
     return false;
   }
-  if (holder === process.pid) return false;
   let alive = false;
-  if (holder !== undefined) {
+  if (holder === process.pid) {
+    alive = heldLocks.has(lockPath) || host !== hostname();
+  } else if (holder !== undefined) {
     try {
       process.kill(holder, 0);
       alive = true;
@@ -136,6 +181,17 @@ function breakStaleLock(lockPath: string): boolean {
   if (alive || (holder === undefined && ageMs < ORPHAN_LOCK_MS)) return false;
   rmSync(lockPath, { force: true });
   return true;
+}
+
+/** Remove what a writer killed inside takeLock left of its own file; a live one removes it at once. */
+function removeAbandonedLockFiles(rootDir: string): void {
+  for (const name of readdirSync(rootDir)) {
+    if (!name.startsWith(`${LOCK_NAME}.`) || !name.endsWith(".tmp")) continue;
+    const path = join(rootDir, name);
+    const written = statSync(path, { throwIfNoEntry: false })?.mtimeMs;
+    if (written !== undefined && Date.now() - written > ORPHAN_LOCK_MS)
+      rmSync(path, { force: true });
+  }
 }
 
 /** Immutable, content-addressed copy of one written record (see snapshotRevision). */
@@ -165,6 +221,7 @@ export class FileEvidenceStore implements EvidenceStore {
 
   async initialize(): Promise<EvidenceIndex> {
     mkdirSync(this.rootDir, { recursive: true });
+    removeAbandonedLockFiles(this.rootDir);
     if (existsSync(this.indexPath)) {
       const index = await this.readIndex();
       this.assertIdentity(index);
@@ -761,13 +818,12 @@ export class FileEvidenceStore implements EvidenceStore {
 
   private async withIndexLock<T>(operation: () => Promise<T>): Promise<T> {
     mkdirSync(this.rootDir, { recursive: true });
-    const lockPath = join(this.rootDir, ".evidence-index.lock");
+    const lockPath = join(this.rootDir, LOCK_NAME);
     const deadline = Date.now() + 5000;
-    let fd: number | undefined;
-    while (fd === undefined) {
+    for (;;) {
       try {
-        fd = openSync(lockPath, "wx", 0o600);
-        writeFileSync(fd, `${process.pid}\n`, "utf-8");
+        takeLock(lockPath);
+        break;
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
         // A writer that died while holding the lock (a killed run) leaves it
@@ -780,7 +836,7 @@ export class FileEvidenceStore implements EvidenceStore {
     try {
       return await operation();
     } finally {
-      closeSync(fd);
+      heldLocks.delete(lockPath);
       rmSync(lockPath, { force: true });
     }
   }
