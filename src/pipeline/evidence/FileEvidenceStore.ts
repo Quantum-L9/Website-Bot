@@ -820,12 +820,20 @@ export class FileEvidenceStore implements EvidenceStore {
     mkdirSync(this.rootDir, { recursive: true });
     const lockPath = join(this.rootDir, LOCK_NAME);
     const deadline = Date.now() + 5000;
+    let retried = false;
     for (;;) {
       try {
         takeLock(lockPath);
         break;
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        const code = (error as NodeJS.ErrnoException).code;
+        // Another start took this writer's own file for an abandoned one, because the writer was
+        // paused for ORPHAN_LOCK_MS before it linked it (removeAbandonedLockFiles).
+        if (code === "ENOENT" && !retried) {
+          retried = true;
+          continue;
+        }
+        if (code !== "EEXIST") throw error;
         // A writer that died while holding the lock (a killed run) leaves it
         // behind; without breaking it no resume could ever write evidence.
         if (breakStaleLock(lockPath)) continue;

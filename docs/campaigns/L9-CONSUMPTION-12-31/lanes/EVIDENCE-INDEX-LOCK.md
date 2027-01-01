@@ -24,7 +24,8 @@ Killing a writing process 400 times at random moments left one empty lock. 3.2.0
 - The lock carries the host name after the process id. A lock with this process's own id, which this process does not
   hold, is broken when the host name is this one. A killed run in a restarted container can have had the same id, and its
   lock was never broken before. With another host name, or none, it is respected as before.
-- A file that a killed writer left beside the lock is removed at a later start, once it is 30 seconds old.
+- A file that a killed writer left beside the lock is removed at a later start, once it is 30 seconds old. A writer that
+  was only paused that long and finds its file gone tries once more.
 
 An older version reads only the process id from the lock and treats it as before.
 
@@ -46,6 +47,7 @@ The waiting time, the 30 seconds and the rule for a live writer are unchanged.
   respected and has to be removed by hand, as before.
 - Two containers that share an evidence folder do not see each other's processes. A lock with an id that is not alive in
   this container is broken, even if its writer still runs in the other one.
+- Containers that share an evidence folder, a host name and a process id can still break each other's lock.
 - Two resumes that find the same dead lock at the same moment could both remove it.
 - Without hard links a writer can still be killed between creating and filling the lock. A resume then waits out the 30
   seconds, as before.
