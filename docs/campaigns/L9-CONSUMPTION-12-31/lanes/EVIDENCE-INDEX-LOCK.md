@@ -19,9 +19,14 @@ Killing a writing process 400 times at random moments left one empty lock. 3.2.0
 
 ## Change
 
-- The lock is written under a name of its own and then linked into place, so it always names its writer.
-- A lock with this process's own id, which this process does not hold, is broken. A killed run in a container can have had
-  the same id, and its lock was never broken before.
+- The lock is written under a name of its own and then linked into place, so it always names its writer. Where the file
+  system has no hard links, the lock is created first and filled second, as before.
+- The lock carries the host name after the process id. A lock with this process's own id, which this process does not
+  hold, is broken when the host name is this one. A killed run in a restarted container can have had the same id, and its
+  lock was never broken before. With another host name, or none, it is respected as before.
+- A file that a killed writer left beside the lock is removed at a later start, once it is 30 seconds old.
+
+An older version reads only the process id from the lock and treats it as before.
 
 The waiting time, the 30 seconds and the rule for a live writer are unchanged.
 
@@ -29,12 +34,18 @@ The waiting time, the 30 seconds and the rule for a live writer are unchanged.
 
 1. A writer killed the moment its lock appears does not stop the next write. Fails before, passes after.
 2. Two writes that start together in one process both reach the index.
-3. A lock held by another live process is still respected.
+3. A lock held by another live process is still respected, and so is one with this process's id and another host name.
+   One write reaches the index without hard links.
 4. The replay tests that kill and resume a run pass.
 
 ## Not changed
 
 - A lock whose process id now belongs to another live process, as can happen in a container with few processes, is still
   respected, so a resume there stops.
+- A container that is created anew has another host name. If its build gets the process id of the killed run, the lock is
+  respected and has to be removed by hand, as before.
+- Two containers that share an evidence folder do not see each other's processes. A lock with an id that is not alive in
+  this container is broken, even if its writer still runs in the other one.
 - Two resumes that find the same dead lock at the same moment could both remove it.
-- The evidence folder must allow hard links.
+- Without hard links a writer can still be killed between creating and filling the lock. A resume then waits out the 30
+  seconds, as before.
