@@ -144,11 +144,13 @@ async function withSession(options: SessionOptions, body: (session: Session) => 
     ]),
   );
   assert.match(headers["Content-Security-Policy"] ?? "", /script-src 'self' [^;]*;/);
+  // The text area comes last, on a line of its own. Chromium may lay it out again at
+  // another size while the page is being left, and that moves whatever stands beside or after it.
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Probe</title>${local(tag)}<script src="/slow.js" defer></script></head><body>
 <h1 id="headline">A headline large enough to be the largest paint</h1>
 <button type="button" id="work" data-cta>Book a visit</button>
 <a href="mailto:office@example.com">Email the office</a> <a href="#about">About</a>
-<form id="lead" action="/received" method="post"><input name="email"><textarea name="message"></textarea><button type="submit">Send</button></form></body></html>`;
+<form id="lead" action="/received" method="post"><p><input name="email"></p><p><button type="submit">Send</button></p><p><textarea name="message"></textarea></p></form></body></html>`;
   // A handler slow enough to be a measurable interaction.
   const slow = `document.getElementById("work").addEventListener("click", () => { const end = performance.now() + 120; while (performance.now() < end); });`;
   const files: Record<string, [string, string]> = {

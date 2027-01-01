@@ -31,6 +31,9 @@ SEO-Bot has nothing to do for this release.
 - `tests/unit/package-client-files.test.ts` fails when the package carries a client file that 3.1.0 did not carry. The
   67 that 3.1.0 already carried and 3.2.0 still carries are listed in
   `tests/fixtures/package/known-client-files.json`. `Repo.mk` runs the test on every pull request.
+- `tests/unit/posthog-snippet-browser.test.ts`: the page of this browser test now puts its text area last. In the trial's
+  image Chromium lays the text area out again, 20 pixels wider and 6 lower, while the page is being left. That moved the
+  fields beside it, so the page reported a layout shift of 0.0001 where the test requires 0. The assertion is unchanged.
 - This file.
 
 Nothing in the package reads the excluded files. `scripts/c16/champion-request.ts` writes three of them, from evidence
