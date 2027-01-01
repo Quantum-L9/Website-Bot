@@ -1,6 +1,7 @@
 // L9_META: layer=source, role=tracked_file, status=active, version=1.0.0
 
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { runWithWatchdog } from "./site-test-watchdog.mjs";
@@ -38,17 +39,22 @@ for (const root of roots) {
     files.push(join(root, name));
   }
 }
-// SITE_TEST_HALF=1 or 2 runs every second file of the local scope, so that two
+// SITE_TEST_HALF=1 or 2 runs half the files of the local scope, so that two
 // nightly jobs run the whole suite once between them. Every other scope, and
 // the local scope without it, runs whole. The tests do not inherit it.
+// The jobs start 44 minutes apart and may check out different commits, so a
+// file's half follows from its own path alone: another file that is added or
+// removed in between cannot move it.
+const halfOf = (file) =>
+  (createHash("sha256").update(file.replaceAll("\\", "/")).digest()[0] % 2) + 1;
 const { SITE_TEST_HALF: half, ...env } = process.env;
 if (scope === "local" && half) {
   if (half !== "1" && half !== "2") {
     console.error(`SITE_TEST_HALF must be 1 or 2, not: ${half}`);
     process.exit(1);
   }
-  const whole = files.splice(0).sort();
-  files.push(...whole.filter((_, index) => index % 2 === Number(half) - 1));
+  const whole = files.splice(0);
+  files.push(...whole.filter((file) => halfOf(file) === Number(half)));
   console.error(`site-test: half ${half} of 2, ${files.length} of ${whole.length} test files`);
 }
 if (files.length === 0) {

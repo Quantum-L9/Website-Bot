@@ -7,8 +7,9 @@ on:
   push:
     branches:
       - main
-  # The whole factory-local suite runs nightly and on demand; pull_request and
-  # push run the bounded make-v2 test-fast selection (see the Gate 5 steps).
+  # The whole factory-local suite runs on demand, and nightly half of its files
+  # (build-and-validate.yml runs the other half); pull_request and push run the
+  # bounded make-v2 test-fast selection (see the Gate 5 steps).
   schedule:
     - cron: '23 5 * * *'
   workflow_dispatch:

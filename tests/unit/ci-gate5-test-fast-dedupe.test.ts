@@ -193,8 +193,15 @@ void test("the two nightly halves are the whole local suite, each file once, and
     return suiteFiles(value);
   });
   assert.deepEqual(nightly.flat().sort(), everyFile, "no file missing, none twice");
-  const [one = [], two = []] = nightly;
-  assert.ok(Math.abs(one.length - two.length) <= 1, `${one.length} and ${two.length} files`);
+  // A file's half is a hash of its path, so the halves are not equal. Neither may fall below 40
+  // percent of the files. With 279 files chance alone stays inside that in 999 of 1,000 cases,
+  // and a half with 60 percent of the files, at the average time per file, still keeps its job
+  // under 600 seconds. Past it the hash is broken or the split needs another look.
+  for (const files of nightly)
+    assert.ok(
+      files.length >= 0.4 * everyFile.length,
+      `a half has ${files.length} of ${everyFile.length} files`,
+    );
 
   for (const from of [direct, executor, workflow.jobs.gate5, executorJob])
     assert.equal(from?.["continue-on-error"], undefined);
