@@ -33,6 +33,31 @@ export function summarizePreflightOutcomes(results: PreflightCheck[]): {
   };
 }
 
+const MAX_NAMED_FAILING_TESTS = 10;
+
+/**
+ * Names of the tests a node:test TAP report marks as failed. A test marked todo or skip did not
+ * fail the run, and a "# not ok" line is another run's output quoted as a diagnostic.
+ */
+function failingTapTests(stdout: string): string[] {
+  const names: string[] = [];
+  for (const line of stdout.split("\n")) {
+    const name = /^\s*not ok \d+ - (.*)$/.exec(line)?.[1]?.trim();
+    // TAP escapes a "#" inside a name, so an unescaped one starts the directive.
+    if (name && !/(?<!\\)# (?:todo|skip)\b/i.test(name)) names.push(name);
+  }
+  return names;
+}
+
+/** One line for each failing test in a TAP report, cut at a bound and counted past it. */
+export function failingTestCauses(stdout: string): string[] {
+  const failing = failingTapTests(stdout);
+  const causes = failing.slice(0, MAX_NAMED_FAILING_TESTS).map((name) => `Failing test: ${name}`);
+  const unnamed = failing.length - MAX_NAMED_FAILING_TESTS;
+  if (unnamed > 0) causes.push(`${unnamed} more failing tests`);
+  return causes;
+}
+
 /**
  * PreflightEngine implements Step 4 of the validation specification:
  * "Execute Complete Preflight Suite"
@@ -217,19 +242,20 @@ export class PreflightEngine {
       return { status: "Passed", classification: null };
     }
 
-    // Analyze output for specific failure types
-    const combinedOutput = `${stdout}\n${stderr}`.toLowerCase();
-
-    // Check for timeout first (exit code 124 is standard timeout exit code).
-    // Output text counts only for a command that exited with a status: a signal
-    // kill the runner did not report as a timeout is not one.
-    if (
-      exitCode === 124 ||
-      (exitCode !== null &&
-        (combinedOutput.includes("timed out") || combinedOutput.includes("timeout")))
-    ) {
+    // timeout(1) exits 124 when it stops a command. The word "timeout" in the
+    // output proves nothing: a suite prints it in the names of passing tests.
+    if (exitCode === 124) {
       return { status: "Timeout", classification: "Timeout" };
     }
+
+    // A test runner that names a failing test has said why it failed. The words
+    // below would label it from any other line of its log.
+    if (failingTestCauses(stdout).length > 0) {
+      return { status: "Failed", classification: "PreflightFailure" };
+    }
+
+    // Analyze output for specific failure types
+    const combinedOutput = `${stdout}\n${stderr}`.toLowerCase();
 
     // Dependency failures
     if (
@@ -279,11 +305,13 @@ export class PreflightEngine {
    */
   private identifyContributingCauses(
     exitCode: number | null,
-    _stdout: string,
+    stdout: string,
     stderr: string,
     termination: TerminationDetail,
   ): string[] {
     const causes = terminationCauses(exitCode, termination);
+
+    if (exitCode !== 0) causes.push(...failingTestCauses(stdout));
 
     const errorOutput = stderr.toLowerCase();
     if (errorOutput.includes("warning")) {
