@@ -7,7 +7,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -50,6 +50,54 @@ void test("WB-1: a lock left by a killed writer is broken and the write proceeds
     writeFileSync(join(root, ".evidence-index.lock"), `${deadPid()}\n`);
     await writeSomething(evidence);
     assert.ok(await evidence.referenceFor("assembly"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// E2E Replay run 53113695338: the writer was killed after it created the lock and before it wrote its
+// pid. The resume could not tell that empty lock from a live one and stopped.
+void test("WB-1: a writer killed the moment its lock appears does not stop the resume", async () => {
+  const root = mkdtempSync(join(tmpdir(), "wb-1-lock-"));
+  try {
+    const evidence = store(root);
+    await evidence.initialize();
+    const killed = spawnSync(
+      process.execPath,
+      ["--import", "tsx", "tests/fixtures/evidence-lock/killed-writer.fixture.mjs", root],
+      { encoding: "utf-8" },
+    );
+    assert.equal(killed.signal, "SIGKILL", killed.stderr);
+    assert.ok(existsSync(join(root, ".evidence-index.lock")), "the killed writer left its lock");
+    await writeSomething(evidence);
+    assert.ok(await evidence.referenceFor("assembly"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test("WB-1: a lock of a killed run that had this process's pid is broken", async () => {
+  const root = mkdtempSync(join(tmpdir(), "wb-1-lock-"));
+  try {
+    const evidence = store(root);
+    await evidence.initialize();
+    writeFileSync(join(root, ".evidence-index.lock"), `${process.pid}\n`);
+    await writeSomething(evidence);
+    assert.ok(await evidence.referenceFor("assembly"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test("WB-1: writes that start together in one process wait for each other", async () => {
+  const root = mkdtempSync(join(tmpdir(), "wb-1-lock-"));
+  try {
+    const evidence = store(root);
+    const before = await evidence.initialize();
+    await Promise.all([writeSomething(evidence), writeSomething(store(root))]);
+    const after = await store(root).initialize();
+    assert.equal(after.revision, before.revision + 2, "neither write was lost");
+    assert.ok(!existsSync(join(root, ".evidence-index.lock")), "the lock is released");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -6,6 +6,7 @@ import {
   copyFileSync,
   existsSync,
   fsyncSync,
+  linkSync,
   mkdirSync,
   openSync,
   readdirSync,
@@ -105,13 +106,38 @@ const SCHEMAS: Record<EvidenceKind, string> = {
   failure: "website-bot.stage-failure/v2",
 };
 
-/** Locks older than this with no readable holder are abandoned (a writer killed before it wrote its pid). */
+/**
+ * Locks older than this with no readable holder are abandoned. takeLock leaves none: only a version
+ * before it, which created the file first and wrote its pid second, could be killed in between.
+ */
 const ORPHAN_LOCK_MS = 30_000;
+
+/** The index locks this process holds now. */
+const heldLocks = new Set<string>();
+
+/**
+ * Create the lock with this process's pid already in it, or throw EEXIST. The file is written under
+ * a name of its own and then linked, so a writer killed at any moment leaves either no lock or one
+ * that names it. An empty lock names nobody, and a resume cannot tell it from a writer that is
+ * about to write its pid.
+ */
+function takeLock(lockPath: string): void {
+  const own = `${lockPath}.${process.pid}.${randomUUID()}.tmp`;
+  try {
+    writeFileSync(own, `${process.pid}\n`, { encoding: "utf-8", flag: "wx", mode: 0o600 });
+    linkSync(own, lockPath);
+    heldLocks.add(lockPath);
+  } finally {
+    rmSync(own, { force: true });
+  }
+}
 
 /**
  * Remove the index lock when its holder is gone: the recorded pid is not a
- * live process, or no pid was written and the lock is older than
- * ORPHAN_LOCK_MS. A lock held by a live process is never broken.
+ * live process, or is this process's own although it holds no such lock (a
+ * killed run had the same pid, as in a restarted container), or no pid was
+ * written and the lock is older than ORPHAN_LOCK_MS. A lock held by another
+ * live process is never broken.
  */
 function breakStaleLock(lockPath: string): boolean {
   let holder: number | undefined;
@@ -123,9 +149,10 @@ function breakStaleLock(lockPath: string): boolean {
   } catch {
     return false;
   }
-  if (holder === process.pid) return false;
   let alive = false;
-  if (holder !== undefined) {
+  if (holder === process.pid) {
+    alive = heldLocks.has(lockPath);
+  } else if (holder !== undefined) {
     try {
       process.kill(holder, 0);
       alive = true;
@@ -763,11 +790,10 @@ export class FileEvidenceStore implements EvidenceStore {
     mkdirSync(this.rootDir, { recursive: true });
     const lockPath = join(this.rootDir, ".evidence-index.lock");
     const deadline = Date.now() + 5000;
-    let fd: number | undefined;
-    while (fd === undefined) {
+    for (;;) {
       try {
-        fd = openSync(lockPath, "wx", 0o600);
-        writeFileSync(fd, `${process.pid}\n`, "utf-8");
+        takeLock(lockPath);
+        break;
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
         // A writer that died while holding the lock (a killed run) leaves it
@@ -780,7 +806,7 @@ export class FileEvidenceStore implements EvidenceStore {
     try {
       return await operation();
     } finally {
-      closeSync(fd);
+      heldLocks.delete(lockPath);
       rmSync(lockPath, { force: true });
     }
   }
