@@ -28,6 +28,7 @@ Sites gain two-sided lead forms, more ways to present a page and smaller photo c
 ### Changed
 
 - Structured data describes the business and its offices only as the client declares them and the pages show them. Earlier sites could name an office in the wrong region. Each indexable page also carries its own breadcrumb trail. Sites built before this release keep the old data until they are built again.
+- The release package leaves out the client example files that are new since 3.1.0: the photo copies, the chosen design and the site statements of two client sites. They stay in the repository, and no command in the package needs them. A check on every pull request keeps further client files out.
 
 ### Fixed
 

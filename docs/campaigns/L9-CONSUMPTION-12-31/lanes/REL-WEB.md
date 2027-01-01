@@ -23,18 +23,28 @@ SEO-Bot has nothing to do for this release.
 
 ## Change
 
-On top of #585: `package.json` and `package-lock.json` (the version), the dated section in `CHANGELOG.md`, and this
-file.
+- `package.json` and `package-lock.json`: the version.
+- `CHANGELOG.md`: the dated section. It also describes #585 and #586, which are on main.
+- `package.json`, `files`: four exclusions, approved by the CTO. They keep 37 client files that are new since 3.1.0
+  out of the release package: the smaller photo copies, the judged design and the foundation-aligned site statements
+  of two clients.
+- `tests/unit/package-client-files.test.ts` fails when the package carries a client file that 3.1.0 did not carry. The
+  67 that 3.1.0 already carried and 3.2.0 still carries are listed in
+  `tests/fixtures/package/known-client-files.json`. `Repo.mk` runs the test on every pull request.
+- This file.
 
-The changelog describes #585 and #586. Its line for #586 starts with "The validation executor no longer calls a
-failed check a timeout". If #586 does not go in first, that one line is removed, and the trial is run again.
+Nothing in the package reads the excluded files. `scripts/c16/champion-request.ts` writes three of them, from evidence
+the package has never carried, so it runs in the repository only.
+
+The trial runs with Docker made available to its container and with `CI=1`. The release skill's image has no Docker,
+and the suite builds sites in one.
 
 ## Acceptance
 
 1. The release engine's plan names version 3.2.0 and tag v3.2.0, with no error, at the head.
 2. `make release DRY_RUN=1` exits 0 at the head, on the Core revision that releases run, or its exact blocker is
    reported.
-3. The difference to #585 holds only the files named above.
+3. The difference to main holds only the files named above.
 4. The package contents are compared with those of 3.1.0. No evidence, report or client file is new in it.
 
 The results of 1, 2 and 4 belong to one exact head, so they are reported with the pull request and not here.

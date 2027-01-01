@@ -16,7 +16,11 @@
     "src",
     "templates",
     "tsconfig.json",
-    "tsconfig.provisioning.json"
+    "tsconfig.provisioning.json",
+    "!semantic/c16/images",
+    "!semantic/c16/**/*.champion.*",
+    "!semantic/foundation-aligned/*/site-realization.yaml",
+    "!semantic/foundation-aligned/scrapmanagement_com"
   ],
   "scripts": {
     "pipeline": "npx tsx scripts/run-pipeline.ts",
