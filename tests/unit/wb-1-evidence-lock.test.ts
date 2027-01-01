@@ -103,6 +103,19 @@ void test("WB-1: evidence is written on a file system without hard links", async
   }
 });
 
+void test("WB-1: a writer whose own lock file was cleaned away while it was paused tries again", async () => {
+  const root = mkdtempSync(join(tmpdir(), "wb-1-lock-"));
+  try {
+    const evidence = store(root);
+    await evidence.initialize();
+    const writer = writeUnder("cleaned-away.fixture.mjs", root);
+    assert.equal(writer.status, 0, writer.stderr);
+    assert.ok(await store(root).referenceFor("assembly"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 // Two containers that share an evidence folder can both run the build as process 1.
 for (const [holder, host] of [
   ["another host", "\nanother-container\n"],
