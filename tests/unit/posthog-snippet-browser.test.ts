@@ -151,9 +151,13 @@ async function withSession(options: SessionOptions, body: (session: Session) => 
 <form id="lead" action="/received" method="post"><input name="email"><textarea name="message"></textarea><button type="submit">Send</button></form></body></html>`;
   // A handler slow enough to be a measurable interaction.
   const slow = `document.getElementById("work").addEventListener("click", () => { const end = performance.now() + 120; while (performance.now() < end); });`;
+  // The page that is measured has its text area last, on a line of its own. Chromium may lay it out
+  // again at another size while the page is being left, and that moves what stands beside or after it.
+  const area = '<textarea name="message"></textarea>';
+  const still = html.replace(area, "").replace("</form></body>", `<p>${area}</p></form></body>`);
   const files: Record<string, [string, string]> = {
     "/": ["text/html", html],
-    "/services/": ["text/html", html],
+    "/services/": ["text/html", still],
     "/received": ["text/html", "<!doctype html><title>Received</title>"],
     "/slow.js": ["text/javascript", slow],
     [POSTHOG_BOOTSTRAP_PATH]: ["text/javascript", bootstrap],
