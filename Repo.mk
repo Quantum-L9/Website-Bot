@@ -102,6 +102,9 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/wb2a-template-self-check.test.ts tests/unit/wb2a-site-quality-rules.test.ts tests/unit/wb2a-slot-assignment.test.ts tests/unit/c11-realize.test.ts tests/unit/logger-test-runner-stream.test.ts
 
+	# The nightly halves of the local suite: both guards are fast, and a broken split would otherwise show only at night.
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/ci-gate5-test-fast-dedupe.test.ts tests/unit/site-test-halves.test.ts
+
 	# M1 shell fixes (Campaign 11): binds the committed W6 evidence to the re-realized QAP-v1 tree and compile result by digest.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m1-shell.test.ts
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m5-ret-gen.test.ts

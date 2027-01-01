@@ -16,7 +16,8 @@ the request is prepared only after M1, M2, W1–W8 and E1–E15 are independentl
 - **PR-required** means the evidence's test runs in `make test-fast`, under the required check
   `Analyze (central Core)`.
 - **Nightly** means it runs only in `npm run site:test:local`, from `ci.yml` and
-  `build-and-validate.yml` on schedule or workflow_dispatch.
+  `build-and-validate.yml` on schedule or workflow_dispatch. On schedule each of the two runs
+  half of the files, so a test runs once a night.
 - **Local** means it runs only where a precondition the CI path lacks is present: a compiler
   checkout, a browser build, or the L5 evidence harness. The committed artifact records that run.
 
