@@ -65,6 +65,15 @@ export class WebsiteBotAdapter implements RepositoryAdapter {
   }
 
   /**
+   * The nightly run sets SITE_TEST_HALF, which scripts/run-site-factory-tests.mjs reads. The
+   * report then names the half, so nobody reads it as the whole suite.
+   */
+  private suiteHalfLabel(): string {
+    const half = process.env.SITE_TEST_HALF;
+    return half ? ` (half ${half} of 2, not the whole suite)` : "";
+  }
+
+  /**
    * Profile tiers control how much of the merge-gate suite is discovered:
    *   - 'development' → FAST subset: quick static checks only (typecheck, spec
    *     normalization, evidence schemas, launch-env), skipping the heavier
@@ -143,7 +152,7 @@ export class WebsiteBotAdapter implements RepositoryAdapter {
         {
           script: "site:test:local",
           check_id: "site-test-local",
-          check_name: "Site-Factory Deterministic Local Tests",
+          check_name: `Site-Factory Deterministic Local Tests${this.suiteHalfLabel()}`,
         },
         {
           script: "provision:test",

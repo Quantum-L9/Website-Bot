@@ -5,11 +5,13 @@
 // CI-LAT-5 (campaign ci-core-analyze-01) left the pull-request run to the
 // "Analyze (central Core)" check; that check no longer reports on this
 // repository, so Gate 5 in ci.yml owns the pull-request and the push run.
-// build-and-validate.yml runs no second copy. The nightly and on-demand whole
-// local suite runs directly in Gate 5 and through the validation executor in
-// build-and-validate.yml. This test fails if a run is lost or doubled, or if a
-// step that runs these suites loses its compiler root.
+// build-and-validate.yml runs no second copy. On demand the whole local suite
+// runs directly in Gate 5 and through the validation executor in
+// build-and-validate.yml; nightly each of the two runs one half of its files.
+// This test fails if a run or a file is lost or doubled, or if a step that runs
+// these suites loses its compiler root.
 import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
@@ -17,6 +19,7 @@ import { parse } from "yaml";
 
 interface Step {
   name?: string;
+  "continue-on-error"?: unknown;
   if?: string;
   run?: string;
   uses?: string;
@@ -25,7 +28,7 @@ interface Step {
 
 interface Workflow {
   on: Record<string, unknown>;
-  jobs: Record<string, { steps: Step[] }>;
+  jobs: Record<string, { steps: Step[]; "continue-on-error"?: unknown }>;
 }
 
 function load(file: string): Workflow {
@@ -132,6 +135,111 @@ void test("build-and-validate.yml runs no make test-fast, and the whole local su
     executor[0]?.if?.trim(),
     "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'",
   );
+});
+
+const ROOT = resolve(import.meta.dirname, "../..");
+const RUNNER = ["scripts/run-site-factory-tests.mjs", "--scope=local", "--list"];
+
+/** The files `npm run site:test:local` runs when the workflow sets this half. */
+function suiteFiles(half?: string): string[] {
+  const { SITE_TEST_HALF: _, ...env } = process.env;
+  return execFileSync(process.execPath, RUNNER, {
+    cwd: ROOT,
+    encoding: "utf8",
+    env: half === undefined ? env : { ...env, SITE_TEST_HALF: half },
+    stdio: ["ignore", "pipe", "ignore"],
+  })
+    .trim()
+    .split("\n");
+}
+
+/** Every local test file, read from disk and not from the runner. */
+const everyFile = ["tests/integration/local", "tests/unit"]
+  .flatMap((dir) =>
+    readdirSync(resolve(ROOT, dir))
+      .filter((name) => name.endsWith(".test.ts"))
+      .map((name) => `${dir}/${name}`),
+  )
+  .sort();
+
+/** What a step's SITE_TEST_HALF is on the schedule and on every other event. */
+function half(from: Step | undefined): { schedule: string; otherwise: string } {
+  const match = /^\$\{\{ github\.event_name == 'schedule' && '([^']*)' \|\| '([^']*)' \}\}$/.exec(
+    from?.env?.SITE_TEST_HALF ?? "",
+  );
+  assert.ok(match, `${from?.name} sets SITE_TEST_HALF from the event`);
+  return { schedule: match[1] ?? "", otherwise: match[2] ?? "" };
+}
+
+void test("the two nightly halves are the whole local suite, each file once, and both block", () => {
+  const packageJson = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8"));
+  assert.equal(
+    packageJson.scripts["site:test:local"],
+    `node ${RUNNER.slice(0, 2).join(" ")}`,
+    "the list below is the list the command runs",
+  );
+  const bav = load("build-and-validate.yml");
+  const [executorJob, ...others] = Object.values(bav.jobs).filter((job) =>
+    job.steps.some((s) => s.run?.includes("validation-executor/src/cli.ts run")),
+  );
+  assert.equal(others.length, 0);
+  const executor = executorJob?.steps.find((s) =>
+    s.run?.includes("validation-executor/src/cli.ts"),
+  );
+  const direct = step("npm run site:test:local");
+
+  const nightly = [half(direct).schedule, half(executor).schedule].map((value) => {
+    assert.match(value, /^[12]$/);
+    return suiteFiles(value);
+  });
+  assert.deepEqual(nightly.flat().sort(), everyFile, "no file missing, none twice");
+  const [one = [], two = []] = nightly;
+  assert.ok(Math.abs(one.length - two.length) <= 1, `${one.length} and ${two.length} files`);
+
+  for (const from of [direct, executor, workflow.jobs.gate5, executorJob])
+    assert.equal(from?.["continue-on-error"], undefined);
+  // The step's exit status is its command's alone: nothing is chained or swallowed.
+  assert.doesNotMatch(executor?.run ?? "", /[|;&]/);
+});
+
+void test("on demand, and when called without a half, both run the whole local suite", () => {
+  const executor = Object.values(load("build-and-validate.yml").jobs)
+    .flatMap((job) => job.steps)
+    .find((s) => s.run?.includes("validation-executor/src/cli.ts run"));
+  for (const from of [step("npm run site:test:local"), executor])
+    assert.deepEqual(suiteFiles(half(from).otherwise).sort(), everyFile, from?.name);
+  assert.deepEqual(suiteFiles().sort(), everyFile);
+});
+
+void test("a half that does not exist stops the suite instead of running something else", () => {
+  const run = spawnSync(process.execPath, RUNNER, {
+    cwd: ROOT,
+    encoding: "utf8",
+    env: { ...process.env, SITE_TEST_HALF: "3" },
+  });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /SITE_TEST_HALF must be 1 or 2/);
+});
+
+void test("the executor's report names the half it ran", async (t) => {
+  const { WebsiteBotAdapter } = await import(
+    "../../packages/validation-executor/src/adapters/WebsiteBotAdapter.js"
+  );
+  const before = process.env.SITE_TEST_HALF;
+  t.after(() => {
+    if (before === undefined) delete process.env.SITE_TEST_HALF;
+    else process.env.SITE_TEST_HALF = before;
+  });
+  const suite = async () =>
+    (await new WebsiteBotAdapter().discoverPreflightChecks("ci")).find(
+      (check) => check.check_id === "site-test-local",
+    );
+  delete process.env.SITE_TEST_HALF;
+  assert.equal((await suite())?.check_name, "Site-Factory Deterministic Local Tests");
+  process.env.SITE_TEST_HALF = "2";
+  const named = await suite();
+  assert.match(named?.check_name ?? "", /\(half 2 of 2, not the whole suite\)$/);
+  assert.equal(named?.blocking, true);
 });
 
 void test("the executor's ci profile still runs the whole local suite, blocking", async () => {

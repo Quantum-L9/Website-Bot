@@ -72,19 +72,21 @@ jobs:
       # suites (#456 F-456-1, F-456-4). They include the real build, browser and
       # evidence assertions of tests/unit/c11-f02-assertion-move.test.ts. The whole
       # local suite, including the rendered-browser and visual regression files,
-      # runs on the nightly schedule and on workflow_dispatch.
+      # runs on workflow_dispatch. On the nightly schedule this job runs half of
+      # its files, and build-and-validate.yml runs the other half.
       - name: Gate 5 bounded suite (make test-fast)
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         run: make test-fast
         env:
           NODE_ENV: test
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
-      - name: Gate 5 factory-local suite (whole local scope)
+      - name: Gate 5 factory-local suite (nightly half 1, on demand whole)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npm run site:test:local
         env:
           NODE_ENV: test
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
+          SITE_TEST_HALF: ${{ github.event_name == 'schedule' && '1' || '' }}
           # Keeps the visual regression captures, expected/actual/diff PNGs
           # and reports so a failure can be inspected after the run.
           WB_VISUAL_EVIDENCE_DIR: ${{ runner.temp }}/wb-visual-evidence

@@ -3,10 +3,11 @@ name: Build and Validate
 on:
   pull_request:
     branches: [main]
-  # The aggregate validation-executor profile, which runs the whole factory-local
-  # suite, runs nightly and on demand. The suite has no step of its own here:
-  # ci.yml Gate 5 runs it directly on the same events. pull_request does not run
-  # the bounded make-v2 test-fast selection here: Gate 5 runs that too.
+  # The aggregate validation-executor profile runs nightly and on demand. On
+  # demand it runs the whole factory-local suite; nightly it runs half of the
+  # files, and ci.yml Gate 5 runs the other half directly. The suite has no step
+  # of its own here. pull_request does not run the bounded make-v2 test-fast
+  # selection here: Gate 5 runs that too.
   schedule:
     - cron: '7 6 * * *'
   workflow_dispatch:
@@ -89,15 +90,27 @@ jobs:
           fi
       # The ci profile re-runs typecheck, normalize-spec:check, evidence:schemas,
       # evidence:contract-parity, evidence:test, provision:test and pipeline:plan,
-      # which also run on pull_request above, and site:test:local, the whole local
-      # suite, which is where it builds sites. It does not run make test-fast.
+      # which also run on pull_request above, and site:test:local, the local
+      # suite, which is where it builds sites: nightly the half that Gate 5 does
+      # not run, on demand the whole. It does not run make test-fast.
       - name: Evidence-driven validation executor (aggregate profile)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        # --timeout is per command. site:test:local takes ~260s on hosted runners
-        # (PR #279: 258.6s) and exceeded the 300000ms default on PR #281.
+        # --timeout is per command. The whole site:test:local takes 620 to 895s
+        # on hosted runners (2026-12-27 to 2027-01-01).
         run: node --import tsx packages/validation-executor/src/cli.ts run --profile ci --evidence-root validation --output validation_report.yaml --timeout 900000
         env:
+          SITE_TEST_HALF: ${{ github.event_name == 'schedule' && '2' || '' }}
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
+          # As in Gate 5: the visual regression file can be in either half.
+          WB_VISUAL_EVIDENCE_DIR: ${{ runner.temp }}/wb-visual-evidence
+      - name: Upload visual regression evidence
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wb-visual-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/wb-visual-evidence
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload validation executor report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
