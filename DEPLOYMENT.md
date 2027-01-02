@@ -211,7 +211,9 @@ loading and responsiveness (ADR-0026, amendment 1). No script comes from PostHog
 cannot switch more on.
 
 - **Sent:** one `$pageview` per page load, and the events `cta_clicked` (links and buttons marked as
-  calls to action, `tel:` and `mailto:` links; the visible label), `lead_form_submitted` (the form's id),
+  calls to action, `tel:` and `mailto:` links; the visible label, the page it leads to or only the word
+  `tel`, `mailto` or `external`, and the section it stands in), `lead_form_submitted` (the form's id, or
+  that of the block around it),
   `scroll_depth` (a percentage) and `web_vitals` (a loading or responsiveness measurement, with the page
   element and the file it concerns), each with the page path. `cta_clicked` and `lead_form_submitted` are
   also sent under their legacy names, `cta_click` and `form_submit`.

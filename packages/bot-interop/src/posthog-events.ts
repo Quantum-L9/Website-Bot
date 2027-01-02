@@ -15,8 +15,17 @@
  * - `$pageview`           PostHog automatic pageview (`capture_pageview`).
  * - `scroll_depth`        `{ scroll_depth: integer percent 0..100, page_path }`,
  *                         sent once per page when the document becomes hidden.
- * - `cta_clicked`         `{ label, page_path }`.
- * - `lead_form_submitted` `{ form_id, page_path }`.
+ * - `cta_clicked`         `{ label, page_path, destination?, region? }`. Since 1.13.0
+ *                         `destination` is where the link leads: a path of this site
+ *                         without query or fragment, `external` for another site, else
+ *                         the scheme alone (`tel`, `mailto`), never a number or an
+ *                         address. A button has none. `region` is where it stands: the
+ *                         id of its section, else `header`, `nav`, `footer` or `main`.
+ *                         A site built before 1.13.0 sends neither: absent is not
+ *                         "leads nowhere".
+ * - `lead_form_submitted` `{ form_id, page_path }`. `form_id` is the form's own id; since
+ *                         1.13.0 a form without one is named by the nearest element
+ *                         around it that has an id. `unknown` when there is none.
  */
 export const POSTHOG_EVENTS = {
   PAGEVIEW: "$pageview",
