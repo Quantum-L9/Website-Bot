@@ -1,11 +1,11 @@
 {
   "schema": "website-bot.semantic-compiler-pin/v1",
   "repository": "Quantum-L9/l9-semantic-compiler-engine",
-  "sha": "e50edfc1b969414712d7f525087c4287711cd25b",
-  "version": "0.26.0",
+  "sha": "5ef1bbb3d9a438aebdd20e2326f2d72b60f0d96c",
+  "version": "0.27.0",
   "package": "l9_semantic_compiler",
   "qualified_by": "docs/campaigns/campaign-11-sce-gdr-02/integration/compiler-qualification.yaml (L6 6a, D-27, D-20)",
-  "package_digest": "sha256:98bf9e86e206459f3e7c09e5405a62cf0a34d8b0456a8b4359c51adea4d4389a",
+  "package_digest": "sha256:7bfa3a90f58213753b66866e122ba18efd7c402fd8e04ff80aa67ee267ad4915",
   "package_digest_basis": "sha256 over src/l9_semantic_compiler at the pinned sha (git archive), __pycache__ and *.pyc excluded; computed by src/realization/semanticCompiler.ts packageDigest",
   "product_build": {
     "authority_revision": "d00784301547a2e3fd97ff2fbb36b22093d7deff"
