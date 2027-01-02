@@ -29,5 +29,5 @@ The pin and the evidence have to reach `main` together, because C11-L8-8 compare
 - [x] C11-L8-8 at 0.26.0 passes and at 0.27.0 fails, with the same evidence
 - [x] `recompile.ts` at 0.27.0: six sites, no realized file changes
 - [x] `qualify-compiler.sh` at 0.27.0: two clean-root runs are identical
-- [ ] `regen-m1-evidence` in CI: three identical runs, and its artifact committed
+- [x] `regen-m1-evidence` in CI: three identical runs (run 53306393450), and its artifact committed
 - [ ] C11-L8-8 and the evidence job are green in CI on the fix
