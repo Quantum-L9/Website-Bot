@@ -1,21 +1,21 @@
 # Campaign 11 (SCE-GDR-02) lane L6 part 6a: compiler qualification record.
 # Spec: ../lanes/L6-integration-qualification.md (6a). Decisions: ../DECISIONS.yaml D-09, superseded for the
-# consumed revision by D-25, D-26 and then D-27 (2026-12-30: v0.26.0).
+# consumed revision by D-25, D-26, D-27 and then D-28 (2027-01-02: v0.27.0).
 # Reproduce: ./qualify-compiler.sh <sha> <new-work-dir> 2 (L9_SEMANTIC_COMPILER_REPO set).
 # Earlier qualifications are in this file's history and summarized under `previous`.
 schema: website-bot.compiler-qualification/v1
 campaign: wb-c11-sce-gdr-02
 lane: L6
 part: 6a
-recorded_on: 2026-12-30
-website_bot_head: 5b6b704657c3c90afa094d8c888f3c728603e020
+recorded_on: 2027-01-02
+website_bot_head: dc6fb4f69e4b7c72e354e241d974e7ef803bb93c
 compiler:
   repository: Quantum-L9/l9-semantic-compiler-engine
-  pin: e50edfc1b969414712d7f525087c4287711cd25b
-  version: 0.26.0
-  tag: v0.26.0
+  pin: 5ef1bbb3d9a438aebdd20e2326f2d72b60f0d96c
+  version: 0.27.0
+  tag: v0.27.0
   baseline_pin: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
-  commits_between: 425
+  commits_between: 451
   baseline_is_ancestor: true
   interface: public CLI `python -m l9_semantic_compiler compile <request>` (no compiler source edited, vendored or imported)
 install:
@@ -27,7 +27,7 @@ install:
     jsonschema-specifications: 2025.9.1
     referencing: 0.37.0
     rpds-py: 2026.12.2
-    attrs: 26.1.0
+    attrs: 26.2.0
   note: pyproject.toml pins PyYAML>=6.0 and jsonschema>=4.20 only; the resolved set above is what this run used.
 requests:
   - semantic/sce-gdr-01/quantumaipartners_com.compile-request.yaml
@@ -40,27 +40,32 @@ commands:
 runs:
   # file_list_digest = sha256 of the `sha256sum` listing of realized/sce-gdr-01 (31 files, both clients).
   - id: pin-run1
-    compiler: e50edfc1b969414712d7f525087c4287711cd25b
-    file_list_digest: sha256:4a6531c0a371c39c82aa1499ccc6236c1dea941cfd714d126bf9fa33585b9281
+    compiler: 5ef1bbb3d9a438aebdd20e2326f2d72b60f0d96c
+    file_list_digest: sha256:12bf3bc151795d59f119c14cdd6d74071da751a1f93255e3d821543d147415fe
   - id: pin-run2
-    compiler: e50edfc1b969414712d7f525087c4287711cd25b
-    file_list_digest: sha256:4a6531c0a371c39c82aa1499ccc6236c1dea941cfd714d126bf9fa33585b9281
+    compiler: 5ef1bbb3d9a438aebdd20e2326f2d72b60f0d96c
+    file_list_digest: sha256:12bf3bc151795d59f119c14cdd6d74071da751a1f93255e3d821543d147415fe
 committed:
-  file_list_digest: sha256:4a6531c0a371c39c82aa1499ccc6236c1dea941cfd714d126bf9fa33585b9281
+  file_list_digest: sha256:12bf3bc151795d59f119c14cdd6d74071da751a1f93255e3d821543d147415fe
   realized_tree_list_digest: sha256:24543b4f46eea501697e5e82ee109e8d79669e37ec511225be838f8f1e6509d0   # the 29 realized files, compile-result documents excluded; unchanged since the 064cbf9e witness
 comparisons:
   pin_run1_vs_pin_run2: IDENTICAL
   pin_runs_vs_committed: IDENTICAL            # all 31 files, compile-result documents included
   pin_realized_tree_vs_committed: IDENTICAL   # 29 of 29 realized files byte-equal; output_digest unchanged for both clients
-  pin_compile_result_vs_committed: IDENTICAL  # the committed compile results were re-baselined at this pin (D-27)
+  pin_compile_result_vs_committed: IDENTICAL  # the committed compile results were re-baselined at this pin (D-28)
 output_digest:
   quantumaipartners_com: {committed: sha256:8267a9850714433160e02e539e16f0145e5bd55a14158de2badb8139345bac9f, pin: sha256:8267a9850714433160e02e539e16f0145e5bd55a14158de2badb8139345bac9f}
   supplementalinsurancepros_com: {committed: sha256:d75b8c31485163b7ae12c0acb496affeeabb4b298ab77ead9ebceb4314fc9ce1, pin: sha256:d75b8c31485163b7ae12c0acb496affeeabb4b298ab77ead9ebceb4314fc9ce1}
 compile_result_digests:
-  quantumaipartners_com.compile-result.yaml: {committed: sha256:2fff1e6192584ba04b756b1a0f356497d6f8ec2d96af57270d5984fada5707b4, pin: sha256:2fff1e6192584ba04b756b1a0f356497d6f8ec2d96af57270d5984fada5707b4}
-  supplementalinsurancepros_com.compile-result.yaml: {committed: sha256:2d564528cef4dbdf8e36f7c3e4ff5aef09ab828cdfecc3ca96efb76414f2f376, pin: sha256:2d564528cef4dbdf8e36f7c3e4ff5aef09ab828cdfecc3ca96efb76414f2f376}
+  quantumaipartners_com.compile-result.yaml: {committed: sha256:7a1790972727a9c8424adf0b3edf96d6edfcff06464639c46c3858c4f2479fb1, pin: sha256:7a1790972727a9c8424adf0b3edf96d6edfcff06464639c46c3858c4f2479fb1}
+  supplementalinsurancepros_com.compile-result.yaml: {committed: sha256:d2c1a18c63ebe1b32fef40b426a3f532db243e78abc631edd0094711a0e28a76, pin: sha256:d2c1a18c63ebe1b32fef40b426a3f532db243e78abc631edd0094711a0e28a76}
 findings: []
 previous:
+  - pin: e50edfc1b969414712d7f525087c4287711cd25b
+    version: 0.26.0
+    recorded_on: 2026-12-30
+    overall: QUALIFIED
+    superseded_by: D-28
   - pin: 3c7a6b6ae9d4f6a0193a35c94efcc37fdf258fd5
     version: 0.25.0
     recorded_on: 2026-12-27
@@ -78,11 +83,11 @@ previous:
     finding: F-6A-01 (compiler_receipt_shape_change; the committed compile results stayed the 064cbf9e witness and were not re-baselined)
     superseded_by: D-25
 verdict:
-  realization_bytes: PASS          # e50edfc realizes byte-identical output to 9294e4ef and to the 064cbf9e witness, deterministically across two clean roots
+  realization_bytes: PASS          # 5ef1bbb realizes byte-identical output to 9294e4ef and to the 064cbf9e witness, deterministically across two clean roots
   determinism: PASS                # run1 == run2 at the pin, every file
   compile_result_documents: IDENTICAL
   overall: QUALIFIED
-  reproducible_by: ./qualify-compiler.sh e50edfc1b969414712d7f525087c4287711cd25b <new-work-dir> 2
+  reproducible_by: ./qualify-compiler.sh 5ef1bbb3d9a438aebdd20e2326f2d72b60f0d96c <new-work-dir> 2
   not_run:
     - the compiler's own test suite at the pin
 realized_file_digests:   # the committed tree; the pin produced exactly these bytes, as 9294e4ef and 064cbf9e did (tests/unit/c11-integration-inventory.test.ts re-checks them)
