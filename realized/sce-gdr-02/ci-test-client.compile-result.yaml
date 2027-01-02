@@ -1232,13 +1232,13 @@ receipt:
     ref: l9.compiled-artifact-set/website-bot.domain-spec/ci-test-client
   producer_identity:
     compiler: l9-semantic-compiler
-    version: 0.26.0
+    version: 0.27.0
   profile:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:5f68d7d6d2ff85f9ee9d3fa57f239bcdd6bc7255c91d45f90b30d3fdd9c8e333
-  receipt_identity: l9.receipt-instance/f6a2068e4269c65b639ab91e3681386663cae84c40abff446df7b64178a295f5
+  receipt_digest: sha256:a80f3e604ccc027dc4cdb6ac4c8886ba9d470e9882fc58e228eda30c41d94917
+  receipt_identity: l9.receipt-instance/0dc2ed843be8aafb104532ec43fa44c44da99d3c238dead8c88686ec0123626c
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
