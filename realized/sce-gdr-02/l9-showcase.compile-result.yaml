@@ -1298,13 +1298,13 @@ receipt:
     ref: l9.compiled-artifact-set/website-bot.domain-spec/l9-showcase
   producer_identity:
     compiler: l9-semantic-compiler
-    version: 0.26.0
+    version: 0.27.0
   profile:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:6ed5c420c52d9450b71246e05d8134953cada15022903390ddae46fa42867454
-  receipt_identity: l9.receipt-instance/61f5931ded787ba36ef0707f25e5bcb12b203f8c5955d2afc3b872e09f5a53fb
+  receipt_digest: sha256:1ca5915bfa61471b0350faa41e19f5e6d0a97f7e9adfc9e3b5434a676cbf908b
+  receipt_identity: l9.receipt-instance/a5324e587e8632d1b2398c8664881e694b4f723546bd60a53ecd725591fad208
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1

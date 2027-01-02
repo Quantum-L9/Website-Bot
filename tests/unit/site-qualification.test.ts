@@ -30,7 +30,7 @@ const PROOF = { sourceDigest: HEX("a"), distDigest: HEX("b"), nodeVersion: "22.2
 
 function realized(change: Record<string, unknown> = {}) {
   return {
-    compiler: { repository: "r", sha: "s", version: "0.26.0", executable_digest: "d" },
+    compiler: { repository: "r", sha: "s", version: "0.27.0", executable_digest: "d" },
     product_build: {
       artifact_manifest_sha256: `sha256:${HEX("c")}`,
       authority_revision: "d".repeat(40),
@@ -45,7 +45,7 @@ void test("the record has exactly the agreed fields, in the agreed forms", () =>
     source_digest: HEX("a"),
     dist_digest: `sha256:${HEX("b")}`,
     artifact_manifest_sha256: HEX("c"),
-    compiler_version: "0.26.0",
+    compiler_version: "0.27.0",
     authority_revision: "d".repeat(40),
     node_version: "22.23.5",
   });

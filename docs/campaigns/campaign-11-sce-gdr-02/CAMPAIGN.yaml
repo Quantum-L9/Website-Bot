@@ -32,8 +32,8 @@ base:
   website_bot_main: 56502e8b2273488a581fa86d63cb590d8324f023   # recompile base; compiled at 7380d985
   compiler_main: 09d1c372f03850d60443cec2c6399961e904d81f
   compiler_realization_pin: 064cbf9e79e5fb0f6759abe520441228d7a184af
-  compiler_version: 0.26.0
-  compiler_consumption_pin: e50edfc1b969414712d7f525087c4287711cd25b   # v0.26.0 (D-27, 2026-12-30; before it D-26, v0.25.0, and D-25, v0.23.0; supersedes D-09's v0.19.0 at 9294e4ef); integration/compiler-qualification.yaml qualifies it
+  compiler_version: 0.27.0
+  compiler_consumption_pin: 5ef1bbb3d9a438aebdd20e2326f2d72b60f0d96c   # v0.27.0 (D-28, 2027-01-02; before it D-27, v0.26.0, D-26, v0.25.0, and D-25, v0.23.0; supersedes D-09's v0.19.0 at 9294e4ef); integration/compiler-qualification.yaml qualifies it
 
 sources:
   roadmap:

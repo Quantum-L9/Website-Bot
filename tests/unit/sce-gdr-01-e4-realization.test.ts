@@ -33,8 +33,8 @@ import test from "node:test";
 import { parse, stringify } from "yaml";
 
 const ROOT = process.cwd();
-const COMPILER_COMMIT = "e50edfc1b969414712d7f525087c4287711cd25b";
-const COMPILER_IDENTITY = { compiler: "l9-semantic-compiler", version: "0.26.0" };
+const COMPILER_COMMIT = "5ef1bbb3d9a438aebdd20e2326f2d72b60f0d96c";
+const COMPILER_IDENTITY = { compiler: "l9-semantic-compiler", version: "0.27.0" };
 const QAP = "quantumaipartners_com";
 const SIP = "supplementalinsurancepros_com";
 const SEO_BOT_PACKAGE = "fixtures/replay-qap/seo-bot/04-structured-content.json";

@@ -24,14 +24,14 @@
   },
   "compiler": {
     "repository": "Quantum-L9/l9-semantic-compiler-engine",
-    "sha": "e50edfc1b969414712d7f525087c4287711cd25b",
-    "version": "0.26.0",
-    "executable_digest": "sha256:98bf9e86e206459f3e7c09e5405a62cf0a34d8b0456a8b4359c51adea4d4389a"
+    "sha": "5ef1bbb3d9a438aebdd20e2326f2d72b60f0d96c",
+    "version": "0.27.0",
+    "executable_digest": "sha256:7bfa3a90f58213753b66866e122ba18efd7c402fd8e04ff80aa67ee267ad4915"
   },
   "compile": {
     "status": "succeeded",
     "output_digest": "sha256:74422f43bba60c91ba8b696f863ebb7bc697e5685da97aadd1124a7142799185",
-    "receipt_digest": "sha256:7b451687509a51f8137875087536e5a611dbbe661136e91b13482a0ba9d12fc9",
+    "receipt_digest": "sha256:d33cebfcf8339b42f4f407ce6c209ade4a09a401217fd5aa0d20ef565cbfd5a4",
     "files": 44
   },
   "w6": {
