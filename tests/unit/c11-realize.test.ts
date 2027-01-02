@@ -32,7 +32,7 @@ const TEMPLATES = "templates/sce-gdr-02";
 const PRESENTATION = "semantic/sce-gdr-02/presentation/quantumaipartners_com.v1.presentation.yaml";
 const CONTENT = "fixtures/replay-qap/seo-bot/04-structured-content.json";
 // D-09: the qualified compiler consumption pin (L6 6a, integration/compiler-qualification.yaml).
-const COMPILER_PIN = "e50edfc1b969414712d7f525087c4287711cd25b";
+const COMPILER_PIN = "5ef1bbb3d9a438aebdd20e2326f2d72b60f0d96c";
 
 type Pin = { path: string; digest: string };
 type Request = {

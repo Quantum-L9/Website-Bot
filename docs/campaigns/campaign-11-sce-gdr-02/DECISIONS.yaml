@@ -400,3 +400,16 @@ decisions:
       `product_build` now names one Foundation revision, v3.67.1
       (d00784301547a2e3fd97ff2fbb36b22093d7deff). The candidate revision and its
       pending-admission gate are gone, so the canonical product build reads admitted authority only.
+
+  - id: D-28
+    question: >-
+      Which released compiler does Website-Bot consume, now that v0.27.0 is published?
+    decided_by: lane CIF-B, campaign CI-FACTORY-CLOSEOUT-2027-01-02, on the binding engine's proposal #592
+    status: decided
+    decided_on: 2027-01-02
+    answer: >-
+      v0.27.0 at commit 5ef1bbb3d9a438aebdd20e2326f2d72b60f0d96c. This supersedes D-27 for the consumed
+      revision only. The move follows D-25's recorded step: two clean-root runs are identical to the
+      committed realized files, every committed compile result under realized/ is re-baselined at the
+      pin (only its version and receipt lines move), and the tests that pin the compiler move with it.
+      `product_build` does not change: both releases pin Semantic Foundation v3.67.1.
